@@ -1,0 +1,716 @@
+{
+ "title": "한국사 연구소 자료실 · 역사 사이트 수집 목록",
+ "collected_at": "2026-12-20",
+ "policy": "원문은 옮기지 않고 제목·짧은 요약·출처 링크만 저장합니다. 자료의 권리는 각 출처 기관에 있습니다.",
+ "checked_legend": {
+  "direct": "이번 수집 때 사이트에서 주소와 내용을 직접 확인함",
+  "unverified": "사이트가 자동 접근을 막아 알려진 주소로 적음, 사람이 한 번 확인 필요"
+ },
+ "sites": [
+  {
+   "id": "db-history",
+   "name": "한국사데이터베이스",
+   "org": "국사편찬위원회",
+   "url": "https://db.history.go.kr",
+   "group": "사료·원문 DB",
+   "about": "삼국사기·고려사·각종 연대기와 문집, 근현대 자료까지 원문과 번역을 한곳에서 검색하는 국사편찬위원회의 통합 사료 DB.",
+   "items": [
+    {
+     "title": "삼국사기·삼국유사 원문과 번역",
+     "summary": "고대사 연구의 기본 사료를 원문·번역·주석과 함께 검색할 수 있다.",
+     "url": "https://db.history.go.kr",
+     "era": [
+      "고대"
+     ],
+     "topic": [
+      "사료"
+     ]
+    },
+    {
+     "title": "고려사·고려사절요",
+     "summary": "고려 시대 정사와 편년체 사서를 원문과 번역으로 본다.",
+     "url": "https://db.history.go.kr",
+     "era": [
+      "고려"
+     ],
+     "topic": [
+      "사료"
+     ]
+    },
+    {
+     "title": "중국 정사 조선전",
+     "summary": "중국 역대 정사에 실린 우리 역사 관련 기록 모음. 대외관계사 비교에 쓴다.",
+     "url": "https://db.history.go.kr",
+     "era": [
+      "고대",
+      "고려"
+     ],
+     "topic": [
+      "사료",
+      "대외관계"
+     ]
+    }
+   ],
+   "checked": "unverified"
+  },
+  {
+   "id": "sillok",
+   "name": "조선왕조실록",
+   "org": "국사편찬위원회",
+   "url": "https://sillok.history.go.kr",
+   "group": "사료·원문 DB",
+   "about": "태조부터 순종까지 역대 왕의 실록을 원문과 번역으로 왕대별 열람·검색하는 사이트.",
+   "items": [
+    {
+     "title": "왕대별 실록 열람",
+     "summary": "왕과 연월일 순서로 실록 기사를 찾아 읽는다.",
+     "url": "https://sillok.history.go.kr/search/inspectionList.do",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "사료"
+     ]
+    },
+    {
+     "title": "명·청실록",
+     "summary": "명과 청의 실록 가운데 조선 관련 기사를 본다. 대외관계 대조용.",
+     "url": "https://sillok.history.go.kr/mc/main.do",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "사료",
+      "대외관계"
+     ]
+    },
+    {
+     "title": "영문 세종실록",
+     "summary": "세종실록 영어 번역. 해외 소개 자료로 쓸 수 있다.",
+     "url": "https://sillok.history.go.kr/eslk/",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "사료",
+      "번역"
+     ]
+    }
+   ],
+   "checked": "direct"
+  },
+  {
+   "id": "itkc",
+   "name": "한국고전종합DB",
+   "org": "한국고전번역원",
+   "url": "https://db.itkc.or.kr",
+   "group": "사료·원문 DB",
+   "about": "고전번역서, 한국문집총간 원문, 각종 고전 주석을 함께 검색하는 한국고전번역원의 DB.",
+   "items": [
+    {
+     "title": "한국문집총간",
+     "summary": "조선 시대 문인 문집 원문을 모은 대형 총서. 인물·사상사 연구의 기초.",
+     "url": "https://db.itkc.or.kr",
+     "era": [
+      "고려",
+      "조선"
+     ],
+     "topic": [
+      "사료",
+      "문집"
+     ]
+    },
+    {
+     "title": "고전번역서",
+     "summary": "문집과 사료의 현대 한국어 번역본. 한문 번역실의 대조 자료로 쓴다.",
+     "url": "https://db.itkc.or.kr",
+     "era": [
+      "고려",
+      "조선"
+     ],
+     "topic": [
+      "사료",
+      "번역"
+     ]
+    }
+   ],
+   "checked": "unverified"
+  },
+  {
+   "id": "sjw",
+   "name": "승정원일기",
+   "org": "국사편찬위원회",
+   "url": "https://sjw.history.go.kr",
+   "group": "사료·원문 DB",
+   "about": "왕명 출납 기관인 승정원의 일지를 날짜별로 열람하는 사이트. 실록보다 자세한 일상 정무 기록.",
+   "items": [
+    {
+     "title": "승정원일기 자료열람",
+     "summary": "왕대·날짜별로 일기를 펼쳐 읽는다.",
+     "url": "https://sjw.history.go.kr/search/inspectionList.do",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "사료"
+     ]
+    },
+    {
+     "title": "승정원일기 소개",
+     "summary": "기록의 성격과 남아 있는 범위를 설명한다.",
+     "url": "https://sjw.history.go.kr/intro/intro.do",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "사료"
+     ]
+    }
+   ],
+   "checked": "direct"
+  },
+  {
+   "id": "gsm",
+   "name": "한국금석문 종합영상정보시스템",
+   "org": "국가유산청 계열(국립문화유산연구원)",
+   "url": "https://gsm.nricp.go.kr",
+   "group": "사료·원문 DB",
+   "about": "전국 비석·종명 등 금석문의 탁본 이미지와 판독문을 모은 시스템.",
+   "items": [
+    {
+     "title": "금석문 탁본·판독문 검색",
+     "summary": "시대·지역·종류별로 금석문을 찾아 탁본 이미지와 판독문을 본다. 금석문 판독실의 기초 자료.",
+     "url": "https://gsm.nricp.go.kr",
+     "era": [
+      "고대",
+      "고려",
+      "조선"
+     ],
+     "topic": [
+      "금석문"
+     ]
+    }
+   ],
+   "checked": "unverified"
+  },
+  {
+   "id": "people",
+   "name": "한국역대인물 종합정보시스템",
+   "org": "한국학중앙연구원",
+   "url": "https://people.aks.ac.kr",
+   "group": "사료·원문 DB",
+   "about": "과거 합격자 명부(방목) 등을 바탕으로 역대 인물의 이력과 관계를 찾는 인물 DB.",
+   "items": [
+    {
+     "title": "역대 인물 검색",
+     "summary": "이름·본관·과거 급제 기록으로 인물을 찾는다. 인물 관계망 연구에 쓴다.",
+     "url": "https://people.aks.ac.kr",
+     "era": [
+      "고려",
+      "조선"
+     ],
+     "topic": [
+      "인물"
+     ]
+    }
+   ],
+   "checked": "unverified"
+  },
+  {
+   "id": "jsg",
+   "name": "디지털장서각",
+   "org": "한국학중앙연구원 장서각",
+   "url": "https://jsg.aks.ac.kr",
+   "group": "사료·원문 DB",
+   "about": "조선 왕실도서관 장서각 소장 고서·고문서의 해제와 원문 이미지를 보는 아카이브.",
+   "items": [
+    {
+     "title": "《월중도》 〈청령포도〉 (보물)",
+     "summary": "단종 유배지 영월 일대를 그린 화첩 가운데 한 면.",
+     "url": "https://jsg.aks.ac.kr/dir/view?dataId=JSG_K2-4458",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "지도",
+      "회화"
+     ]
+    },
+    {
+     "title": "《순종태봉도》",
+     "summary": "순종의 태를 묻은 태봉 일대를 그린 그림. 왕실 의례 자료.",
+     "url": "https://jsg.aks.ac.kr/dir/view?dataId=JSG_RD04417",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "왕실",
+      "회화"
+     ]
+    },
+    {
+     "title": "《대불정다라니》 (보물)",
+     "summary": "왕실 소장 불교 다라니 판본.",
+     "url": "https://jsg.aks.ac.kr/dir/view?dataId=LIB_241104",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "불교",
+      "고서"
+     ]
+    }
+   ],
+   "checked": "direct"
+  },
+  {
+   "id": "kyudb",
+   "name": "규장각 원문검색서비스",
+   "org": "서울대학교 규장각한국학연구원",
+   "url": "https://kyudb.snu.ac.kr",
+   "group": "사료·원문 DB",
+   "about": "규장각 소장 고도서·고문서·고지도·의궤의 서지, 해제, 원문 이미지를 보는 서비스.",
+   "items": [
+    {
+     "title": "의궤",
+     "summary": "왕실 의식과 행사 과정을 그림과 함께 남긴 보고서 모음.",
+     "url": "https://kyudb.snu.ac.kr/main.do?mid=GAE",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "왕실",
+      "사료"
+     ]
+    },
+    {
+     "title": "고지도",
+     "summary": "유형별·지역별 옛 지도. 역사지도 도구의 참고 자료.",
+     "url": "https://kyudb.snu.ac.kr/main.do?mid=GZD",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "지도"
+     ]
+    },
+    {
+     "title": "고문서",
+     "summary": "관문서·사문서 등 1차 사료.",
+     "url": "https://kyudb.snu.ac.kr/main.do?mid=GMS",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "고문서"
+     ]
+    },
+    {
+     "title": "편년사",
+     "summary": "조선의 역사를 연대순으로 정리한 자료.",
+     "url": "https://kyudb.snu.ac.kr/series/index.do",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "사료"
+     ]
+    }
+   ],
+   "checked": "direct"
+  },
+  {
+   "id": "emuseum",
+   "name": "e뮤지엄",
+   "org": "국립중앙박물관 운영 (전국 박물관 공동)",
+   "url": "https://www.emuseum.go.kr",
+   "group": "고고학·유물",
+   "about": "전국 국공립·사립 박물관 소장품을 한곳에서 검색하는 통합 유물 DB.",
+   "items": [
+    {
+     "title": "전국 박물관 소장품 통합검색",
+     "summary": "시대·재질·명칭으로 유물을 찾고 사진과 기본 정보를 본다. 유적·유물 아틀라스의 기초 자료.",
+     "url": "https://www.emuseum.go.kr",
+     "era": [
+      "전 시대"
+     ],
+     "topic": [
+      "유물"
+     ]
+    }
+   ],
+   "checked": "direct"
+  },
+  {
+   "id": "museum",
+   "name": "국립중앙박물관",
+   "org": "국립중앙박물관",
+   "url": "https://www.museum.go.kr",
+   "group": "고고학·유물",
+   "about": "국립중앙박물관 공식 누리집. 온라인 전시와 원문·사진 아카이브를 함께 연다.",
+   "items": [
+    {
+     "title": "외규장각 의궤 원문",
+     "summary": "프랑스에서 돌아온 외규장각 의궤의 원문 이미지.",
+     "url": "https://www.museum.go.kr/uigwe/",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "왕실",
+      "사료"
+     ]
+    },
+    {
+     "title": "유리건판 사진",
+     "summary": "20세기 초 유적·유물을 찍은 유리건판 사진 아카이브. 지금은 사라진 유적 모습 확인에 쓴다.",
+     "url": "https://www.museum.go.kr/dryplate/",
+     "era": [
+      "고대",
+      "근현대"
+     ],
+     "topic": [
+      "고고학",
+      "사진"
+     ]
+    },
+    {
+     "title": "조선총독부박물관 문서",
+     "summary": "일제강점기 발굴·조사 행정 문서. 근대 고고학사 연구 자료.",
+     "url": "https://www.museum.go.kr/modern-history/",
+     "era": [
+      "근현대"
+     ],
+     "topic": [
+      "고고학",
+      "고문서"
+     ]
+    },
+    {
+     "title": "온라인 전시관",
+     "summary": "지난 전시를 온라인으로 다시 본다.",
+     "url": "https://www.museum.go.kr/MUSEUM/contents/M0205000000.do?schM=list",
+     "era": [
+      "전 시대"
+     ],
+     "topic": [
+      "유물",
+      "전시"
+     ]
+    }
+   ],
+   "checked": "direct"
+  },
+  {
+   "id": "heritage",
+   "name": "국가유산포털",
+   "org": "국가유산청",
+   "url": "https://www.heritage.go.kr",
+   "group": "고고학·유물",
+   "about": "국보·보물 등 지정유산, 기록유산 원문, 궁궐·왕릉, 유네스코 유산 정보를 모은 포털.",
+   "items": [
+    {
+     "title": "국가유산 검색",
+     "summary": "지정 종목·시대·지역별로 국가유산의 설명과 사진을 본다.",
+     "url": "https://www.heritage.go.kr/heri/idx/index.do",
+     "era": [
+      "전 시대"
+     ],
+     "topic": [
+      "유물",
+      "유적"
+     ]
+    }
+   ],
+   "checked": "direct"
+  },
+  {
+   "id": "nrich",
+   "name": "국립문화유산연구원",
+   "org": "국가유산청",
+   "url": "https://www.nrich.go.kr",
+   "group": "고고학·유물",
+   "about": "발굴조사와 보존과학을 맡는 국가 연구기관. 발굴보고서와 학술지를 펴낸다.",
+   "items": [
+    {
+     "title": "발굴조사 보고서·간행물",
+     "summary": "국가 발굴조사 보고서와 학술지를 찾아본다.",
+     "url": "https://www.nrich.go.kr",
+     "era": [
+      "고대"
+     ],
+     "topic": [
+      "고고학",
+      "보고서"
+     ]
+    }
+   ],
+   "checked": "unverified"
+  },
+  {
+   "id": "kras",
+   "name": "한국고고학회",
+   "org": "한국고고학회",
+   "url": "https://www.kras.or.kr",
+   "group": "고고학·유물",
+   "about": "1976년 출범한 한국 고고학의 대표 학회. 《한국고고학보》를 펴낸다.",
+   "items": [
+    {
+     "title": "《한국고고학보》",
+     "summary": "학회 정기 학술지 목록과 각 호 정보.",
+     "url": "https://www.kras.or.kr/sub/scholarship/",
+     "era": [
+      "고대"
+     ],
+     "topic": [
+      "고고학",
+      "연구논문"
+     ]
+    },
+    {
+     "title": "《한국고고학보》 139집",
+     "summary": "최근 호 목차.",
+     "url": "https://www.kras.or.kr/sub/scholarship/view?issue=139",
+     "era": [
+      "고대"
+     ],
+     "topic": [
+      "고고학",
+      "연구논문"
+     ]
+    }
+   ],
+   "checked": "direct"
+  },
+  {
+   "id": "woori",
+   "name": "우리역사넷",
+   "org": "국사편찬위원회",
+   "url": "https://contents.history.go.kr",
+   "group": "연구·논문",
+   "about": "한국사 개설서, 교과서 용어 해설, 사료 읽기 등 대중용 한국사 콘텐츠 사이트.",
+   "items": [
+    {
+     "title": "한국사 개설·주제별 해설",
+     "summary": "시대별 개설과 주제 해설. 강당·교육 프로그램 자료로 쓴다.",
+     "url": "https://contents.history.go.kr",
+     "era": [
+      "전 시대"
+     ],
+     "topic": [
+      "개설",
+      "교육"
+     ]
+    }
+   ],
+   "checked": "unverified"
+  },
+  {
+   "id": "encykorea",
+   "name": "한국민족문화대백과사전",
+   "org": "한국학중앙연구원",
+   "url": "https://encykorea.aks.ac.kr",
+   "group": "연구·논문",
+   "about": "한국의 역사와 문화를 항목별로 정리한 한국학 전문 백과사전. OpenAPI 제공.",
+   "items": [
+    {
+     "title": "역사 분야 항목",
+     "summary": "역사 분야 항목을 모아 본다. 용어집(glossary)의 참고 출처.",
+     "url": "https://encykorea.aks.ac.kr/Article/Search?field=%EC%97%AD%EC%82%AC",
+     "era": [
+      "전 시대"
+     ],
+     "topic": [
+      "사전"
+     ]
+    },
+    {
+     "title": "OpenAPI 이용 안내",
+     "summary": "항목 데이터를 프로그램으로 받아 쓰는 방법. 자동 수집 연결 후보.",
+     "url": "https://encykorea.aks.ac.kr/Guide/OpenApiUse",
+     "era": [
+      "전 시대"
+     ],
+     "topic": [
+      "사전",
+      "데이터"
+     ]
+    }
+   ],
+   "checked": "direct"
+  },
+  {
+   "id": "nahf",
+   "name": "동북아역사재단",
+   "org": "동북아역사재단",
+   "url": "https://www.nahf.or.kr",
+   "group": "연구·논문",
+   "about": "고조선·고구려·발해사와 동북아 역사 문제를 연구하는 재단. 동북아역사넷 등 DB와 간행물을 낸다.",
+   "items": [
+    {
+     "title": "동북아역사넷·연구 간행물",
+     "summary": "고구려·발해사, 독도·영토 관련 자료와 연구서.",
+     "url": "https://www.nahf.or.kr",
+     "era": [
+      "고대",
+      "근현대"
+     ],
+     "topic": [
+      "대외관계",
+      "연구논문"
+     ]
+    }
+   ],
+   "checked": "unverified"
+  },
+  {
+   "id": "aks",
+   "name": "한국학중앙연구원",
+   "org": "한국학중앙연구원",
+   "url": "https://www.aks.ac.kr",
+   "group": "연구·논문",
+   "about": "한국학 연구·교육 기관. 장서각, 백과사전, 고문서 등 여러 한국학 DB를 운영한다.",
+   "items": [
+    {
+     "title": "한국학자료통합플랫폼",
+     "summary": "여러 기관의 한국학 자료를 한 번에 검색한다.",
+     "url": "https://kdp.aks.ac.kr/",
+     "era": [
+      "전 시대"
+     ],
+     "topic": [
+      "사료",
+      "데이터"
+     ]
+    },
+    {
+     "title": "한국고문서자료관",
+     "summary": "고문서 원문 이미지와 해제.",
+     "url": "http://archive.aks.ac.kr/",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "고문서"
+     ]
+    },
+    {
+     "title": "조선왕조실록사전",
+     "summary": "실록 속 용어·제도·인물 사전.",
+     "url": "http://encysillok.aks.ac.kr/",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "사전"
+     ]
+    },
+    {
+     "title": "한국향토문화전자대전",
+     "summary": "시군 단위 지역 문화·역사 백과.",
+     "url": "http://www.grandculture.net/",
+     "era": [
+      "전 시대"
+     ],
+     "topic": [
+      "사전",
+      "지역사"
+     ]
+    }
+   ],
+   "checked": "direct"
+  },
+  {
+   "id": "kci",
+   "name": "KCI 한국학술지인용색인",
+   "org": "한국연구재단",
+   "url": "https://www.kci.go.kr",
+   "group": "연구·논문",
+   "about": "국내 학술지 논문의 서지·초록·인용 정보를 검색하는 색인. 많은 논문은 원문도 열린다.",
+   "items": [
+    {
+     "title": "국내 한국사 논문 검색",
+     "summary": "학술지 논문을 주제어로 찾고 인용 관계를 본다.",
+     "url": "https://www.kci.go.kr",
+     "era": [
+      "전 시대"
+     ],
+     "topic": [
+      "연구논문"
+     ]
+    }
+   ],
+   "checked": "unverified"
+  },
+  {
+   "id": "riss",
+   "name": "RISS 학술연구정보서비스",
+   "org": "한국교육학술정보원",
+   "url": "https://www.riss.kr",
+   "group": "연구·논문",
+   "about": "학위논문, 학술지, 단행본을 대학도서관 소장과 함께 검색하는 서비스.",
+   "items": [
+    {
+     "title": "학위논문·학술지 통합검색",
+     "summary": "국내 학위논문과 학술지 논문을 함께 찾는다.",
+     "url": "https://www.riss.kr",
+     "era": [
+      "전 시대"
+     ],
+     "topic": [
+      "연구논문"
+     ]
+    }
+   ],
+   "checked": "unverified"
+  },
+  {
+   "id": "kasi",
+   "name": "KASI 코스모스 허브 (천문우주지식정보)",
+   "org": "한국천문연구원",
+   "url": "https://astro.kasi.re.kr",
+   "group": "천문·연대",
+   "about": "한국천문연구원의 천문 정보 포털. 음양력 변환과 옛 천문 기록 검색을 제공한다.",
+   "items": [
+    {
+     "title": "고천문기록 검색",
+     "summary": "옛 사서에 실린 일식·혜성 등 천문 기록을 찾는다. 천문 기록 검증기의 핵심 자료.",
+     "url": "https://astro.kasi.re.kr/kor/almanac/pageView/6472",
+     "era": [
+      "고대",
+      "고려",
+      "조선"
+     ],
+     "topic": [
+      "천문"
+     ]
+    },
+    {
+     "title": "음양력 변환 계산",
+     "summary": "음력과 양력 날짜를 서로 바꾼다. 연대 환산기의 기준 자료.",
+     "url": "https://astro.kasi.re.kr/kor/life/pageView/8",
+     "era": [
+      "전 시대"
+     ],
+     "topic": [
+      "천문",
+      "연대"
+     ]
+    },
+    {
+     "title": "연구 데이터",
+     "summary": "천문 연구 데이터 공개 목록.",
+     "url": "https://astro.kasi.re.kr/kor/post/researchData",
+     "era": [
+      "전 시대"
+     ],
+     "topic": [
+      "천문",
+      "데이터"
+     ]
+    }
+   ],
+   "checked": "direct"
+  }
+ ]
+}

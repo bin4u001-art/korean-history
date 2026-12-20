@@ -1,6 +1,6 @@
 // 모든 페이지에 같은 상단 메뉴와 바닥글을 넣습니다.
 (function(){
-  var pages=[['index.html','둘러보기'],['about.html','연구소 소개'],['translation.html','한문 번역실'],['tools.html','연구 도구']];
+  var pages=[['index.html','둘러보기'],['about.html','연구소 소개'],['translation.html','한문 번역실'],['library.html','도서관·사료관'],['tools.html','연구 도구']];
   var here=location.pathname.split('/').pop()||'index.html';
   var nav=document.createElement('nav');nav.className='sitenav';nav.setAttribute('aria-label','사이트 메뉴');
   nav.innerHTML='<div class="in"><a class="logo" href="index.html"><i>史</i>한국사 연구소</a>'+
