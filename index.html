@@ -256,15 +256,15 @@ const GEO={museum:['c',0,360,['중정','전시관']],
 const RING={c:[0,70],i:[80,160],o:[170,288]},C0=300;
 const pt=(r,a)=>{const t=a*Math.PI/180;return[(C0+r*Math.sin(t)).toFixed(1),(C0-r*Math.cos(t)).toFixed(1)]};
 const sec=(r1,r2,a1,a2)=>{const L=(a2-a1)>180?1:0,[x1,y1]=pt(r2,a1),[x2,y2]=pt(r2,a2),[x3,y3]=pt(r1,a2),[x4,y4]=pt(r1,a1);return `M${x1} ${y1}A${r2} ${r2} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 ${L} 0 ${x4} ${y4}Z`};
-const FS=21,LH=25,tw2=s=>tw(s)*FS/16;
+const FS=15,LH=19,tw2=s=>tw(s)*FS/16;
 $('rooms').innerHTML=R.map(r=>{
  const [k,a1,a2,lab]=GEO[r.id],[r1,r2]=RING[k];
  const shape=k==='c'?`<circle class="fl" cx="${C0}" cy="${C0}" r="${r2}" fill="url(#p-${r.pat})" stroke="#2a2724" stroke-width="2"/>`:`<path class="fl" d="${sec(r1,r2,a1,a2)}" fill="${r.bays?'url(#p-gj)':`url(#p-${r.pat})`}" stroke="#2a2724" stroke-width="2"/>`;
  const [cx,cy]=k==='c'?[C0,C0]:pt((r1+r2)/2,(a1+a2)/2).map(Number);
- const pw=Math.max(...lab.map(tw2))+14,ph=lab.length*LH+8;
- const txt=lab.map((l,i)=>`<text x="${cx}" y="${cy-ph/2+LH*i+24}" text-anchor="middle">${l}</text>`).join('');
+ const pw=Math.max(...lab.map(tw2))+12,ph=lab.length*LH+7;
+ const txt=lab.map((l,i)=>`<text x="${cx}" y="${cy-ph/2+LH*i+17}" text-anchor="middle">${l}</text>`).join('');
  const bays=r.bays?r.bays.slice(1).map((b,i)=>{const a=a1+(i+1)*(a2-a1)/r.bays.length,[x1,y1]=pt(r1,a),[x2,y2]=pt(r2,a);return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#2a2724" stroke-width="1.2" stroke-dasharray="4 3"/>`}).join(''):'';
- const gate=r.id==='lobby'?`<rect x="262" y="596" width="76" height="36" rx="4" fill="#1f4a45" stroke="#2a2724" stroke-width="2"/><text x="300" y="620" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">정문</text>`:'';
+ const gate=r.id==='lobby'?`<rect x="270" y="597" width="60" height="30" rx="4" fill="#1f4a45" stroke="#2a2724" stroke-width="2"/><text x="300" y="617" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">정문</text>`:'';
  return `<g class="room" data-id="${r.id}" tabindex="0" role="button" aria-label="${r.name}">${shape}${bays}${gate}<rect class="pl" x="${cx-pw/2}" y="${cy-ph/2}" width="${pw}" height="${ph}" rx="4" fill="#1d1b19" fill-opacity=".88"/><g class="tx" fill="#fff" font-size="${FS}" font-weight="700">${txt}</g></g>`;
 }).join('');
 
