@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한국사 연구소</title>
+<meta name="description" content="인터넷 공간에만 있는 가상 연구소, 한국사 연구소의 공식 웹사이트입니다. 고대부터 근현대까지 한국사를 사료와 고고 자료로 연구합니다.">
+<link rel="stylesheet" href="css/nav.css">
+<meta name="claude:search" content="인터넷에만 있는 한국사 연구소의 조직도를 건물로 옮긴 가상 공간의 2D 평면도 시안입니다. 방 하나가 부서 하나로, 소장실과 운영위원회 회의실, 자문·윤리위원실, 고대관부터 근현대관까지 시대관과 횡단 연구실, 도서관·출판실·디지털실, 전시관, 강당, 후원 라운지, 행정실 등 19개 방을 누르면 그 부서가 하는 일과 앞으로 연결될 메뉴가 열립니다. 시대관마다 유물 문양에서 따온 색과 무늬를 쓰며, 검색과 부서별 목록도 있습니다. 건물 안내도, 인터랙티브 조직도, 플로어맵과 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101614);--ink:light-dark(#1c1b19,#ecebe6);--mut:light-dark(#5b5953,#a9a79f);--line:light-dark(#e3dfd7,#2b322f);--panel:light-dark(#f4f2ed,#18201d);--band:#1f4a45;--acc:light-dark(#c8432b,#ee6a50)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.1;margin:0}
+header{background:var(--band);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
+header p{margin:6px 0 0;color:#cfe1dc;max-width:40em}
+h1{font-size:clamp(30px,5vw,48px)}
+.tag{display:inline-block;font-size:14px;color:#f3c8b9;margin-bottom:10px}
+.search{flex:0 1 340px;width:100%}
+.search label{display:block;font-size:14px;color:#cfe1dc;margin-bottom:6px}
+input{font:inherit;font-size:16px;width:100%;height:46px;padding:0 14px;border-radius:6px;border:2px solid #3d6e67;background:#173a36;color:#fff}
+input::placeholder{color:#93b3ad}
+input:focus-visible,button:focus-visible{outline:3px solid #f0a48f;outline-offset:2px}
+#cnt{font-size:14px;color:#cfe1dc;margin-top:6px;min-height:1.6em}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);gap:clamp(20px,4vw,48px);align-items:start}
+.plan{background:#e9e4da;border-radius:10px;padding:clamp(8px,2vw,20px)}
+.plan svg{display:block;width:100%;height:auto;max-height:88vh}
+.cap{font-size:14px;color:var(--mut);margin:10px 2px 0}
+.room{cursor:pointer;outline:none}
+.room:hover .fl{filter:brightness(1.12)}
+.room:focus-visible .fl{stroke:#fff;stroke-width:4}
+.room.on .fl{stroke:#fff;stroke-width:5}
+.room.on .pl{fill:#fff;fill-opacity:1}.room.on .tx{fill:#1d1b19}
+.room.dim{opacity:.25}
+#panel{position:sticky;top:16px;background:var(--panel);border-radius:10px;padding:24px}
+#panel .k{font-size:14px;color:var(--mut);margin:0 0 6px}
+#panel h2{font-size:clamp(28px,3vw,38px);margin-bottom:12px}
+#panel p{margin:0 0 16px}
+.motif{display:flex;gap:14px;align-items:center;padding:12px 0;border-block:1px solid var(--line);margin-bottom:18px}
+.motif svg,.bay svg{flex:none;width:56px;height:56px;border-radius:6px}
+.motif b{display:block;font-size:14px}
+.motif span{font-size:15px;color:var(--mut)}
+.bays{list-style:none;margin:0 0 18px;padding:0;border-block:1px solid var(--line)}
+.bay{display:flex;gap:12px;align-items:center;padding:8px 0}
+.bay+.bay{border-top:1px solid var(--line)}
+.bay svg{width:40px;height:40px}
+.bay b{display:block;font-size:15px}
+.bay span{font-size:14px;color:var(--mut)}
+#panel h3{font-size:18px;margin-bottom:10px}
+.menu{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.menu li{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--bg);border-radius:6px;padding:11px 14px}
+.menu small{flex:none;font-size:13px;color:var(--mut)}
+.menu a{color:inherit;font-weight:700;text-decoration:none}
+.menu li.go{background:var(--band);color:#fff}
+.menu li.go small{color:#f3c8b9}
+.menu li.go:hover{filter:brightness(1.15)}
+#news{background:var(--panel)}#news h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:12px}#news ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}#news li{display:grid;gap:2px;border-bottom:1px solid var(--line);padding-bottom:10px}#news time{font-size:13px;color:var(--mut)}#news span{color:var(--mut);font-size:15px}#news[hidden]{display:none}
+#x{display:none}
+.dir h2{font-size:clamp(26px,3vw,36px);margin-bottom:6px}
+.dir .sub{color:var(--mut);margin:0 0 8px}
+.grp{font-size:15px;color:var(--mut);margin:26px 0 4px;font-family:inherit}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 32px}
+.it{display:flex;gap:14px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;cursor:pointer;min-height:44px}
+.it svg{flex:none;width:44px;height:44px;border-radius:5px}
+.it b{display:block}
+.it span{display:block;font-size:14px;color:var(--mut)}
+.it:hover b{color:var(--acc)}
+.it[hidden],.grpw[hidden]{display:none}
+.steps{background:var(--band);color:#fff}
+.steps h2{font-size:clamp(26px,3vw,36px);margin-bottom:20px}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.st div{border-top:4px solid #3d6e67;padding-top:12px}
+.st div.now{border-color:#f08a70}
+.st b{display:block;font-size:18px}
+.st span{color:#cfe1dc;font-size:15px}
+.st em{font-style:normal;color:#f3c8b9;font-size:14px}
+.note{margin:24px 0 0;color:#cfe1dc;font-size:14px;max-width:60em}
+@media(max-width:899px){
+ main .wrap{grid-template-columns:minmax(0,1fr)}
+ #panel{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:5;max-height:62vh;overflow:auto;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px #0005;transform:translateY(105%);transition:transform .25s;padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
+ #panel.open{transform:none}
+ #x{display:flex;position:sticky;top:0;float:right;margin:-8px -8px 0 8px;width:44px;height:44px;border-radius:22px;border:0;background:var(--bg);color:var(--ink);font:24px/1 sans-serif;align-items:center;justify-content:center;cursor:pointer}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div>
+   <span class="tag">가상 건물 안내 · 조직도를 옮긴 공간</span>
+   <h1>한국사 연구소 둘러보기</h1>
+   <p>인터넷에만 있는 연구소라 실제 건물은 없습니다. 조직도의 부서를 방 하나씩 옮겨 지은 가상 공간입니다. 방을 누르면 그 부서가 하는 일이 열립니다.</p>
+  </div>
+  <div class="search">
+   <label for="q">부서·메뉴 찾기</label>
+   <input id="q" type="search" placeholder="예: 광개토왕릉비, 실록, 후원" autocomplete="off">
+   <div id="cnt" aria-live="polite"></div>
+  </div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <div>
+   <div class="plan">
+    <svg id="map" viewBox="0 0 400 802" role="group" aria-label="연구소 가상 건물 평면도">
+     <defs>
+      <pattern id="p-gj" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#3e7f73"/><path d="M0 7.5 2.5 3 5 7.5 7.5 3 10 7.5" fill="none" stroke="#a3d3c5" stroke-width=".9"/></pattern>
+      <pattern id="p-gg" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#b8432f"/><g fill="none" stroke="#f6d7b4" stroke-width="1"><ellipse cx="12" cy="7" rx="1.9" ry="3"/><ellipse cx="12" cy="17" rx="1.9" ry="3"/><ellipse cx="7" cy="12" rx="3" ry="1.9"/><ellipse cx="17" cy="12" rx="3" ry="1.9"/></g><circle cx="12" cy="12" r="1.8" fill="#f6d7b4"/><circle cx="0" cy="0" r="2" fill="#5e1c12"/><circle cx="24" cy="24" r="2" fill="#5e1c12"/><circle cx="24" cy="0" r="2" fill="#5e1c12"/><circle cx="0" cy="24" r="2" fill="#5e1c12"/></pattern>
+      <pattern id="p-bj" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#4d6088"/><path d="M0 12Q4 3 8 12Q12 1 16 12" fill="none" stroke="#c9d3ec" stroke-width="1"/></pattern>
+      <pattern id="p-gy" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#3f4248"/><rect x="2" y="2" width="4" height="6" fill="#8d929b"/><rect x="10" y="10" width="4" height="6" fill="#8d929b"/></pattern>
+      <pattern id="p-sl" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#c99a24"/><path d="M10 19V3M4 5v4h12V5M4 11v4h12v-4" fill="none" stroke="#6e4f0c" stroke-width="1.2"/><circle cx="17.5" cy="2.5" r="1.7" fill="#2f7d5b"/><circle cx="2.5" cy="17.5" r="1.7" fill="#2f7d5b"/></pattern>
+      <pattern id="p-gr2" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#8dbaa8"/><circle cx="9" cy="9" r="5" fill="none" stroke="#f4f6ef" stroke-width="1.2"/><path d="M6.5 9.5q2.5-3 5 0" fill="none" stroke="#2d3a34" stroke-width="1"/><circle cx="0" cy="0" r="1.4" fill="#f4f6ef"/><circle cx="18" cy="18" r="1.4" fill="#f4f6ef"/></pattern>
+      <pattern id="p-js" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#f3f2ec"/><path d="M4 17q1-7 4-11M8 17q-1-5-5-8M14 12q1-5 3-8" fill="none" stroke="#2c4f9e" stroke-width="1"/><circle cx="15" cy="15" r="1.6" fill="#2c4f9e"/></pattern>
+      <pattern id="p-gh" width="20" height="10" patternUnits="userSpaceOnUse"><rect width="20" height="10" fill="#7d4a3a"/><path d="M0 .5h20M0 5.5h20M5 .5v5M15 5.5v5" stroke="#d9b9a6" stroke-width=".9"/></pattern>
+      <pattern id="p-mr" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#efe2c8"/><path d="M0 .5h24M0 6.5h24M8 .5v6M20 6.5v6" stroke="#d3bf98" stroke-width=".8"/></pattern>
+      <pattern id="p-st" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#e7e1d5"/><path d="M0 .5h12M.5 0v12" stroke="#c7bca9" stroke-width=".8"/></pattern>
+      <pattern id="p-gr" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#86a96b"/><path d="M2 6l1-2.4M7 9.5l1-2.4" stroke="#6c8f55" stroke-width=".9"/></pattern>
+      <pattern id="p-ok" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#e2b85e"/><path d="M0 .5h16M.5 0v16" stroke="#c4963a" stroke-width=".9"/></pattern>
+      <pattern id="p-tb" width="14" height="16" patternUnits="userSpaceOnUse"><rect width="14" height="16" fill="#2a2826"/><path d="M3 3h5M5 3v5M3 6h4M9 9h3M10 9v5M8 12h4M2 11v3" stroke="#d8d3c8" stroke-width="1"/></pattern>
+      <pattern id="p-hj" width="12" height="20" patternUnits="userSpaceOnUse"><rect width="12" height="20" fill="#efe9da"/><path d="M.5 0v20" stroke="#c0574a" stroke-width=".9"/><path d="M5 3v4M5 9v3M8 4v6M8 13v4" stroke="#6b645a" stroke-width=".9"/></pattern>
+      <pattern id="p-wv" width="20" height="10" patternUnits="userSpaceOnUse"><rect width="20" height="10" fill="#2f6f8f"/><path d="M0 6q5-5 10 0t10 0" fill="none" stroke="#bfdbe8" stroke-width="1"/></pattern>
+      <pattern id="p-dg" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#25323c"/><circle cx="3" cy="3" r="1.2" fill="#86b0c6"/><path d="M3 3h6v6" fill="none" stroke="#4d6a7c" stroke-width=".8"/></pattern>
+     </defs>
+     <rect x="2" y="2" width="396" height="758" rx="6" fill="#cfc8ba"/>
+     <rect x="8" y="8" width="384" height="744" fill="#d8d2c6" stroke="#2a2724" stroke-width="6"/>
+     <g id="yard">
+      <rect x="124" y="192" width="152" height="240" fill="url(#p-gr)"/>
+      <rect x="190" y="324" width="20" height="108" fill="url(#p-st)" stroke="#bfb3a0" stroke-width=".8"/>
+      <ellipse cx="154" cy="388" rx="20" ry="30" fill="#5f97b0" stroke="#3f7389" stroke-width="2"/>
+      <path d="M146 370q-4 6 2 9q6-2 2-9zM160 398q-5 5 1 9q6-2-1-9z" fill="#4f8a4a"/>
+      <circle cx="156" cy="384" r="2.4" fill="#f2b8c6"/>
+      <g fill="#3c6233"><circle cx="144" cy="210" r="12"/><circle cx="256" cy="210" r="12"/><circle cx="252" cy="356" r="11"/><circle cx="252" cy="404" r="11"/></g>
+      <g fill="#5a8a48"><circle cx="141" cy="207" r="9"/><circle cx="253" cy="207" r="9"/><circle cx="249" cy="353" r="8"/><circle cx="249" cy="401" r="8"/></g>
+      <text x="230" y="427" font-size="13" font-weight="700" fill="#2c4422" text-anchor="middle" font-family="Noto Sans KR,sans-serif">중정</text>
+     </g>
+     <g id="rooms"></g>
+    </svg>
+   </div>
+   <p class="cap">위쪽이 북쪽입니다. 북쪽부터 운영 구역, 연구 구역, 지원·공개 구역 순으로 놓았고, 테두리 사이의 회색 길은 회랑입니다.</p>
+  </div>
+
+  <aside id="panel" aria-live="polite">
+   <button id="x" type="button" aria-label="닫기">×</button>
+   <div id="pc"></div>
+  </aside>
+ </div>
+</main>
+
+<section class="band" id="news" hidden aria-labelledby="newsh">
+ <div class="wrap">
+  <h2 id="newsh">새 소식</h2>
+  <ul></ul>
+ </div>
+</section>
+
+<section class="band dir" id="dir">
+ <div class="wrap">
+  <h2>구역별 공간 안내</h2>
+  <p class="sub">조직도의 세 구역, 19개 공간을 순서대로 모은 일반 메뉴입니다. 건물을 둘러보지 않고 바로 찾을 수 있습니다.</p>
+  <div id="list"></div>
+ </div>
+</section>
+
+<section class="band steps">
+ <div class="wrap">
+  <h2>가상 건물을 키워 가는 순서</h2>
+  <div class="st">
+   <div class="now"><em>지금 단계</em><b>1단계 · 평면도 안내</b><span>웹사이트 첫 화면에 건물 지도를 두고, 방을 누르면 그 부서의 메뉴로 이동합니다. 메뉴는 하나씩 열어 갑니다.</span></div>
+   <div><b>2단계 · 웹 3D 둘러보기</b><span>같은 배치를 Three.js 같은 도구로 입체화해 건물 안을 걸어 봅니다.</span></div>
+   <div><b>3단계 · 메타버스 모임</b><span>ZEP이나 Gather 같은 공간에 같은 배치를 옮겨 세미나와 총회를 실시간으로 엽니다.</span></div>
+  </div>
+  <p class="note">방 이름과 구성은 조직도·정관 초안의 공간 목록(3개 구역, 19개 공간)을 따르며, 그 문서가 바뀌면 함께 고칩니다. 시대관의 색과 문양은 각 시대 유물에서 따온 시안이라 공개 전에 자문위원의 고증 검수가 필요합니다. 방 설명과 메뉴 이름은 예시입니다.</p>
+ </div>
+</section>
+
+<script>
+{
+const M=s=>['연구 성과','분과 세미나실',s,'분과 게시판'];
+const R=[
+ {id:'advisory',grp:'운영 구역',name:'학술자문위원실',lab:['학술자문','위원실'],kind:'운영 구역 · 학술자문위원회',pat:'ok',x:16,y:16,w:90,h:80,
+  desc:'외부 원로 학자와 전문가로 꾸린 비상근 위원회의 방입니다. 연구 방향과 학술 쟁점을 자문하고, 논란이 예상되는 연구 성과를 연구소 이름으로 낼 때 미리 검토합니다.',
+  motif:'기름 먹인 장판지를 깐 사랑방 바닥',menu:['자문위원 소개','학술 쟁점 검토 요청','검토 의견 공개','시대관 고증 자문'],keys:'자문 고증 검토 쟁점'},
+ {id:'director',grp:'운영 구역',name:'소장실',lab:['소장실'],kind:'운영 구역 · 소장',pat:'ok',x:114,y:16,w:172,h:36,
+  desc:'연구소를 대표하는 소장의 방입니다. 건물 중심축 맨 북쪽에 두었습니다. 연구 방향과 대외 활동을 총괄합니다.',
+  motif:'건물 중심축 맨 북쪽, 장판지를 깐 본채',menu:['소장 인사말','연구소 비전','정관·규정','연차보고서'],keys:'소장 인사말 비전 정관 규정 연차보고서'},
+ {id:'council',grp:'운영 구역',name:'운영위원회 회의실',lab:['운영위원회 회의실'],kind:'운영 구역 · 운영위원회',pat:'ok',x:114,y:60,w:172,h:36,
+  desc:'소장, 부소장, 각 부문 책임자로 이루어진 운영위원회가 모이는 방입니다. 분기마다 사업계획과 예산, 회원 승인, 분과 신설을 정합니다.',
+  motif:'장판지를 깐 회의방',menu:['회의 일정','운영위원회 회의록','사업계획·예산','회원 승인 현황'],keys:'운영위원회 회의록 예산 사업계획 회원 승인 분과 신설'},
+ {id:'ethics',grp:'운영 구역',name:'연구윤리위원실',lab:['연구윤리','위원실'],kind:'운영 구역 · 연구윤리위원회',pat:'ok',x:294,y:16,w:90,h:80,
+  desc:'외부 인사가 함께하는 위원회의 방입니다. 연구부정 제보를 받아 조사·판정하고, 회원에게 연구윤리 교육을 합니다.',
+  motif:'기름 먹인 장판지를 깐 사랑방 바닥',menu:['연구윤리규정','연구부정 제보 창구','윤리 교육 자료','판정 결과 공개'],keys:'윤리 표절 연구부정 제보'},
+ {id:'ancient',grp:'연구 구역 · 시대관',name:'고대관',lab:['고대관'],kind:'연구 구역 · 시대관 · 고대사 분과',x:16,y:104,w:368,h:80,
+  bays:[['gj','고조선·부여','잔무늬거울(다뉴세문경)의 가는 세모 무늬, 청동 녹빛'],['gg','고구려·발해','고분벽화의 연꽃무늬와 붉은 주색'],['bj','백제','산수무늬 벽돌(산경문전)의 겹친 산봉우리'],['gy','가야','굽다리접시의 네모난 투창과 철빛'],['sl','신라','금관의 출(出)자 세움장식과 초록 곡옥']],
+  desc:'고대사 분과의 공간입니다. 고조선부터 남북국시대까지를 다루며, 한 동을 다섯 칸으로 나눠 칸마다 한 나라의 세미나와 자료를 둡니다.',
+  menu:M('나라별 자료 칸'),keys:'고조선 부여 고구려 발해 백제 가야 신라 통일신라 남북국 광개토 벽화 금관 청동 마한 철 목간'},
+ {id:'goryeo',grp:'연구 구역 · 시대관',name:'고려관',lab:['고려관'],kind:'연구 구역 · 시대관 · 고려사 분과',pat:'gr2',x:16,y:192,w:100,h:116,
+  desc:'고려사 분과의 공간입니다. 거란·몽골과의 전쟁과 외교, 불교와 대장경, 금속활자, 무신정권 같은 주제를 다룹니다.',
+  motif:'상감청자의 비췻빛 바탕과 구름·학 무늬(운학문)',menu:M('고려 문헌·금석문 자료'),keys:'청자 팔만대장경 금속활자 직지 몽골 거란 무신'},
+ {id:'joseon',grp:'연구 구역 · 시대관',name:'조선관',lab:['조선관'],kind:'연구 구역 · 시대관 · 조선사 분과',pat:'js',x:16,y:316,w:100,h:116,
+  desc:'조선사 분과의 공간입니다. 조선왕조실록과 의궤, 성리학과 실학, 훈민정음, 임진왜란과 병자호란 같은 주제를 다룹니다.',
+  motif:'청화백자의 흰 바탕과 푸른 풀꽃 무늬',menu:M('실록·의궤·고문서 자료'),keys:'실록 의궤 훈민정음 한글 세종 임진왜란 실학 고문서'},
+ {id:'modern',grp:'연구 구역 · 시대관',name:'근현대관',lab:['근현대관'],kind:'연구 구역 · 시대관 · 근현대사 분과',pat:'gh',x:284,y:192,w:100,h:240,
+  desc:'근현대사 분과의 공간입니다. 개항과 대한제국, 일제강점기와 독립운동, 광복 이후 현대사까지 다룹니다.',
+  motif:'개항기 근대 건축의 붉은 벽돌',menu:M('신문·사진·기록물 자료'),keys:'개항 대한제국 독립운동 3·1운동 임시정부 광복 일제 현대사'},
+ {id:'archaeo',grp:'연구 구역 · 횡단 연구실',name:'고고학·금석문 연구실',lab:['고고학·','금석문','연구실'],kind:'연구 구역 · 횡단 연구실',pat:'tb',x:16,y:440,w:117,h:80,
+  desc:'시대를 가로질러 발굴 자료와 비석·금석문을 연구하는 분과의 공간입니다. 비문 판독 모임과 발굴 소식을 나눕니다.',
+  motif:'비문 탁본의 검은 바탕과 흰 글자',menu:M('금석문 판독 모임'),keys:'고고학 발굴 금석문 비문 탁본 광개토 유적'},
+ {id:'texts',grp:'연구 구역 · 횡단 연구실',name:'사료·문헌 비판 연구실',lab:['사료·문헌','비판','연구실'],kind:'연구 구역 · 횡단 연구실',pat:'hj',x:141,y:440,w:118,h:80,
+  desc:'삼국사기, 고려사, 조선왕조실록 같은 사료의 판본과 서술을 비판적으로 읽는 분과의 공간입니다.',
+  motif:'옛 책의 붉은 괘선과 세로 글줄',menu:['연구 성과','분과 세미나실','사료 강독회','한문 번역실','분과 게시판'],keys:'사료 문헌 삼국사기 삼국유사 고려사 실록 판본 강독'},
+ {id:'foreign',grp:'연구 구역 · 횡단 연구실',name:'대외관계사 연구실',lab:['대외관계사','연구실'],kind:'연구 구역 · 횡단 연구실',pat:'wv',x:267,y:440,w:117,h:80,
+  desc:'중국, 일본, 북방 세력과 주고받은 외교·교역·전쟁을 시대를 넘어 연구하는 분과의 공간입니다.',
+  motif:'사신과 교역선이 오간 바닷길의 물결',menu:M('사신·교역로 지도'),keys:'외교 교역 사신 바닷길 중국 일본 북방 전쟁'},
+ {id:'museum',grp:'지원·공개 구역',name:'중정 전시관',lab:['전시관'],kind:'지원·공개 구역 · 교육·대중화팀',pat:'mr',x:148,y:228,w:104,h:96,
+  desc:'중정 한가운데 놓인 누각형 전시관으로, 교육·대중화팀의 공간입니다. 일반인을 위한 상설·기획 전시와 온라인 강좌를 엽니다. 예를 들어 기획 전시 "광개토왕릉비 읽기"에서는 비문을 한 면씩 풀어 봅니다.',
+  motif:'연못과 나무가 있는 중정 속 누각',menu:['상설 전시','기획 전시: 광개토왕릉비 읽기','온라인 강좌','교사·학생용 자료'],keys:'광개토 전시 교육 강좌 대중 학생 교사'},
+ {id:'archive',grp:'지원·공개 구역',name:'도서관·사료관',lab:['도서관·사료관'],kind:'지원·공개 구역 · 자료·아카이브팀',pat:'mr',x:16,y:528,w:130,h:80,
+  desc:'자료·아카이브팀의 공간입니다. 사료 원문과 번역, 금석문 탁본, 고문서, 유물 사진, 역사지도를 디지털로 모아 공개합니다.',
+  motif:'마루를 깐 서고',menu:['한문 번역실','사료 DB (원문·번역)','금석문·고문서','유물 이미지','역사지도'],keys:'사료 DB 자료 아카이브 지도 고문서 탁본 도서관'},
+ {id:'press',grp:'지원·공개 구역',name:'출판실',lab:['출판실'],kind:'지원·공개 구역 · 편집·출판팀',pat:'mr',x:16,y:616,w:130,h:60,
+  desc:'편집·출판팀의 공간입니다. 학술지와 연구 총서, 웹진을 펴내고 원고 투고와 동료 심사를 안내합니다.',
+  motif:'마루를 깐 열람실',menu:['학술지','연구 총서','웹진','원고 투고·심사 안내'],keys:'학술지 논문 총서 웹진 투고 심사 출판'},
+ {id:'digital',grp:'지원·공개 구역',name:'디지털실',lab:['디지털실'],kind:'지원·공개 구역 · 디지털팀',pat:'dg',x:16,y:684,w:130,h:60,
+  desc:'디지털팀의 공간입니다. 이 가상 건물과 웹사이트, 사료 DB, 화상 세미나 플랫폼을 운영합니다.',
+  motif:'회로처럼 이어진 점과 선',menu:['화상 세미나 접속','계정·이용 도움말','디지털 도구 안내','오류 신고'],keys:'디지털 플랫폼 화상 접속 계정 웹사이트 오류'},
+ {id:'lobby',grp:'지원·공개 구역',name:'정문·로비',lab:['정문·로비'],kind:'지원·공개 구역 · 협력·홍보팀',pat:'st',x:154,y:528,w:92,h:216,
+  desc:'방문자가 처음 들어오는 곳으로, 협력·홍보팀의 공간입니다. 연구소가 무엇을 하는지, 요즘 어떤 소식이 있는지, 어떤 기관과 함께하는지 한눈에 봅니다.',
+  motif:'전돌을 깐 바닥과 붉은 정문',menu:['연구소 소개','새 소식·공지','제휴 기관','조직도'],keys:'소개 공지 소식 조직도 홍보 제휴 협력'},
+ {id:'hall',grp:'지원·공개 구역',name:'강당',lab:['강당'],kind:'지원·공개 구역 · 총회·강좌·세미나',pat:'mr',x:254,y:528,w:130,h:80,
+  desc:'정회원 총회가 열리는 곳이자, 학술대회와 공개 강연을 생중계하는 곳입니다. 지난 행사는 다시보기로 봅니다.',
+  motif:'마루를 깐 큰 강당',menu:['총회 (정회원)','학술대회 생중계','다시보기','행사 일정'],keys:'총회 학술대회 강연 생중계 영상 일정'},
+ {id:'lounge',grp:'지원·공개 구역',name:'후원·회원 라운지',lab:['후원·회원','라운지'],kind:'지원·공개 구역 · 회원·후원 관리',pat:'mr',x:254,y:616,w:130,h:60,
+  desc:'연구소와 함께하는 사람들의 공간입니다. 정회원, 객원·통신연구원, 학생연구원, 후원회원 가입과 후원을 이곳에서 안내합니다.',
+  motif:'마루를 깐 사랑방',menu:['회원 등급과 가입','후원하기','회원 게시판','소식지 받기'],keys:'후원 회원 가입 등급 학생연구원 게시판 소식지'},
+ {id:'admin',grp:'지원·공개 구역',name:'행정실',lab:['행정실'],kind:'지원·공개 구역 · 행정·재무',pat:'mr',x:254,y:684,w:130,h:60,
+  desc:'회비와 후원금, 연구비를 관리하고 결산을 회원에게 공개하는 곳입니다.',
+  motif:'마루를 깐 사무실',menu:['회비 안내','후원금 사용 내역','결산 공개','문의하기'],keys:'행정 재무 회비 결산 회계 후원금 문의'}
+];
+const L={'한문 번역실':'translation.html','연구소 소개':'about.html','연구소 비전':'about.html#intro','조직도':'about.html#org','정관·규정':'about.html#charter','회원 등급과 가입':'about.html#members','디지털 도구 안내':'tools.html'};
+// 메뉴 칸 전체를 누르면 링크로
+document.addEventListener('click',e=>{const li=e.target.closest('.menu li.go');if(li&&!e.target.closest('a'))li.querySelector('a').click()});
+const $=i=>document.getElementById(i);
+const tw=s=>[...s].reduce((a,c)=>a+(c==='·'?6:/[가-힣]/.test(c)?16:9),0);
+const sw=p=>`<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" fill="url(#p-${p})"/></svg>`;
+const sw5=b=>`<svg viewBox="0 0 44 44" aria-hidden="true">${b.map((z,i)=>`<rect x="${i*8.8}" width="8.8" height="44" fill="url(#p-${z[0]})"/>`).join('')}</svg>`;
+const swr=r=>r.bays?sw5(r.bays):sw(r.pat);
+
+$('rooms').innerHTML=R.map(r=>{
+ const cx=r.x+r.w/2,cy=r.y+r.h/2,lh=19,pw=Math.max(...r.lab.map(tw))+16,ph=r.lab.length*lh+9;
+ const pins=[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="2.6" fill="#2a2724"/>`).join('');
+ const txt=r.lab.map((l,i)=>`<text x="${cx}" y="${cy-ph/2+19.5+lh*i}" text-anchor="middle">${l}</text>`).join('');
+ const gate=r.id==='lobby'?`<path d="M172 790h56M168 796h64M176 784h48" stroke="#8f8676" stroke-width="3"/><rect x="164" y="740" width="72" height="38" rx="3" fill="#2a2724"/><rect x="170" y="745" width="60" height="28" fill="#c8432b"/><text x="200" y="765" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Noto Sans KR,sans-serif">정문</text>`:'';
+ const bw=r.bays?r.w/r.bays.length:0;
+ const bays=r.bays?r.bays.map((b,i)=>`<rect x="${r.x+i*bw}" y="${r.y}" width="${bw}" height="${r.h}" fill="url(#p-${b[0]})"/>`).join('')+r.bays.slice(1).map((b,i)=>`<path d="M${r.x+(i+1)*bw} ${r.y}v${r.h}" stroke="#2a2724" stroke-width="2"/>`).join(''):'';
+ return `<g class="room" data-id="${r.id}" tabindex="0" role="button" aria-label="${r.name}">${gate}${bays}<rect class="fl" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${r.bays?'transparent':`url(#p-${r.pat})`}" stroke="#2a2724" stroke-width="1.5"/>${pins}<rect class="pl" x="${cx-pw/2}" y="${cy-ph/2}" width="${pw}" height="${ph}" rx="3" fill="#1d1b19" fill-opacity=".9"/><g class="tx" fill="#fff" font-size="16" font-weight="700" font-family="Noto Sans KR,sans-serif">${txt}</g></g>`;
+}).join('');
+
+const G=['운영 구역','연구 구역 · 시대관','연구 구역 · 횡단 연구실','지원·공개 구역'];
+$('list').innerHTML=G.map(g=>`<div class="grpw" data-g="${g}"><h3 class="grp">${g}</h3><div class="list">${R.filter(r=>r.grp===g).map(r=>`<button class="it" type="button" data-id="${r.id}">${swr(r)}<div><b>${r.name}</b><span>${r.kind===g?'':r.kind.split(' · ').pop()+' · '}${r.menu.join(' · ')}</span></div></button>`).join('')}</div></div>`).join('');
+
+const mq=matchMedia('(max-width:899px)');
+let cur=null;
+function show(id,open){
+ const r=R.find(z=>z.id===id);if(!r)return;cur=id;
+ document.querySelectorAll('.room').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
+ const mo=r.bays?`<ul class="bays">${r.bays.map(b=>`<li class="bay">${sw(b[0])}<div><b>${b[1]} 칸</b><span>${b[2]}</span></div></li>`).join('')}</ul>`:`<div class="motif">${sw(r.pat)}<div><b>건축 모티프</b><span>${r.motif}</span></div></div>`;
+ $('pc').innerHTML=`<p class="k">${r.kind}</p><h2>${r.name}</h2><p>${r.desc}</p>${mo}<h3>이곳의 메뉴</h3><ul class="menu">${r.menu.map(m=>L[m]?`<li class="go"><a href="${L[m]}">${m}</a><small>열기 →</small></li>`:`<li>${m}<small>준비 중</small></li>`).join('')}</ul>`;
+ try{history.replaceState(null,'','#'+id)}catch(e){}
+ if(open&&mq.matches)$('panel').classList.add('open');
+}
+function pick(e){const g=e.target.closest('[data-id]');if(g)show(g.dataset.id,true)}
+$('rooms').addEventListener('click',pick);
+$('rooms').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+$('list').addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(!g)return;show(g.dataset.id,true);if(!mq.matches)$('map').scrollIntoView({behavior:'smooth',block:'start'})});
+$('x').addEventListener('click',()=>$('panel').classList.remove('open'));
+addEventListener('keydown',e=>{if(e.key==='Escape')$('panel').classList.remove('open')});
+
+$('q').addEventListener('input',()=>{
+ const q=$('q').value.trim().replace(/\s+/g,'');
+ let n=0;
+ R.forEach(r=>{
+  const hit=!q||(r.name+r.kind+r.desc+r.menu.join('')+(r.motif||'')+(r.bays||[]).flat().join('')+r.keys).replace(/\s+/g,'').includes(q);
+  if(hit)n++;
+  document.querySelector(`.room[data-id="${r.id}"]`).classList.toggle('dim',!hit);
+  document.querySelector(`.it[data-id="${r.id}"]`).hidden=!hit;
+ });
+ document.querySelectorAll('.grpw').forEach(w=>w.hidden=!w.querySelector('.it:not([hidden])'));
+ $('cnt').textContent=q?(n?`${n}곳에서 찾았습니다`:'맞는 공간이 없습니다'):'';
+});
+
+const h=location.hash.slice(1),ok=R.some(r=>r.id===h);
+show(ok?h:'lobby',ok);
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(k!==cur)show(k,true)});
+}
+</script>
+<script src="js/nav.js"></script>
+<script type="module" src="js/notices.js"></script>
+</body>
+</html>

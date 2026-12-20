@@ -1,0 +1,14 @@
+rules_version = '2';
+// 한국사 연구소 Firestore 보안규칙
+// - 공개 자료는 누구나 읽을 수 있습니다.
+// - 웹사이트에서는 아무도 쓸 수 없습니다. 자료 입력은 관리자가 Firebase 콘솔에서 합니다.
+//   (콘솔에서 하는 입력은 이 규칙과 상관없이 됩니다.)
+// - 여기 이름이 없는 컬렉션은 읽기도 막힙니다.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{col}/{docId} {
+      allow read: if col in ['notices', 'sources', 'glossary', 'artifacts', 'translations'];
+      allow write: if false;
+    }
+  }
+}
