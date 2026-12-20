@@ -1,8 +1,13 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+/* 사이트 공통 글꼴: 깔끔한 고딕(Pretendard) */
+body{font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif!important}
+h1,h2,h3,.sitenav,.sitenav .logo,.sitefoot{font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif!important;letter-spacing:-.02em}
+h1{font-weight:800!important}h2,h3{font-weight:700!important}
 /* 사이트 공통 상단 메뉴 */
 .sitenav{background:#0b2a28;color:#fff;font:15px/1.4 "Noto Sans KR",system-ui,sans-serif;position:sticky;top:0;z-index:20}
 .sitenav .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:4px 18px;padding:0 max(5vw,16px);min-height:52px;overflow-x:auto;scrollbar-width:none}
 .sitenav .in::-webkit-scrollbar{display:none}
-.sitenav .logo{font-family:"Gowun Batang","Noto Serif KR",serif;font-weight:700;font-size:18px;color:#fff;text-decoration:none;white-space:nowrap;margin-right:auto;display:flex;align-items:center;gap:8px}
+.sitenav .logo{font-weight:800;font-size:18px;color:#fff;text-decoration:none;white-space:nowrap;margin-right:auto;display:flex;align-items:center;gap:8px}
 .sitenav .logo i{flex:none;line-height:1;font-family:"Noto Serif KR",serif;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:4px;background:#c8432b;font-style:normal;font-size:14px}
 .sitenav a.m{flex:none;font-size:15px;font-weight:400;letter-spacing:0;color:#cfe1dc;text-decoration:none;white-space:nowrap;padding:14px 2px;border-bottom:3px solid transparent}
 .sitenav a.m:hover{color:#fff}
