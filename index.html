@@ -40,6 +40,7 @@ main .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr)
 .room.on .fl{stroke:#fff;stroke-width:5}
 .room.on .pl{fill:#fff;fill-opacity:1}.room.on .tx{fill:#1d1b19}
 .room.dim{opacity:.25}
+#map text{font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif}
 #panel{position:sticky;top:16px;background:var(--panel);border-radius:10px;padding:24px}
 #panel .k{font-size:14px;color:var(--mut);margin:0 0 6px}
 #panel h2{font-size:clamp(28px,3vw,38px);margin-bottom:12px}
@@ -112,7 +113,7 @@ main .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr)
  <div class="wrap">
   <div>
    <div class="plan">
-    <svg id="map" viewBox="0 0 400 802" role="group" aria-label="연구소 가상 건물 평면도">
+    <svg id="map" viewBox="0 0 600 640" role="group" aria-label="연구소 가상 건물 평면도">
      <defs>
       <pattern id="p-gj" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#c4d0cb"/></pattern>
       <pattern id="p-gg" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#c4d0cb"/></pattern>
@@ -131,22 +132,13 @@ main .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr)
       <pattern id="p-wv" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#c4d0cb"/></pattern>
       <pattern id="p-dg" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#ebe6dc"/></pattern>
      </defs>
-     <rect x="2" y="2" width="396" height="758" rx="6" fill="#d6d1c7"/>
-     <rect x="8" y="8" width="384" height="744" fill="#d8d2c6" stroke="#2a2724" stroke-width="6"/>
-     <g id="yard">
-      <rect x="124" y="192" width="152" height="240" fill="url(#p-gr)"/>
-      <rect x="190" y="324" width="20" height="108" fill="url(#p-st)" stroke="#bfb3a0" stroke-width=".8"/>
-      <ellipse cx="154" cy="388" rx="20" ry="30" fill="#bccbcf" stroke="#9fb0b4" stroke-width="2"/>
-      <path d="M146 370q-4 6 2 9q6-2 2-9zM160 398q-5 5 1 9q6-2-1-9z" fill="#a9b6a6"/>
-      
-      <g fill="#aab5a6"><circle cx="144" cy="210" r="12"/><circle cx="256" cy="210" r="12"/><circle cx="252" cy="356" r="11"/><circle cx="252" cy="404" r="11"/></g>
-      <g fill="#bcc6b8"><circle cx="141" cy="207" r="9"/><circle cx="253" cy="207" r="9"/><circle cx="249" cy="353" r="8"/><circle cx="249" cy="401" r="8"/></g>
-      <text x="230" y="427" font-size="13" font-weight="700" fill="#5b6459" text-anchor="middle" font-family="Noto Sans KR,sans-serif">중정</text>
-     </g>
+     <circle cx="300" cy="300" r="298" fill="#2a2724"/>
+     <circle cx="300" cy="300" r="293" fill="#d6d1c7"/>
+     <path d="M281 591v14M319 591v14" stroke="#d6d1c7" stroke-width="2"/>
      <g id="rooms"></g>
     </svg>
    </div>
-   <p class="cap">위쪽이 북쪽입니다. 북쪽부터 운영 구역, 연구 구역, 지원·공개 구역 순으로 놓았고, 테두리 사이의 회색 길은 회랑입니다.</p>
+   <p class="cap">위쪽이 북쪽입니다. 가운데 둥근 중정 전시관을 시대관 고리가 감싸고, 바깥 고리는 북쪽 운영 구역, 동쪽 횡단 연구실, 남쪽과 서쪽 지원·공개 구역입니다. 고리 사이의 길은 회랑이고, 정문은 남쪽에 있습니다.</p>
   </div>
 
   <aside id="panel" aria-live="polite">
@@ -255,14 +247,25 @@ const sw=p=>`<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height
 const sw5=b=>`<svg viewBox="0 0 44 44" aria-hidden="true">${b.map((z,i)=>`<rect x="${i*8.8}" width="8.8" height="44" fill="url(#p-${z[0]})"/>`).join('')}</svg>`;
 const swr=r=>r.bays?sw5(r.bays):sw(r.pat);
 
+const GEO={museum:['c',0,360,['중정','전시관']],
+ ancient:['i',-60,60,['고대관']],goryeo:['i',60,140,['고려관']],joseon:['i',140,220,['조선관']],modern:['i',220,300,['근현대관']],
+ advisory:['o',310,335,['자문','위원실']],director:['o',335,360,['소장실']],council:['o',0,25,['운영','위원회']],ethics:['o',25,50,['윤리','위원실']],
+ archaeo:['o',50,71.67,['고고학','금석문']],texts:['o',71.67,93.33,['사료','비판']],foreign:['o',93.33,115,['대외','관계사']],
+ hall:['o',115,140,['강당']],lounge:['o',140,165,['후원','라운지']],lobby:['o',165,195,['정문','로비']],
+ admin:['o',195,223.75,['행정실']],digital:['o',223.75,252.5,['디지털실']],press:['o',252.5,281.25,['출판실']],archive:['o',281.25,310,['도서관','사료관']]};
+const RING={c:[0,70],i:[80,160],o:[170,288]},C0=300;
+const pt=(r,a)=>{const t=a*Math.PI/180;return[(C0+r*Math.sin(t)).toFixed(1),(C0-r*Math.cos(t)).toFixed(1)]};
+const sec=(r1,r2,a1,a2)=>{const L=(a2-a1)>180?1:0,[x1,y1]=pt(r2,a1),[x2,y2]=pt(r2,a2),[x3,y3]=pt(r1,a2),[x4,y4]=pt(r1,a1);return `M${x1} ${y1}A${r2} ${r2} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 ${L} 0 ${x4} ${y4}Z`};
+const FS=21,LH=25,tw2=s=>tw(s)*FS/16;
 $('rooms').innerHTML=R.map(r=>{
- const cx=r.x+r.w/2,cy=r.y+r.h/2,lh=19,pw=Math.max(...r.lab.map(tw))+16,ph=r.lab.length*lh+9;
- const pins=[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="2.6" fill="#2a2724"/>`).join('');
- const txt=r.lab.map((l,i)=>`<text x="${cx}" y="${cy-ph/2+19.5+lh*i}" text-anchor="middle">${l}</text>`).join('');
- const gate=r.id==='lobby'?`<path d="M172 790h56M168 796h64M176 784h48" stroke="#8f8676" stroke-width="3"/><rect x="164" y="740" width="72" height="38" rx="3" fill="#2a2724"/><rect x="170" y="745" width="60" height="28" fill="#1f4a45"/><text x="200" y="765" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Noto Sans KR,sans-serif">정문</text>`:'';
- const bw=r.bays?r.w/r.bays.length:0;
- const bays=r.bays?r.bays.map((b,i)=>`<rect x="${r.x+i*bw}" y="${r.y}" width="${bw}" height="${r.h}" fill="url(#p-${b[0]})"/>`).join('')+r.bays.slice(1).map((b,i)=>`<path d="M${r.x+(i+1)*bw} ${r.y}v${r.h}" stroke="#2a2724" stroke-width="2"/>`).join(''):'';
- return `<g class="room" data-id="${r.id}" tabindex="0" role="button" aria-label="${r.name}">${gate}${bays}<rect class="fl" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${r.bays?'transparent':`url(#p-${r.pat})`}" stroke="#2a2724" stroke-width="1.5"/>${pins}<rect class="pl" x="${cx-pw/2}" y="${cy-ph/2}" width="${pw}" height="${ph}" rx="3" fill="#1d1b19" fill-opacity=".9"/><g class="tx" fill="#fff" font-size="16" font-weight="700" font-family="Noto Sans KR,sans-serif">${txt}</g></g>`;
+ const [k,a1,a2,lab]=GEO[r.id],[r1,r2]=RING[k];
+ const shape=k==='c'?`<circle class="fl" cx="${C0}" cy="${C0}" r="${r2}" fill="url(#p-${r.pat})" stroke="#2a2724" stroke-width="2"/>`:`<path class="fl" d="${sec(r1,r2,a1,a2)}" fill="${r.bays?'url(#p-gj)':`url(#p-${r.pat})`}" stroke="#2a2724" stroke-width="2"/>`;
+ const [cx,cy]=k==='c'?[C0,C0]:pt((r1+r2)/2,(a1+a2)/2).map(Number);
+ const pw=Math.max(...lab.map(tw2))+14,ph=lab.length*LH+8;
+ const txt=lab.map((l,i)=>`<text x="${cx}" y="${cy-ph/2+LH*i+24}" text-anchor="middle">${l}</text>`).join('');
+ const bays=r.bays?r.bays.slice(1).map((b,i)=>{const a=a1+(i+1)*(a2-a1)/r.bays.length,[x1,y1]=pt(r1,a),[x2,y2]=pt(r2,a);return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#2a2724" stroke-width="1.2" stroke-dasharray="4 3"/>`}).join(''):'';
+ const gate=r.id==='lobby'?`<rect x="262" y="596" width="76" height="36" rx="4" fill="#1f4a45" stroke="#2a2724" stroke-width="2"/><text x="300" y="620" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">정문</text>`:'';
+ return `<g class="room" data-id="${r.id}" tabindex="0" role="button" aria-label="${r.name}">${shape}${bays}${gate}<rect class="pl" x="${cx-pw/2}" y="${cy-ph/2}" width="${pw}" height="${ph}" rx="4" fill="#1d1b19" fill-opacity=".88"/><g class="tx" fill="#fff" font-size="${FS}" font-weight="700">${txt}</g></g>`;
 }).join('');
 
 const G=['운영 구역','연구 구역 · 시대관','연구 구역 · 횡단 연구실','지원·공개 구역'];
