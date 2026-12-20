@@ -8,6 +8,7 @@ GitHub Pages로 배포하며, 자료 저장은 Firebase(프로젝트 `korean-his
 - `about.html` 연구소 소개: 개요, 조직도, 구성원 등급, 로드맵, 정관 초안
 - `translation.html` 한문 번역실 (예문 4편, 실시간 번역은 서버 연결 후)
 - `tools.html` 연구 도구 목록
+- `library.html` 도서관·사료관: `data/sources.json`(역사 사이트 20곳의 소개·대표 자료 요약과 링크)을 목록으로 보여 줌
 
 ## Firebase
 - `js/firebase-config.js` 에 콘솔에서 받은 firebaseConfig를 넣습니다.
