@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유물 전시관 · 한국사 연구소</title>
+<meta name="description" content="한국사 연구소 중정 전시관. 고대부터 근현대까지 시대별 대표 유물을 카드, 지도, 연표로 둘러봅니다.">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="stylesheet" href="css/nav.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101614);--ink:light-dark(#1c1b19,#ecebe6);--mut:light-dark(#5b5953,#a9a79f);--line:light-dark(#e3dfd7,#2b322f);--panel:light-dark(#f4f2ed,#18201d);--band:#1f4a45;--acc:light-dark(#c8432b,#ee6a50);
+ --e-ancient:light-dark(#8a5a2b,#d29a5f);--e-goryeo:light-dark(#3f7f74,#6fc0b1);--e-joseon:light-dark(#3d5a8a,#8aa8db);--e-modern:light-dark(#9a3b3b,#e48a8a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:104px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+a{color:var(--acc)}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{line-height:1.25;margin:0}
+.hero{background:var(--band);color:#fff}
+.hero p{color:#cfe1dc;max-width:46em}
+.tag{display:inline-block;font-size:13px;color:#f3c8b9}
+.alt{background:var(--panel)}
+.mut{color:var(--mut)}
+h2{font-size:clamp(21px,2.6vw,28px);margin-bottom:6px}
+.lead{margin:0 0 18px;color:var(--mut);font-size:15px}
+/* 바로가기 */
+.jump{position:sticky;top:44px;z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
+.jump .in{max-width:1180px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px max(5vw,16px)}
+.jump .in::-webkit-scrollbar{display:none}
+.jump a{flex:none;font-size:14px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--panel);border-radius:99px;padding:6px 14px}
+.jump a:active{filter:brightness(.92)}
+/* 이달의 유물 */
+.feat{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(16px,4vw,40px);align-items:start}
+.feat figure{margin:0;background:#11100f;border-radius:12px;overflow:hidden}
+.feat figure img{display:block;width:100%;max-height:520px;object-fit:contain}
+.feat .k{font-size:13px;font-weight:700;color:var(--acc);margin:0}
+.feat h3{font-size:clamp(22px,3vw,30px);margin:4px 0 10px}
+.feat .by{font-size:14px;color:var(--mut);margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.feat p{margin:0 0 12px}
+@media(max-width:760px){.feat{grid-template-columns:1fr}.feat figure img{max-height:360px}}
+/* 전시실 */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.chips button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 14px;cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.room{margin-bottom:34px}
+.room>header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-left:6px solid var(--ec);padding-left:12px;margin-bottom:14px}
+.room>header h3{font-size:20px}
+.room>header span{font-size:14px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
+@media(max-width:520px){.cards{grid-template-columns:1fr 1fr;gap:10px}}
+.card{display:flex;flex-direction:column;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--ec);border-radius:10px;overflow:hidden;padding:0;cursor:pointer}
+.alt .card{background:var(--bg)}
+.card:focus-visible,.chips button:focus-visible,.dot:focus-visible,.tl button:focus-visible{outline:3px solid #f0a48f;outline-offset:2px}
+.thumb{aspect-ratio:4/3;background:var(--panel);display:grid;place-items:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:contain;background:#161513}
+.empty{display:grid;place-items:center;text-align:center;color:var(--mut);font-size:12px;line-height:1.4;padding:8px;width:100%;height:100%;background:repeating-linear-gradient(135deg,transparent 0 10px,light-dark(#ebe7df,#1f2724) 10px 20px)}
+.empty b{display:block;font-size:22px;opacity:.5}
+.card .tx{padding:10px 12px 12px}
+.card b{display:block;font-size:15px;line-height:1.35}
+.card small{display:block;color:var(--mut);font-size:13px;line-height:1.45;margin-top:4px}
+.card .ins{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;color:var(--acc);border:1px solid currentColor;border-radius:4px;padding:0 5px}
+/* 지도 */
+.mapw{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);gap:24px;align-items:start}
+@media(max-width:760px){.mapw{grid-template-columns:1fr}}
+.map{background:light-dark(#dfe9ec,#13252b);border-radius:12px;padding:6px}
+.map svg{display:block;width:100%;height:auto;max-height:78vh}
+.land{fill:light-dark(#f2eee6,#2a302c);stroke:light-dark(#b9b2a4,#4a544f);stroke-width:1}
+.dot{cursor:pointer}
+.dot circle{stroke:#fff;stroke-width:2}.dot circle.hit{stroke:none}
+.dot text{font-size:12px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:light-dark(#f2eee6,#1b211e);stroke-width:4px;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:0 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.places{list-style:none;margin:0 0 12px;padding:0;font-size:14px;max-height:60vh;overflow:auto}
+.places li{padding:8px 10px;border-bottom:1px solid var(--line);border-radius:6px}
+.places li.on{background:light-dark(#fbf3e2,#2a2416)}
+.places b{display:block;font-size:13px;color:var(--mut);font-weight:700}
+.places button{display:block;font:inherit;font-size:15px;background:none;border:0;padding:3px 0;color:var(--ink);cursor:pointer;text-align:left}
+.places button i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.nomap{font-size:14px;color:var(--mut)}
+.nomap button{font:inherit;font-size:14px;background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;cursor:pointer}
+/* 연표 */
+.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px solid var(--line)}
+.tl li{position:relative;padding:0 0 14px 14px}
+.tl li::before{content:"";position:absolute;left:-26px;top:7px;width:13px;height:13px;border-radius:50%;background:var(--ec);border:2px solid var(--bg)}
+.tl .yr{font-size:13px;font-weight:700;color:var(--ec)}
+.tl button{display:block;font:inherit;text-align:left;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.tl button b{font-size:16px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.tl .era{list-style:none;padding:14px 0 10px;margin-left:-29px}
+.tl .era::before{display:none}
+.tl .era span{display:inline-block;background:var(--ec);color:#fff;font-size:13px;font-weight:700;border-radius:4px;padding:1px 10px}
+/* 기획전 */
+.exh{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.ex{background:var(--bg);border-radius:12px;padding:18px 20px;border-top:5px solid var(--acc)}
+.ex.next{border-color:var(--line)}
+.ex em{font-style:normal;font-size:13px;font-weight:700;color:var(--acc)}
+.ex.next em{color:var(--mut)}
+.ex h3{font-size:20px;margin:4px 0 8px}
+.ex p{margin:0 0 10px;font-size:15px}
+.ex ol{margin:0;padding-left:20px;font-size:15px;color:var(--mut)}
+/* 출처 */
+.credits{font-size:13px;color:var(--mut);columns:2 320px;column-gap:28px;padding:0;margin:0;list-style:none}
+.credits li{break-inside:avoid;padding:4px 0;border-bottom:1px solid var(--line)}
+.note{background:light-dark(#fbf3e2,#2a2416);border-radius:8px;padding:10px 14px;font-size:14px}
+/* 상세 */
+dialog{border:0;padding:0;margin:auto;width:min(720px,100vw);max-height:92vh;border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#000a}
+@media(max-width:640px){dialog{margin:auto 0 0;width:100vw;max-width:100vw;max-height:90vh;border-radius:16px 16px 0 0}}
+.dlg{overflow-y:auto;max-height:92vh}
+@media(max-width:640px){.dlg{max-height:90vh}.dlg figure img{max-height:40vh}.places{max-height:none}}
+.dlg figure{margin:0;background:#11100f;position:relative}
+.dlg figure img{display:block;width:100%;max-height:52vh;object-fit:contain}
+.dlg figure .empty{height:180px}
+.dlg figcaption{font-size:12px;color:#c9c6bf;padding:6px 14px 8px;line-height:1.5}
+.dlg figcaption a{color:#f0b9a8}
+.dlg .bd{padding:16px clamp(16px,4vw,26px) 24px}
+.dlg .k{font-size:13px;font-weight:700;color:var(--ec);margin:0}
+.dlg h3{font-size:22px;margin:2px 0 2px}
+.dlg .alt2{color:var(--mut);font-size:14px;margin:0 0 12px}
+.facts{margin:0 0 14px;display:grid;gap:0;font-size:15px}
+.facts div{display:grid;grid-template-columns:5.2em 1fr;gap:10px;border-bottom:1px solid var(--line);padding:7px 0}
+.facts dt{font-weight:700;color:var(--mut)}.facts dd{margin:0}
+.inscr{background:var(--panel);border-radius:10px;padding:12px 14px;margin:14px 0 0}
+.inscr .o{font-size:19px;line-height:1.7;letter-spacing:.04em}
+.inscr .t{margin:6px 0 10px}
+.inscr a{display:inline-block;font-weight:700;font-size:15px;text-decoration:none;background:var(--acc);color:#fff;border-radius:8px;padding:8px 14px}
+.x{position:sticky;top:8px;float:right;margin:8px 8px -48px 0;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:#000b;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{font:inherit;font-size:14px;font-weight:700;border:0;background:var(--acc);color:#fff;border-radius:8px;padding:7px 14px;cursor:pointer}
+.acts button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="hero band"><div class="wrap">
+ <span class="tag">지원·공개 구역 · 중정 전시관 · 교육·대중화팀</span>
+ <h1>유물 전시관</h1>
+ <p>연구소 한가운데 둥근 중정에 자리한 전시관입니다. 고대, 고려, 조선, 근현대 네 전시실을 시대 순서대로 걸으며 대표 유물을 만나 보세요. 카드를 누르면 자세한 해설이 열립니다.</p>
+</div></header>
+
+<nav class="jump" aria-label="전시관 안내"><div class="in">
+ <a href="#month">이달의 유물</a><a href="#rooms">시대별 전시실</a><a href="#map">지도로 보기</a><a href="#timeline">연표로 보기</a><a href="#special">기획전</a><a href="#credits">사진 출처</a>
+</div></nav>
+
+<main>
+<section class="band" id="month"><div class="wrap">
+ <h2>이달의 유물</h2>
+ <p class="lead">매달 한 점을 골라 깊이 읽어 봅니다. 시민연구원이 돌아가며 해설을 씁니다.</p>
+ <div class="feat" id="feat"></div>
+</div></section>
+
+<section class="band alt" id="rooms"><div class="wrap">
+ <h2>시대별 전시실</h2>
+ <p class="lead">연구소의 네 시대관(고대관·고려관·조선관·근현대관)과 같은 순서로 전시실을 나눴습니다.</p>
+ <div class="chips" id="chips" role="group" aria-label="전시실 고르기"></div>
+ <div id="roomlist"></div>
+</div></section>
+
+<section class="band" id="map"><div class="wrap">
+ <h2>지도로 보기</h2>
+ <p class="lead">출토지나 만든 곳이 알려진 유물을 지도에 찍었습니다. 점을 누르면 해설이 열립니다.</p>
+ <div class="mapw">
+  <div class="map"><svg viewBox="0 0 477 600" role="img" aria-label="한반도와 주변 지도 위 유물 위치">
+   <path class="land" d="M7 582L11 586L10 589L13 593L14 598L17 600L0 600L0 566L6 575L7 582ZM10 341L18 342L22 348L27 348L28 355L38 352L39 354L37 355L45 363L50 362L46 361L48 360L61 361L63 363L64 357L68 356L71 363L74 361L76 363L92 363L92 366L87 367L88 370L87 369L90 375L83 380L82 377L83 382L80 385L86 384L86 390L80 390L82 393L77 395L71 394L72 391L75 391L70 389L70 385L69 389L65 391L65 387L60 386L61 389L48 395L48 400L42 398L47 394L41 395L38 401L28 403L22 408L15 404L11 406L11 410L15 407L20 410L19 415L16 419L14 415L11 415L8 419L9 422L6 422L8 432L0 435L0 345L10 341ZM179 334L175 336L174 333L179 334ZM80 270L77 271L77 270L80 267L80 270ZM91 264L88 265L85 263L86 263L91 264ZM40 257L35 258L36 255L32 257L36 253L40 254L40 257ZM230 511L229 510L231 507L232 509L230 511ZM232 504L228 508L228 506L232 504ZM183 303L185 303L186 306L182 305L183 303ZM182 252L185 246L187 246L187 249L182 252ZM247 525L241 527L237 525L244 518L243 516L248 520L247 525ZM239 509L237 508L235 505L240 507L239 509ZM235 501L239 500L236 504L235 501ZM247 502L243 501L242 501L245 497L247 502ZM239 489L242 488L243 492L242 490L239 489ZM235 490L238 485L239 485L237 490L235 490ZM248 416L245 408L247 407L250 417L248 416ZM244 348L246 346L248 350L244 348ZM242 345L243 342L247 343L246 345L242 345ZM475 53L471 55L473 55L467 64L464 64L464 67L460 67L460 71L463 71L458 76L455 76L452 85L453 88L448 82L439 86L435 84L440 85L441 83L434 83L436 81L431 80L429 83L438 90L434 93L431 102L426 104L423 100L418 100L418 105L414 108L413 105L410 109L409 112L405 113L402 118L401 117L400 123L397 123L395 130L392 131L386 142L387 147L393 151L389 165L391 174L389 180L383 180L374 185L372 189L369 187L362 200L343 208L345 214L332 220L330 223L328 221L323 224L317 223L313 226L311 231L302 235L301 234L296 239L296 244L299 247L296 251L298 262L296 262L297 259L295 255L290 258L294 260L291 260L291 268L306 272L317 286L320 287L325 293L329 292L331 295L343 324L362 349L373 371L377 382L379 400L377 406L377 417L375 422L377 434L375 437L378 440L382 435L384 438L378 459L378 465L376 468L375 464L374 474L370 476L368 482L364 485L364 487L362 486L357 491L357 486L355 488L355 486L354 488L350 487L349 489L346 488L346 485L343 485L342 481L341 483L344 490L338 487L333 490L332 492L337 490L338 492L334 494L335 499L337 499L334 502L330 499L331 496L329 498L326 496L325 499L319 497L320 488L317 493L313 492L312 496L305 493L301 498L299 496L299 498L302 503L307 501L306 507L301 509L301 513L298 511L299 506L296 499L295 501L290 502L292 504L290 506L296 515L289 515L293 517L288 521L289 523L284 517L282 519L280 517L283 512L283 516L285 515L286 509L288 512L290 509L285 505L283 509L275 514L270 524L266 522L265 515L263 519L264 521L259 525L258 530L254 531L254 528L252 528L254 524L252 520L255 519L255 516L249 518L244 512L245 506L248 514L251 515L252 514L248 512L248 508L255 513L254 512L258 513L259 513L254 508L248 506L252 505L255 506L255 504L260 503L256 502L256 498L254 505L248 504L251 494L245 496L245 494L248 492L246 488L244 490L243 486L247 484L250 492L251 487L248 480L245 480L248 479L250 473L252 474L250 472L253 465L259 462L261 464L260 461L254 462L252 459L260 450L265 452L262 447L268 445L258 445L254 441L264 440L269 436L261 439L257 432L253 432L258 430L255 428L257 424L254 422L257 420L253 417L258 414L253 415L254 411L252 407L254 406L252 399L250 407L248 406L247 400L245 402L247 407L245 408L244 401L240 403L239 402L241 400L239 399L238 402L238 399L239 396L241 397L240 396L242 396L241 395L240 392L244 392L245 387L244 396L247 397L246 394L249 393L248 392L250 390L247 386L251 386L253 394L254 389L257 391L253 386L256 387L253 383L259 386L259 390L261 386L266 388L265 392L267 391L268 399L269 395L270 395L268 393L274 390L276 386L271 389L267 386L271 385L270 381L268 384L264 382L269 376L262 379L262 377L260 377L263 374L261 372L265 374L267 371L269 371L261 368L262 365L259 366L257 362L259 359L258 359L255 345L260 345L260 350L264 352L261 349L262 341L257 344L248 338L239 341L239 346L237 346L235 339L233 340L230 337L232 342L229 340L224 333L215 330L215 333L221 336L217 336L216 345L212 343L205 350L205 345L209 344L206 343L212 342L210 340L212 338L208 337L206 338L209 341L205 339L206 341L203 342L200 342L203 339L201 336L197 339L189 336L193 333L197 334L194 330L200 331L201 328L191 329L185 325L181 327L176 325L184 320L187 322L190 320L185 318L185 314L191 305L189 300L195 301L195 296L197 298L198 296L209 294L218 298L209 291L208 293L202 294L200 290L198 293L196 289L198 279L201 274L204 274L202 274L202 270L207 267L209 262L207 259L209 258L204 255L209 247L202 251L199 247L195 248L179 237L179 244L175 247L175 241L172 240L172 235L165 234L161 230L163 228L165 224L169 224L165 223L163 220L160 229L153 234L138 235L133 232L133 229L131 237L127 236L124 240L123 234L119 237L116 235L117 238L114 239L117 241L115 242L106 242L104 246L99 245L76 260L68 268L68 270L70 271L65 275L59 276L60 278L56 277L59 280L58 281L52 277L52 278L48 279L49 281L46 282L50 283L51 286L31 289L29 294L26 291L28 285L25 284L26 282L35 280L37 276L41 278L50 274L46 264L50 264L54 259L61 257L43 259L40 251L31 250L41 244L44 245L44 242L40 238L41 235L58 225L56 224L63 218L63 215L67 213L68 208L72 205L76 197L70 193L70 187L68 189L57 180L56 174L58 172L54 175L52 180L45 180L36 175L34 177L30 175L24 179L24 182L20 181L19 185L22 186L14 189L13 193L4 200L2 204L4 205L0 207L0 212L0 0L477 0L477 47L475 53ZM272 574L268 583L256 588L246 587L244 589L239 584L245 575L260 570L267 570L272 574ZM258 538L255 540L254 539L255 537L258 538ZM268 530L264 528L270 528L268 530ZM265 531L259 528L260 525L263 526L265 531ZM278 528L276 530L274 527L276 526L278 528ZM269 524L272 524L270 527L269 524ZM267 523L269 525L265 527L265 524L267 523ZM281 524L279 522L285 522L284 523L281 524ZM255 375L255 370L258 373L255 375ZM257 359L251 363L247 361L253 359L254 357L257 359ZM249 353L250 351L248 344L250 342L254 345L255 352L249 353ZM361 600L363 595L363 591L364 594L363 600L361 600ZM382 578L378 589L375 591L373 590L374 589L376 590L375 589L378 581L382 578ZM373 531L369 541L366 541L368 529L368 531L373 531ZM379 515L374 526L375 524L376 528L374 530L372 529L373 527L372 528L372 526L371 528L368 527L372 522L370 522L373 518L371 516L372 512L378 509L379 515ZM308 515L305 513L308 508L309 513L308 515ZM335 502L334 506L331 502L335 502ZM319 508L316 509L314 505L311 508L309 501L311 497L314 497L313 500L315 503L320 503L319 508ZM348 500L345 505L345 508L341 509L343 508L340 505L342 502L339 503L337 500L344 499L342 495L347 491L347 499L348 500ZM315 500L317 497L317 500L319 499L320 502L315 500ZM388 595L390 600L386 600L388 595ZM418 595L411 590L406 594L409 600L399 600L396 597L391 597L391 593L389 591L387 595L388 592L386 590L382 588L383 580L387 579L388 581L393 581L395 585L395 579L392 576L393 574L396 576L395 570L396 571L399 572L399 574L402 576L408 571L405 569L410 564L413 569L418 568L418 564L416 566L413 563L416 565L420 562L422 554L433 549L440 552L444 548L442 556L444 556L447 566L459 569L468 563L471 564L474 570L473 578L464 582L466 586L477 587L477 600L419 600L418 595ZM388 562L386 559L388 559L387 556L388 553L391 555L393 559L388 562ZM475 543L467 547L464 545L462 548L460 547L460 544L454 550L451 550L445 544L440 551L438 550L440 544L437 540L440 537L438 531L439 528L445 526L440 525L442 523L451 527L450 523L454 523L455 525L453 524L452 527L461 524L468 511L477 509L477 544L475 543ZM435 359L436 357L440 357L438 361L435 359Z"/>
+   <g id="dots"></g>
+  </svg></div>
+  <div><div class="legend" id="legend"></div><ul class="places" id="places"></ul><p class="nomap" id="nomap"></p>
+  <p class="mut" style="font-size:13px">지도 바탕: Natural Earth (퍼블릭 도메인). 위치는 대략적인 표시입니다.</p></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="timeline"><div class="wrap" style="max-width:760px">
+ <h2>연표로 보기</h2>
+ <p class="lead">유물이 만들어지거나 세워진 때를 기준으로 늘어놓았습니다.</p>
+ <ol class="tl" id="tl"></ol>
+</div></section>
+
+<section class="band" id="special"><div class="wrap">
+ <h2>기획전</h2>
+ <p class="lead">한 해에 한두 번, 주제를 정해 깊이 있게 보여 줍니다.</p>
+ <div class="exh">
+  <article class="ex"><em>2027년 상반기 · 준비 중</em><h3>광개토왕릉비 읽기</h3>
+   <p>비문 네 면을 한 면씩 원문과 번역으로 읽고, 글자가 닳아 해석이 갈리는 곳을 연구자들의 판독안과 함께 보여 줍니다. 고고학·금석문 연구실, 한문 번역실과 함께 엽니다.</p>
+   <ol><li>제1면: 건국 이야기와 왕의 계보</li><li>제2~3면: 영락 연간의 정복 활동</li><li>제4면: 무덤을 지키는 수묘인 규정</li></ol>
+   <p style="margin-top:12px"><button class="btn" data-open="gwanggaeto" type="button">탁본 보기</button></p></article>
+  <article class="ex next"><em>2027년 하반기 · 구상</em><h3>삼국의 금관</h3>
+   <p>신라의 출(出)자 금관, 가야의 풀잎 모양 관, 백제와 고구려의 관 꾸미개를 나란히 놓고 장식과 제작 기술을 비교합니다.</p>
+   <ol><li>신라: 황남대총·금관총·천마총 금관</li><li>가야: 고령 지역 출토 금관</li><li>백제·고구려: 관 꾸미개와 금동관</li></ol></article>
+ </div>
+</div></section>
+
+<section class="band alt" id="credits"><div class="wrap">
+ <h2>사진 출처</h2>
+ <p class="lead">사진은 출처만 밝히면 자유롭게 쓸 수 있는 자료(공공누리 제1유형, 퍼블릭 도메인, CC0, CC BY·CC BY-SA)만 썼습니다. 위키미디어 공용에서 받아 크기만 줄여 실었고, 저작자와 이용 조건을 아래에 밝힙니다. 사용 조건을 확인하지 못한 유물은 사진 자리를 비워 두었습니다.</p>
+ <ul class="credits" id="credlist"></ul>
+</div></section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dt"><div class="dlg" id="dbody"></div></dialog>
+
+<script src="js/nav.js"></script>
+<script type="module" src="js/museum.js"></script>
+</body>
+</html>

@@ -1,0 +1,584 @@
+[
+ {
+  "id": "mirror",
+  "era": "ancient",
+  "name": "잔무늬거울",
+  "short": "잔무늬거울",
+  "alt": "다뉴세문경(多鈕細文鏡)",
+  "grade": "국보",
+  "period": "초기 철기시대, 기원전 4~3세기 무렵",
+  "year": -300,
+  "when": "기원전 4~3세기",
+  "place": "충청남도 논산 출토로 전함",
+  "lat": 36.19,
+  "lng": 127.1,
+  "region": "충남 논산",
+  "holder": "숭실대학교 한국기독교박물관",
+  "desc": "지름 21cm 남짓한 청동 거울 뒷면에 머리카락보다 가는 선 1만 3천여 개를 새겼습니다. 거푸집에 이렇게 고운 무늬를 새긴 기술은 지금도 완전히 밝혀지지 않았습니다. 고조선 시기 청동기 문화의 높은 수준을 보여 줍니다.",
+  "tags": [
+   "고조선",
+   "청동기"
+  ],
+  "img": null
+ },
+ {
+  "id": "gwanggaeto",
+  "era": "ancient",
+  "name": "광개토왕릉비 탁본",
+  "short": "광개토왕릉비",
+  "alt": "廣開土王陵碑",
+  "grade": "",
+  "period": "고구려, 414년 비석 건립",
+  "year": 414,
+  "when": "414년",
+  "place": "중국 지린성 지안(옛 고구려 국내성 부근)",
+  "lat": 41.15,
+  "lng": 126.19,
+  "region": "중국 지안",
+  "holder": "비석은 현지 보존, 사진의 탁본은 일본 국립역사민속박물관(미즈타니 탁본)",
+  "desc": "장수왕이 아버지 광개토왕의 업적을 기리려고 세운 높이 6.39m의 비석입니다. 네 면에 1,775자 안팎의 글자가 새겨져 있으며, 고구려 건국 이야기와 왕의 정복 활동을 전합니다. 글자가 닳은 곳이 많아 판독과 해석을 두고 지금도 논쟁이 있습니다.",
+  "inscr": {
+   "orig": "惟昔始祖鄒牟王之創基也 出自北夫餘 天帝之子 母河伯女郎",
+   "ko": "옛날 시조 추모왕이 나라의 기틀을 세웠다. 왕은 북부여에서 나왔으며, 천제의 아들이고 어머니는 하백의 딸이다.",
+   "where": "제1면 첫머리"
+  },
+  "tags": [
+   "고구려",
+   "금석문"
+  ],
+  "img": {
+   "src": "img/artifacts/gwanggaeto.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Gwanggaeto_stele_Mizutani_Rubbing01.jpg",
+   "lic": "퍼블릭 도메인",
+   "by": "도쿄국립박물관 도록 수록 (미즈타니 탁본)",
+   "w": 917,
+   "h": 2009
+  }
+ },
+ {
+  "id": "incense",
+  "era": "ancient",
+  "name": "백제 금동대향로",
+  "short": "금동대향로",
+  "alt": "百濟金銅大香爐",
+  "grade": "국보",
+  "period": "백제 사비기, 6세기 후반~7세기 초",
+  "year": 590,
+  "when": "6세기 후반~7세기 초",
+  "place": "충청남도 부여 능산리 절터 (1993년 발굴)",
+  "lat": 36.28,
+  "lng": 126.93,
+  "region": "충남 부여",
+  "holder": "국립부여박물관",
+  "desc": "높이 61.8cm의 향로로, 용이 받친 몸체 위에 신선 세계의 산봉우리가 겹겹이 솟아 있습니다. 뚜껑에는 악기를 연주하는 다섯 악사와 봉황이 있습니다. 진흙 구덩이 속에서 1,400여 년 만에 거의 온전한 모습으로 나왔습니다.",
+  "tags": [
+   "백제",
+   "불교·도교"
+  ],
+  "img": {
+   "src": "img/artifacts/incense.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:%EB%B0%B1%EC%A0%9C_%EA%B8%88%EB%8F%99%EB%8C%80%ED%96%A5%EB%A1%9C.jpg",
+   "lic": "공공누리 제1유형",
+   "by": "국립중앙박물관",
+   "w": 1536,
+   "h": 2048
+  }
+ },
+ {
+  "id": "horncup",
+  "era": "ancient",
+  "name": "도기 기마인물형 뿔잔",
+  "short": "기마인물형 뿔잔",
+  "alt": "陶器 騎馬人物形 角杯",
+  "grade": "국보",
+  "period": "가야, 5~6세기",
+  "year": 480,
+  "when": "5~6세기",
+  "place": "경상남도 김해 덕산리 출토로 전함",
+  "lat": 35.25,
+  "lng": 128.87,
+  "region": "경남 김해",
+  "holder": "국립경주박물관",
+  "desc": "갑옷을 입은 무사가 말을 타고 있고, 그 뒤에 뿔잔 두 개가 붙어 있는 굽다리 토기입니다. 말 갑옷과 무사의 방패까지 표현되어 철의 나라 가야의 기마 문화를 생생하게 보여 줍니다.",
+  "tags": [
+   "가야",
+   "토기"
+  ],
+  "img": {
+   "src": "img/artifacts/horncup.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:%EB%8F%84%EA%B8%B0_%EA%B8%B0%EB%A7%88%EC%9D%B8%EB%AC%BC%ED%98%95_%EB%BF%94%EC%9E%94.jpg",
+   "lic": "CC BY-SA 3.0",
+   "by": "한국어 위키백과 사용자 Eggmoon",
+   "w": 2848,
+   "h": 4272
+  }
+ },
+ {
+  "id": "crown",
+  "era": "ancient",
+  "name": "황남대총 북분 금관",
+  "short": "황남대총 금관",
+  "alt": "皇南大塚 北墳 金冠",
+  "grade": "국보",
+  "period": "신라, 5세기",
+  "year": 450,
+  "when": "5세기",
+  "place": "경상북도 경주 황남대총 북쪽 무덤 (1974년 발굴)",
+  "lat": 35.835,
+  "lng": 129.214,
+  "region": "경북 경주",
+  "holder": "국립중앙박물관",
+  "desc": "나뭇가지 모양의 출(出)자 세움 장식과 사슴뿔 장식을 단 신라 금관입니다. 굽은옥(곡옥)과 달개를 매달아 움직일 때마다 반짝이게 했습니다. 북쪽 무덤에서 '부인대(夫人帶)'라고 새긴 허리띠가 함께 나와 왕비의 무덤으로 봅니다.",
+  "tags": [
+   "신라",
+   "금속공예"
+  ],
+  "img": {
+   "src": "img/artifacts/crown.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Korea-Silla_kingdom-Gold_crown_from_Hwangnam_Daechong-No.191-01D.jpg",
+   "lic": "CC BY 3.0",
+   "by": "Seon Kwang Haengja (원본 사진)",
+   "w": 404,
+   "h": 539
+  }
+ },
+ {
+  "id": "bangasayu",
+  "era": "ancient",
+  "name": "금동 미륵보살 반가사유상",
+  "short": "반가사유상",
+  "alt": "金銅彌勒菩薩半跏思惟像",
+  "grade": "국보",
+  "period": "삼국시대, 6세기 후반~7세기 초",
+  "year": 600,
+  "when": "6세기 후반~7세기 초",
+  "place": "출토지 미상",
+  "holder": "국립중앙박물관",
+  "desc": "한쪽 다리를 다른 무릎에 얹고 손가락을 뺨에 댄 채 깊은 생각에 잠긴 보살상입니다. 높이 93.5cm로, 얇고 고른 두께로 주조한 기술이 뛰어납니다. 단순한 옷과 은은한 미소로 삼국시대 불교 조각의 정점으로 꼽힙니다.",
+  "tags": [
+   "삼국",
+   "불교 조각"
+  ],
+  "img": {
+   "src": "img/artifacts/bangasayu.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Pensive_Bodhisattva_01.jpg",
+   "lic": "공공누리 제1유형",
+   "by": "국립중앙박물관",
+   "w": 3000,
+   "h": 5000
+  }
+ },
+ {
+  "id": "maebyeong",
+  "era": "goryeo",
+  "name": "청자 상감운학문 매병",
+  "short": "운학문 매병",
+  "alt": "靑磁 象嵌雲鶴文 梅甁",
+  "grade": "국보",
+  "period": "고려, 13세기",
+  "year": 1220,
+  "when": "13세기",
+  "place": "출토지 미상",
+  "holder": "간송미술관",
+  "desc": "비췻빛 몸체에 흰색과 검은색 흙을 메워 넣는 상감 기법으로 구름과 학 69마리를 새겼습니다. 둥근 원 안팎으로 학이 나는 방향을 달리해 화면에 움직임이 있습니다. 고려 사람이 만든 독창적 기법인 상감청자의 대표작입니다.",
+  "tags": [
+   "청자",
+   "상감"
+  ],
+  "img": {
+   "src": "img/artifacts/maebyeong.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Goryeo_Celadon.jpg",
+   "lic": "CC BY-SA 3.0",
+   "by": "영어 위키백과 사용자 Korea history",
+   "w": 457,
+   "h": 591
+  }
+ },
+ {
+  "id": "censer",
+  "era": "goryeo",
+  "name": "청자 투각칠보문 뚜껑 향로",
+  "short": "투각칠보문 향로",
+  "alt": "靑磁 透刻七寶文 香爐",
+  "grade": "국보",
+  "period": "고려, 12세기",
+  "year": 1150,
+  "when": "12세기",
+  "place": "출토지 미상",
+  "holder": "국립중앙박물관",
+  "desc": "구멍을 뚫어 무늬를 내는 투각 기법으로 칠보무늬 공 모양 뚜껑을 만들고, 세 마리 토끼가 향로를 받치게 했습니다. 상형·투각·음각·양각·상감·퇴화 등 여러 기법을 한 그릇에 모았습니다.",
+  "tags": [
+   "청자",
+   "향로"
+  ],
+  "img": {
+   "src": "img/artifacts/censer.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Korea-Goryeo_celadon-Incense_burner-01.jpg",
+   "lic": "CC BY-SA 2.0",
+   "by": "xcoldricex (Flickr)",
+   "w": 1158,
+   "h": 1544
+  }
+ },
+ {
+  "id": "ewer",
+  "era": "goryeo",
+  "name": "청자 어룡 모양 주자",
+  "short": "어룡 모양 주자",
+  "alt": "靑磁 魚龍形 注子",
+  "grade": "국보",
+  "period": "고려, 12세기",
+  "year": 1130,
+  "when": "12세기",
+  "place": "출토지 미상",
+  "holder": "국립중앙박물관",
+  "desc": "머리는 용, 몸은 물고기인 상상의 동물 어룡을 본뜬 주전자입니다. 비늘과 지느러미를 섬세하게 새겼고, 위로 솟은 꼬리를 뚜껑으로 삼았습니다. 12세기 상형청자의 재치와 솜씨를 잘 보여 줍니다.",
+  "tags": [
+   "청자",
+   "상형"
+  ],
+  "img": {
+   "src": "img/artifacts/ewer.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Celadon_Shaped_Ewer_in_the_National_Museum_of_Korea.jpg",
+   "lic": "CC BY-SA 4.0",
+   "by": "Ethan Doyle White",
+   "w": 3264,
+   "h": 4896
+  }
+ },
+ {
+  "id": "jikji",
+  "era": "goryeo",
+  "name": "백운화상초록불조직지심체요절 (직지) 하권",
+  "short": "직지",
+  "alt": "白雲和尙抄錄佛祖直指心體要節",
+  "grade": "유네스코 세계기록유산",
+  "period": "고려, 1377년 인쇄",
+  "year": 1377,
+  "when": "1377년",
+  "place": "청주 흥덕사에서 금속활자로 인쇄",
+  "lat": 36.64,
+  "lng": 127.45,
+  "region": "충북 청주",
+  "holder": "프랑스 국립도서관",
+  "desc": "백운화상이 부처와 고승의 가르침을 가려 뽑은 책으로, 현재 남아 있는 금속활자 인쇄본 가운데 가장 오래되었습니다. 하권 한 책만 전하며, 1886년 이후 프랑스로 건너가 지금은 프랑스 국립도서관에 있습니다.",
+  "tags": [
+   "금속활자",
+   "인쇄"
+  ],
+  "img": {
+   "src": "img/artifacts/jikji.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Jikji_pages.jpg",
+   "lic": "퍼블릭 도메인",
+   "by": "프랑스 국립도서관 Gallica",
+   "w": 1200,
+   "h": 944
+  }
+ },
+ {
+  "id": "tripitaka",
+  "era": "goryeo",
+  "name": "합천 해인사 대장경판 (팔만대장경)",
+  "short": "팔만대장경",
+  "alt": "陜川 海印寺 大藏經板",
+  "grade": "국보 · 유네스코 세계기록유산",
+  "period": "고려, 1237~1248년 새김",
+  "year": 1248,
+  "when": "1237~1248년",
+  "place": "경상남도 합천 해인사",
+  "lat": 35.8,
+  "lng": 128.1,
+  "region": "경남 합천",
+  "labelSide": "l",
+  "holder": "해인사",
+  "desc": "몽골의 침입을 불교의 힘으로 물리치려는 염원을 담아 새긴 경판 8만 1천여 장입니다. 오탈자가 매우 적고 판각이 고르며, 760년 넘게 장경판전에 보관되어 왔습니다.",
+  "tags": [
+   "대장경",
+   "목판"
+  ],
+  "img": {
+   "src": "img/artifacts/tripitaka.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Tripitaka_Koreana_02.jpg",
+   "lic": "CC0 (저작권 포기)",
+   "by": "Bernard Gagnon",
+   "w": 4484,
+   "h": 3066
+  }
+ },
+ {
+  "id": "hunmin",
+  "era": "joseon",
+  "name": "훈민정음 해례본",
+  "short": "훈민정음 해례본",
+  "alt": "訓民正音 解例本",
+  "grade": "국보 · 유네스코 세계기록유산",
+  "period": "조선, 1446년 간행",
+  "year": 1446,
+  "when": "1446년",
+  "place": "한양(서울)에서 간행",
+  "lat": 37.57,
+  "lng": 126.98,
+  "region": "서울",
+  "holder": "간송미술관",
+  "desc": "세종이 만든 새 글자 훈민정음의 원리와 쓰임을 집현전 학자들이 풀이한 책입니다. 글자를 만든 이유, 발음 기관을 본뜬 자음과 하늘·땅·사람을 본뜬 모음의 원리가 담겨 있습니다.",
+  "inscr": {
+   "orig": "國之語音 異乎中國 與文字不相流通",
+   "ko": "나라의 말이 중국과 달라 한자와 서로 잘 통하지 않는다.",
+   "where": "세종 어제 서문 첫 구절"
+  },
+  "tags": [
+   "한글",
+   "세종"
+  ],
+  "img": {
+   "src": "img/artifacts/hunmin.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Hunminjeongeum_Haerye_03.jpg",
+   "lic": "퍼블릭 도메인",
+   "by": "서울대학교 규장각한국학연구원 소장 영인본",
+   "w": 1920,
+   "h": 1280
+  }
+ },
+ {
+  "id": "cheonsang",
+  "era": "joseon",
+  "name": "천상열차분야지도",
+  "short": "천상열차분야지도",
+  "alt": "天象列次分野之圖",
+  "grade": "각석은 국보",
+  "period": "조선, 1395년 각석",
+  "year": 1395,
+  "when": "1395년",
+  "place": "한양(서울)에서 새김",
+  "lat": 37.58,
+  "lng": 126.97,
+  "region": "서울",
+  "holder": "각석은 국립고궁박물관, 사진의 인쇄본은 서울대학교 규장각한국학연구원",
+  "desc": "하늘을 295개 별자리, 1,467개 별로 나누어 돌에 새긴 천문도입니다. 고구려 천문도를 바탕으로 했다는 기록이 함께 새겨져 있어, 연구소 천문 분석 도구와도 이어지는 자료입니다.",
+  "tags": [
+   "천문",
+   "과학"
+  ],
+  "img": {
+   "src": "img/artifacts/cheonsang.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Cheonsang-yeolcha-bunya-jido_(woodcut_version).png",
+   "lic": "퍼블릭 도메인",
+   "by": "서울대학교 규장각한국학연구원 소장 목판 인쇄본",
+   "w": 1845,
+   "h": 2927
+  }
+ },
+ {
+  "id": "moonjar",
+  "era": "joseon",
+  "name": "백자 달항아리",
+  "short": "달항아리",
+  "alt": "白磁 大壺",
+  "grade": "국가지정문화유산",
+  "period": "조선, 18세기",
+  "year": 1730,
+  "when": "18세기",
+  "place": "경기도 광주 관요(왕실 가마)에서 제작한 것으로 봄",
+  "lat": 37.45,
+  "lng": 127.3,
+  "region": "경기 광주",
+  "holder": "국립중앙박물관 (사진의 항아리)",
+  "desc": "위아래 두 그릇을 따로 빚어 이어 붙인 큰 항아리로, 이음매 때문에 완전한 원이 아닌 넉넉한 둥근 모양이 됩니다. 꾸밈없는 흰 빛깔이 조선 사람의 미감을 대표합니다.",
+  "tags": [
+   "백자",
+   "도자"
+  ],
+  "img": {
+   "src": "img/artifacts/moonjar.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:%EB%B0%B1%EC%9E%90_%EB%8B%AC%ED%95%AD%EC%95%84%EB%A6%AC(%EB%B3%B4%EB%AC%BC_%EC%A0%9C1437%ED%98%B8).jpg",
+   "lic": "공공누리 제1유형",
+   "by": "국립중앙박물관",
+   "w": 2480,
+   "h": 2048
+  }
+ },
+ {
+  "id": "daedong",
+  "era": "joseon",
+  "name": "대동여지도",
+  "short": "대동여지도",
+  "alt": "大東輿地圖",
+  "grade": "보물",
+  "period": "조선, 1861년 간행",
+  "year": 1861,
+  "when": "1861년",
+  "place": "한양(서울)에서 김정호가 목판으로 간행",
+  "lat": 37.56,
+  "lng": 126.99,
+  "region": "서울",
+  "holder": "서울대학교 규장각한국학연구원 등",
+  "desc": "김정호가 만든 전국 지도로, 22첩을 모두 펼쳐 이으면 세로 약 6.6m에 이릅니다. 산줄기와 물줄기, 10리마다 찍은 눈금으로 거리를 알 수 있게 했고, 목판으로 찍어 여러 사람이 쓸 수 있게 했습니다.",
+  "tags": [
+   "지도",
+   "김정호"
+  ],
+  "img": {
+   "src": "img/artifacts/daedong.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Daedongyeojido_(Gyujanggak)_19-02.jpg",
+   "lic": "퍼블릭 도메인",
+   "by": "서울대학교 규장각한국학연구원 소장본",
+   "w": 4000,
+   "h": 3050
+  }
+ },
+ {
+  "id": "sillok",
+  "era": "joseon",
+  "name": "조선왕조실록",
+  "short": "조선왕조실록",
+  "alt": "朝鮮王朝實錄",
+  "grade": "국보 · 유네스코 세계기록유산",
+  "period": "조선, 1413~1865년 편찬",
+  "year": 1600,
+  "when": "1413~1865년",
+  "place": "춘추관에서 편찬해 여러 사고(史庫)에 나누어 보관",
+  "holder": "서울대학교 규장각한국학연구원(정족산사고본) 등",
+  "desc": "태조부터 철종까지 25대 472년의 일을 날짜 순서로 적은 역사책입니다. 왕도 사관의 기록을 함부로 볼 수 없게 해 기록의 독립성을 지켰고, 전란에 대비해 여러 곳의 사고에 나누어 보관했습니다.",
+  "tags": [
+   "기록",
+   "사료"
+  ],
+  "img": null
+ },
+ {
+  "id": "denny",
+  "era": "modern",
+  "name": "데니 태극기",
+  "short": "데니 태극기",
+  "alt": "",
+  "grade": "국가등록문화유산",
+  "period": "조선 말, 1886~1890년 무렵",
+  "year": 1890,
+  "when": "1886~1890년 무렵",
+  "place": "한양(서울), 고종이 외교 고문 데니에게 준 것으로 전함",
+  "lat": 37.58,
+  "lng": 126.976,
+  "region": "서울",
+  "holder": "국립중앙박물관",
+  "desc": "고종의 외교 고문이던 미국인 데니(O. N. Denny)가 받아 간 태극기로, 1981년 후손이 기증했습니다. 지금 전하는 태극기 가운데 오래된 것에 속해 초기 태극기의 모습을 연구하는 데 중요합니다.",
+  "tags": [
+   "태극기",
+   "외교"
+  ],
+  "img": {
+   "src": "img/artifacts/denny.svg",
+   "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Korea_(1888,_Denny_Taegukgi).svg",
+   "lic": "CC0 (저작권 포기)",
+   "by": "Samhanin (실물을 보고 다시 그린 그림)",
+   "w": 773,
+   "h": 533
+  }
+ },
+ {
+  "id": "dongnip",
+  "era": "modern",
+  "name": "독립신문",
+  "short": "독립신문",
+  "alt": "獨立新聞",
+  "grade": "",
+  "period": "대한제국 전후, 1896년 창간",
+  "year": 1896,
+  "when": "1896년",
+  "place": "서울에서 창간",
+  "lat": 37.566,
+  "lng": 126.97,
+  "region": "서울",
+  "holder": "사진 자료는 국립중앙박물관",
+  "desc": "미국에서 돌아온 서재필이 1896년 4월 7일 창간한 우리나라 최초의 민간 신문이자 순 한글 신문입니다. 띄어쓰기를 쓰고 영문판도 함께 내어, 백성 계몽과 자주 독립 의식을 널리 알렸습니다.",
+  "tags": [
+   "신문",
+   "한글"
+  ],
+  "img": {
+   "src": "img/artifacts/dongnip.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:%EB%8F%85%EB%A6%BD%EC%8B%A0%EB%AC%B8_%EC%A0%9C4%EA%B6%8C_108%ED%98%B8.jpg",
+   "lic": "공공누리 제1유형",
+   "by": "국립중앙박물관 e뮤지엄",
+   "w": 2086,
+   "h": 1443
+  }
+ },
+ {
+  "id": "declaration",
+  "era": "modern",
+  "name": "3·1 독립선언서",
+  "short": "3·1 독립선언서",
+  "alt": "己未獨立宣言書",
+  "grade": "",
+  "period": "일제강점기, 1919년 3월 1일",
+  "year": 1919.17,
+  "when": "1919년 3월",
+  "place": "서울 보성사에서 인쇄, 탑골공원 등에서 낭독",
+  "lat": 37.571,
+  "lng": 126.988,
+  "region": "서울",
+  "holder": "독립기념관 등 여러 곳",
+  "desc": "민족 대표 33인의 이름으로 발표한 독립선언서입니다. 천도교가 운영한 보성사에서 2만 1천 장 정도를 몰래 인쇄해 전국에 나누었고, 3·1운동의 불씨가 되었습니다.",
+  "inscr": {
+   "orig": "吾等은 玆에 我 朝鮮의 獨立國임과 朝鮮人의 自主民임을 宣言하노라",
+   "ko": "우리는 이에 우리 조선이 독립한 나라이며 조선 사람이 자주적인 민족임을 선언한다.",
+   "where": "첫 문장"
+  },
+  "tags": [
+   "3·1운동",
+   "독립운동"
+  ],
+  "img": null
+ },
+ {
+  "id": "muo",
+  "era": "modern",
+  "name": "대한독립선언서",
+  "short": "대한독립선언서",
+  "alt": "大韓獨立宣言書",
+  "grade": "",
+  "period": "일제강점기, 1919년 2월 무렵 (선언서에는 무오년 날짜)",
+  "year": 1919.1,
+  "when": "1919년 2월 무렵",
+  "place": "중국 지린(길림)에서 발표",
+  "lat": 43.84,
+  "lng": 126.55,
+  "region": "중국 지린",
+  "holder": "독립기념관",
+  "desc": "해외 독립운동가 39명의 이름으로 중국 지린에서 발표한 선언서로, 조소앙이 글을 지은 것으로 알려져 있습니다. 2·8 독립선언, 3·1 독립선언과 함께 1919년 독립운동의 흐름을 보여 줍니다.",
+  "tags": [
+   "독립운동",
+   "해외"
+  ],
+  "img": {
+   "src": "img/artifacts/muo.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Declaration_of_Independence_of_Korea_(February_1919).jpg",
+   "lic": "퍼블릭 도메인",
+   "by": "독립기념관 소장 자료",
+   "w": 6078,
+   "h": 4322
+  }
+ },
+ {
+  "id": "ahn",
+  "era": "modern",
+  "name": "안중근 의사 유묵",
+  "short": "안중근 유묵",
+  "alt": "安重根 遺墨",
+  "grade": "보물 (여러 점)",
+  "period": "대한제국 말, 1910년",
+  "year": 1910,
+  "when": "1910년",
+  "place": "중국 뤼순 감옥에서 씀",
+  "lat": 38.81,
+  "lng": 121.26,
+  "region": "중국 뤼순",
+  "holder": "안중근의사기념관 등 여러 곳",
+  "desc": "안중근 의사가 1909년 하얼빈 의거 뒤 뤼순 감옥에서 순국하기 전까지 쓴 글씨입니다. 손바닥 도장(장인)을 찍은 것이 특징이며, 동양 평화에 대한 생각과 굳은 의지가 담겨 있습니다.",
+  "tags": [
+   "독립운동",
+   "글씨"
+  ],
+  "img": null
+ }
+]
