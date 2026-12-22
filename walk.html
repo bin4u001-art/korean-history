@@ -16,7 +16,7 @@
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:#dfe3df;color:#1c1b19;font-size:16px;line-height:1.5;word-break:keep-all;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #stage{position:fixed;inset:0;touch-action:none}
-#stage canvas{display:block;touch-action:none;cursor:grab}#stage canvas:active{cursor:grabbing}
+#stage canvas{display:block;touch-action:none;cursor:pointer}#stage canvas:active{cursor:grabbing}
 .hud{position:fixed;z-index:2;opacity:0;transition:opacity .4s}.ready .hud{opacity:1}
 body:not(.ready) .hud{pointer-events:none}
 .top{left:max(12px,env(safe-area-inset-left,0px));top:max(12px,env(safe-area-inset-top,0px));display:flex;gap:10px;align-items:flex-start;max-width:calc(100vw - 144px);pointer-events:none}
@@ -49,6 +49,8 @@ body:not(.ready) .hud{pointer-events:none}
 @media(max-width:760px){#card{bottom:auto;top:calc(max(12px,env(safe-area-inset-top,0px)) + 104px);width:calc(100vw - 24px)}}
 @media(max-width:480px){#card{gap:10px;padding:8px 10px 8px 14px}#card .d{display:none}#card h2{font-size:16px}#card button{padding:0 12px;font-size:14px}}
 @media(min-width:761px) and (max-height:480px){#card{bottom:max(12px,env(safe-area-inset-bottom,0px))}#card .d{-webkit-line-clamp:1}}
+@media(max-width:760px) and (max-height:480px){#card{top:auto;bottom:max(12px,env(safe-area-inset-bottom,0px));width:calc(100vw - 310px);gap:8px;padding:8px 10px}#card .d,#card .w{display:none}#card h2{font-size:15px}#card button{padding:0 10px;font-size:14px}}
+body:has(#spots:not([hidden])) #card{display:none}
 #dlg{-webkit-user-select:text;user-select:text;line-height:1.6}
 .acts a{font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 12px;text-decoration:none}
 #load{position:fixed;inset:0;z-index:3;display:grid;place-items:center;background:#dfe3df;text-align:center;transition:opacity .4s}
@@ -60,7 +62,7 @@ body:not(.ready) .hud{pointer-events:none}
 <main id="stage" aria-label="연구소 안을 걸어 보는 3D 화면"></main>
 <div class="hud top"><a class="quit" href="index.html" aria-label="걸어 보기 닫기">×</a><div class="sign" aria-live="polite"><h1 id="place">정문 앞</h1><p id="hint"></p></div></div>
 <div class="hud mini"><svg id="map" viewBox="-385 -385 770 860" role="img" aria-label="지금 있는 곳을 보여 주는 작은 지도. 위쪽이 북쪽입니다."></svg></div>
-<div class="hud tip"><span class="t">왼쪽 아래 조이스틱으로 걷고, 화면을 밀어 둘러보세요</span><span class="k">W A S D로 걷고, 화면을 끌거나 화살표 키로 둘러보세요</span></div>
+<div class="hud tip"><span class="t">바닥을 누르거나 조이스틱을 밀어 걷고, 화면을 밀어 둘러보세요</span><span class="k">바닥을 누르면 그곳으로 걸어가고, 화면을 끌면 둘러봅니다. W A S D로도 걸을 수 있습니다</span></div>
 <div class="hud" id="joy" role="presentation"><div id="knob"></div></div>
 <div class="hud btns">
  <div id="spots" hidden><button type="button" data-s="gate">정문 앞</button><button type="button" data-s="lobby">로비</button><button type="button" data-s="cloister">회랑</button><button type="button" data-s="tower">탑 1층</button></div>

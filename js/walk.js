@@ -4,6 +4,7 @@ import { build } from './building3d.js';
 import { garden } from './garden3d.js';
 import { interior, OPEN } from './interior3d.js';
 import { seonbi } from './seonbi3d.js';
+import { router } from './route3d.js';
 import { detail, esc, ERA } from './artifact-view.js';
 
 // 방 배치는 index.html의 R·GEO와 같아야 합니다. [id, 이름, 고리, 시작 각, 끝 각, 구역]
@@ -22,8 +23,8 @@ const SPEED = 24, RADIUS = 1.4, HEAD = 5.9; // 빠른 걸음(초당 약 6m), 몸
 const $ = id => document.getElementById(id), stage = $('stage');
 
 async function start() {
-  const ITEMS = await fetch('data/artifacts.json').then(r => r.json()).catch(e => { console.warn('유물 자료를 불러오지 못했습니다', e); return []; });
-  await Promise.race([document.fonts.load('700 58px "Pretendard Variable"', ROOMS.map(r => r.name).join('') + '한국사연구소전시관가는길나가는문고대고려조선근현대전시실사진을불러오는중준비' + ITEMS.map(i => i.short || i.name).join('')).catch(() => {}), new Promise(r => setTimeout(r, 2500))]); // 현판 글꼴
+  const ITEMS = await fetch('data/artifacts.json', { signal: AbortSignal.timeout?.(6000) }).then(r => r.json()).catch(e => { console.warn('유물 자료를 불러오지 못했습니다', e); return []; });
+  await Promise.race([document.fonts.load('700 58px "Pretendard Variable"', ROOMS.map(r => r.name).join('') + '한국사연구소전시관가는길나가는문고대고려조선근현대전시실사진을불러오는중준비지못했습니다' + ITEMS.map(i => i.short || i.name).join('')).catch(() => {}), new Promise(r => setTimeout(r, 2500))]); // 현판 글꼴
   await new Promise(r => setTimeout(r, 30)); // "짓는 중" 글이 먼저 보이게
 
   const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -43,13 +44,14 @@ async function start() {
   const tower = model.meshes.museum, outer = ROOMS.filter(r => r.ring === 'o' && r.id !== 'lobby').map(r => model.meshes[r.id]);
 
   // ── 상태 ──
-  const pos = new T.Vector3(), cur = { yaw: 0, pitch: .16, face: 0, speed: 0, phase: 0, dist: 21, eye: false, y: 0, side: 0 };
-  let place = null, dirty = true;
+  const pos = new T.Vector3(), cur = { yaw: 0, pitch: .16, face: 0, speed: 0, phase: 0, dist: 21, eye: false, y: 0, side: 0, want: 21 };
+  let place = null, dirty = true, trip = null; // trip: 눌러서 걷는 중인 길
+  const stop = () => { trip = null; mark.visible = false; };
   const stick = { x: 0, y: 0 }, keys = new Set();
 
   function jump(name) {
     const [x, z] = SPOTS[name] || SPOTS.gate;
-    pos.set(x, inside.floorAt(x, z), z); cur.y = pos.y; Object.assign(cur, { yaw: 0, pitch: .16, face: 0, speed: 0 }); dirty = true;
+    pos.set(x, inside.floorAt(x, z), z); cur.y = pos.y; Object.assign(cur, { yaw: 0, pitch: .16, face: 0, speed: 0, side: 0 }); stop(); dirty = true;
   }
 
   // ── 벽 충돌: 벽마다 가장 가까운 점에서 밀어냄 ──
@@ -95,9 +97,10 @@ async function start() {
   function look(dt) {
     const cp = Math.cos(cur.pitch); dir.set(Math.sin(cur.yaw) * cp, -Math.sin(cur.pitch), -Math.cos(cur.yaw) * cp);
     head.set(pos.x, cur.y + HEAD, pos.z);
-    const viewing = near && !cur.eye && facing(near) > .35; // 유물 앞에서는 선비가 가리지 않게 옆으로 비켜서 유물을 바라봄
-    const want = cur.eye ? 0 : viewing ? 10 : place.ceil ? 17 : cam.aspect < 1 ? 27 : 23;
-    let d = want ? reach(want) : 0;
+    const viewing = near && place.id === 'museum' && !cur.eye && facing(near) > .35; // 유물 앞에서는 선비가 가리지 않게 옆으로 비켜서 유물을 바라봄
+    const goal = cur.eye ? 0 : viewing ? 10 : place.ceil ? 17 : cam.aspect < 1 ? 27 : 23;
+    cur.want = cur.eye ? 0 : cur.want + (goal - cur.want) * Math.min(1, dt * 4); if (Math.abs(goal - cur.want) > .02) dirty = true; else cur.want = goal;
+    const want = cur.want; let d = want ? reach(want) : 0;
     d = d < cur.dist ? d : cur.dist + (d - cur.dist) * Math.min(1, dt * 5); // 당길 때는 바로, 물러날 때는 천천히
     if (Math.abs(d - cur.dist) > .01) dirty = true;
     cur.dist = d;
@@ -109,8 +112,10 @@ async function start() {
     }
     const want2 = viewing ? cam.aspect < 1 ? 5.4 : 7 : 0;
     if (Math.abs(want2 - cur.side) > .01) { cur.side += (want2 - cur.side) * Math.min(1, dt * 4); dirty = true; } else cur.side = want2;
-    if (cur.side) { cam.position.x += Math.cos(cur.yaw) * cur.side; cam.position.z += Math.sin(cur.yaw) * cur.side; for (const k of ['x', 'z']) cam.position[k] = Math.max(-38.4, Math.min(38.4, cam.position[k])); } // 탑 안벽을 뚫고 나가지 않게
-    const turn = cur.side ? Math.atan2(cur.side, d + (near ? Math.hypot(near.x - pos.x, near.z - pos.z) : 11)) : 0, ct = Math.cos(turn), st = Math.sin(turn);
+    let side = cur.side; // 옆으로 비킨 만큼만 줄여 탑 안벽을 뚫고 나가지 않게
+    for (const [p, u] of [[cam.position.x, Math.cos(cur.yaw)], [cam.position.z, Math.sin(cur.yaw)]]) if (side && Math.abs(u) > 1e-4) side = Math.max(0, Math.min(side, ((u > 0 ? 38.4 : -38.4) - p) / u));
+    cam.position.x += Math.cos(cur.yaw) * side; cam.position.z += Math.sin(cur.yaw) * side;
+    const turn = side ? Math.atan2(side, d + (near ? Math.hypot(near.x - pos.x, near.z - pos.z) : 11)) : 0, ct = Math.cos(turn), st = Math.sin(turn);
     cam.lookAt(cam.position.x + dir.x * ct + dir.z * st, cam.position.y + dir.y, cam.position.z + dir.z * ct - dir.x * st);
   }
 
@@ -125,7 +130,7 @@ async function start() {
     card.style.setProperty('--ec', `var(--e-${it.era})`);
   }
   function openShow(it) {
-    keys.clear(); joyReset(); lookId = null;
+    stop(); keys.clear(); joyReset(); lookId = null;
     $('dbody').innerHTML = detail(it, `<a href="museum.html#a-${encodeURIComponent(it.id)}">유물 전시관에서 보기</a>`);
     dlg.showModal(); dlg.querySelector('.dlg').scrollTop = 0;
   }
@@ -133,11 +138,25 @@ async function start() {
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
   dlg.addEventListener('close', () => { $('dbody').innerHTML = ''; dirty = true; }); // 3D 뷰어를 비워 기기 부담을 덞
   const ray = new T.Raycaster(), v2 = new T.Vector2();
-  function tap(e) { // 유물 사진을 직접 눌러도 열림
-    if (place.id !== 'museum') return;
+
+  // ── 눌러서 걷기: 바닥을 누르면 그곳까지 길을 찾아 걸어감(마우스와 손가락 모두) ──
+  const rg = document.createElement('canvas'); rg.width = rg.height = 128;
+  { const g = rg.getContext('2d'); g.strokeStyle = '#fff'; g.lineWidth = 20; g.beginPath(); g.arc(64, 64, 48, 0, 7); g.stroke(); g.strokeStyle = '#c8432b'; g.lineWidth = 11; g.stroke(); g.fillStyle = '#c8432b'; g.beginPath(); g.arc(64, 64, 14, 0, 7); g.fill(); }
+  const mark = new T.Mesh(new T.CircleGeometry(1.7, 28), new T.MeshBasicMaterial({ map: new T.CanvasTexture(rg), transparent: true, depthWrite: false }));
+  mark.rotation.x = -Math.PI / 2; mark.visible = false; scene.add(mark);
+  let find = null;
+  function walkTo(x, z) {
+    find ||= router(inside.walls, inside.floorAt, RADIUS, SPOTS.gate); // 처음 누를 때 한 번만 만듦
+    const path = find(pos.x, pos.z, x, z); if (!path) return;
+    const [ex, ez] = path[path.length - 1];
+    trip = { path, i: 0, turn: true, stuck: 0 }; mark.position.set(ex, inside.floorAt(ex, ez) + .2, ez); mark.visible = true; dirty = true;
+  }
+  function tap(e) { // 유물 사진을 누르면 설명, 그 밖의 곳을 누르면 그리로 걸어감
     const b = cv.getBoundingClientRect(); v2.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2);
-    ray.setFromCamera(v2, cam); const hit = ray.intersectObjects([inside.pics.mesh, inside.halls.museum.mesh], false)[0];
-    if (hit && hit.object === inside.pics.mesh) openShow(inside.shows[Math.floor(hit.faceIndex / 2)].item);
+    ray.setFromCamera(v2, cam); const hit = ray.intersectObjects([inside.group, model.group, land], true).find(h => h.object.visible); if (!hit) return;
+    if (hit.object === inside.pics.mesh && place.id === 'museum') return openShow(inside.shows[Math.floor(hit.faceIndex / 2)].item);
+    const { point: p } = hit, dx = p.x - cam.position.x, dz = p.z - cam.position.z, l = Math.hypot(dx, dz) || 1, back = p.y > inside.floorAt(p.x, p.z) + 1.5 ? 3 : 0; // 벽을 눌렀으면 벽 앞까지
+    if (p.y < inside.floorAt(p.x, p.z) + 14) walkTo(p.x - dx / l * back, p.z - dz / l * back);
   }
 
   // ── 안내 글과 작은 지도 ──
@@ -161,10 +180,10 @@ async function start() {
       const deep = ['museum', 'court', 'joseon'].includes(p.id); // 안쪽에서는 보이지 않는 것을 그리지 않아 가볍게
       for (const m of outer) m.visible = !deep;
       tower.geometry.setDrawRange(0, p.id === 'museum' ? tower.userData.ground : Infinity);
+      if (deep) inside.pics.load(() => { dirty = true; });
       document.querySelectorAll('.rm').forEach(e => e.classList.toggle('on', e.dataset.r === p.id));
     }
     place = p;
-    if (['museum', 'court', 'joseon'].includes(p.id)) inside.pics.load(() => { dirty = true; });
     approach();
     const text = p.name + '|' + (door ? `${door.name} 문은 아직 닫혀 있습니다` : HINT[p.id]);
     if (text !== shown) { shown = text; [$('place').textContent, $('hint').textContent] = text.split('|'); }
@@ -172,7 +191,7 @@ async function start() {
   }
 
   // ── 조작: 조이스틱, 화면 끌기, 키보드 ──
-  const joy = $('joy'), knob = $('knob'); let joyId = null, lookId = null, last = [0, 0], press = [0, 0, 0];
+  const joy = $('joy'), knob = $('knob'); let joyId = null, lookId = null, last = [0, 0], press = null;
   const joyMove = e => {
     const b = joy.getBoundingClientRect(), R = b.width / 2; let x = (e.clientX - b.left - R) / (R * .72), y = (e.clientY - b.top - R) / (R * .72);
     const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
@@ -185,11 +204,12 @@ async function start() {
   joy.addEventListener('pointermove', e => { if (e.pointerId === joyId) joyMove(e); });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) joy.addEventListener(n, joyEnd);
   cv.addEventListener('pointerdown', e => { menu(false); if (lookId !== null) return; lookId = e.pointerId; last = [e.clientX, e.clientY]; press = [e.clientX, e.clientY, performance.now()]; cv.setPointerCapture(lookId); });
-  cv.addEventListener('pointerup', e => { if (e.pointerId === lookId && Math.hypot(e.clientX - press[0], e.clientY - press[1]) < 8 && performance.now() - press[2] < 500) tap(e); });
+  cv.addEventListener('click', e => { if (press && Math.hypot(e.clientX - press[0], e.clientY - press[1]) < 8 && performance.now() - press[2] < 600) tap(e); press = null; }); // click에서 열어야 방금 뜬 창이 같은 누름을 받지 않음
   cv.addEventListener('pointermove', e => {
     if (e.pointerId !== lookId) return;
     const k = 3.4 / Math.min(innerWidth, innerHeight); // 짧은 쪽을 다 밀면 약 200도
     cur.yaw -= (e.clientX - last[0]) * k; cur.pitch = Math.min(1.25, Math.max(-1.1, cur.pitch - (e.clientY - last[1]) * k * .7));
+    if (trip && press && Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 8) trip.turn = false; // 직접 둘러보면 시선을 돌려놓지 않음
     last = [e.clientX, e.clientY]; dirty = true;
   });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(n, e => { if (e.pointerId === lookId) lookId = null; });
@@ -232,14 +252,27 @@ async function start() {
     let x = stick.x, y = stick.y, turnBy = stick.x * .9; // 조이스틱을 옆으로 밀면 시선도 천천히 따라 돎
     const on = (...c) => c.some(k => keys.has(k)) ? 1 : 0;
     if (keys.size) { x += on('KeyD') - on('KeyA'); y += on('KeyS', 'ArrowDown') - on('KeyW', 'ArrowUp'); turnBy += (on('ArrowRight', 'KeyE') - on('ArrowLeft', 'KeyQ')) * 2; }
+    if (trip && (x || y)) stop();
+    let a = cur.yaw + Math.atan2(x, -y);
+    if (trip) {
+      const lastOne = trip.i === trip.path.length - 1, [tx, tz] = trip.path[trip.i], q = Math.hypot(tx - pos.x, tz - pos.z);
+      if (q < (lastOne ? .5 : 1)) { if (lastOne) stop(); else trip.i++; }
+      if (trip) {
+        const [nx, nz] = trip.path[trip.i], r = Math.hypot(nx - pos.x, nz - pos.z); a = Math.atan2(nx - pos.x, -(nz - pos.z));
+        x = 0; y = -(trip.i === trip.path.length - 1 ? Math.min(1, Math.max(.2, r / 5)) : 1); // 도착할 때는 천천히
+        if (trip.turn) { const d = Math.atan2(Math.sin(a - cur.yaw), Math.cos(a - cur.yaw)); cur.yaw += d * Math.min(1, dt * 1.6); }
+        dirty = true;
+      }
+    }
     const l = Math.hypot(x, y), push = Math.min(1, l);
     if (turnBy) { cur.yaw += turnBy * dt; dirty = true; }
     cur.speed += (push * SPEED - cur.speed) * Math.min(1, dt * 9); if (cur.speed < .05) cur.speed = 0;
     if (l > .01) {
-      const a = cur.yaw + Math.atan2(x, -y), d = Math.atan2(Math.sin(a - cur.face), Math.cos(a - cur.face)); cur.face += d * Math.min(1, dt * 11);
+      const d = Math.atan2(Math.sin(a - cur.face), Math.cos(a - cur.face)); cur.face += d * Math.min(1, dt * 11);
       const ox = pos.x, oz = pos.z, n = Math.ceil(cur.speed * dt / 1);
       for (let i = 0; i < n; i++) { pos.x += Math.sin(a) * cur.speed * dt / n; pos.z -= Math.cos(a) * cur.speed * dt / n; collide(pos, pos.y); }
-      cur.phase += Math.hypot(pos.x - ox, pos.z - oz) * .62;
+      const gone = Math.hypot(pos.x - ox, pos.z - oz); cur.phase += gone * .62;
+      if (trip && (trip.stuck = gone < cur.speed * dt * .15 ? trip.stuck + dt : 0) > .7) stop(); // 막혀서 못 가면 멈춤
       document.body.classList.add('moved');
     }
     pos.y = inside.floorAt(pos.x, pos.z);
@@ -266,7 +299,7 @@ async function start() {
   new ResizeObserver(size).observe(stage); size(); update(1); draw();
   document.body.classList.add('ready');
   if (!window.__walkStill) requestAnimationFrame(t => { prev = t; frame(t); });
-  window.WALK = { pos, cur, cam, stick, renderer, update, draw, jump, setEye, inside, state: () => ({ place: place.id, level }) };
+  window.WALK = { pos, cur, cam, stick, renderer, update, draw, jump, setEye, walkTo, trip: () => trip, inside, state: () => ({ place: place.id, level }) };
 }
 
 start().catch(e => {

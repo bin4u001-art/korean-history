@@ -200,28 +200,28 @@ function photos(shows) {
   const g = cv.getContext('2d'), P = [], N = [], U = [], tex = new T.CanvasTexture(cv);
   tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
   const cell = i => [i % cols * cw, Math.floor(i / cols) * ch];
-  const note = (i, text) => { const [x, y] = cell(i); g.font = '600 30px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif'; g.fillStyle = '#ffffffc0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x + cw / 2, y + ch / 2); };
+  const paint = (i, text) => { const [x, y] = cell(i); g.fillStyle = '#' + BOARD[shows[i].item.era].toString(16).padStart(6, '0'); g.fillRect(x, y, cw, ch); if (!text) return; g.font = '600 30px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif'; g.fillStyle = '#ffffffc0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x + cw / 2, y + ch / 2); };
   shows.forEach((s, i) => {
-    const [x, y] = cell(i); g.fillStyle = '#' + BOARD[s.item.era].toString(16).padStart(6, '0'); g.fillRect(x, y, cw, ch);
-    note(i, s.item.img ? '사진을 불러오는 중' : '사진 준비 중');
+    const [x, y] = cell(i);
+    paint(i, s.item.img ? '사진을 불러오는 중' : '사진 준비 중');
     const [nx, nz] = s.n, r = [nz, -nx], v = (a, b) => [s.x + r[0] * PW / 2 * a, s.y + PH / 2 * b, s.z + r[1] * PW / 2 * a];
     for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { P.push(...v(a, b)); N.push(nx, 0, nz); U.push((x + (a < 0 ? 1 : cw - 1)) / cv.width, 1 - (y + (b < 0 ? ch - 1 : 1)) / cv.height); }
   });
   const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('normal', new T.BufferAttribute(new Float32Array(N), 3)); geo.setAttribute('uv', new T.BufferAttribute(new Float32Array(U), 2));
   const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex }));
-  let started = false;
-  async function load(done) {
-    if (started) return; started = true;
-    await Promise.all(shows.map(async ({ item }, i) => {
-      if (!item.img) return;
+  const state = shows.map(s => s.item.img ? 'wait' : 'done'); let timer = 0;
+  // 받는 대로 보여 주고, 실패한 사진은 다음에 들어올 때 다시 받음
+  function load(done) {
+    const show = () => { timer ||= setTimeout(() => { timer = 0; tex.needsUpdate = true; done(); }, 200); };
+    shows.forEach(async ({ item }, i) => {
+      if (state[i] !== 'wait') return; state[i] = 'busy';
       const [x, y] = cell(i), im = new Image(); im.src = item.img.src;
-      try { await im.decode(); } catch { return; }
+      try { await im.decode(); } catch { state[i] = 'wait'; paint(i, '사진을 불러오지 못했습니다'); show(); return; }
       const w = im.naturalWidth || 900, h = im.naturalHeight || 600, k = Math.min((cw - 28) / w, (ch - 28) / h), dw = w * k, dh = h * k, dx = x + (cw - dw) / 2, dy = y + (ch - dh) / 2;
-      g.fillStyle = '#' + BOARD[item.era].toString(16).padStart(6, '0'); g.fillRect(x, y, cw, ch);
-      g.fillStyle = '#fff'; g.fillRect(dx - 5, dy - 5, dw + 10, dh + 10); g.drawImage(im, dx, dy, dw, dh);
-    }));
-    tex.needsUpdate = true; done();
+      state[i] = 'done'; paint(i);
+      g.fillStyle = '#fff'; g.fillRect(dx - 5, dy - 5, dw + 10, dh + 10); g.drawImage(im, dx, dy, dw, dh); show();
+    });
   }
   return { mesh, load };
 }
@@ -267,7 +267,7 @@ export function interior(rooms, items = []) {
   const seg = (a, b, pad, lo, hi, more) => walls.push({ a: [a[0], a[a.length - 1]], b: [b[0], b[b.length - 1]], pad, lo, hi, ...more });
   const arc = (r, a1, a2, n, ...rest) => { for (let i = 0; i < n; i++) seg(polar(r, 0, a1 + (a2 - a1) * i / n), polar(r, 0, a1 + (a2 - a1) * (i + 1) / n), ...rest); };
   // 문간: 양쪽 문설주와 문 윗벽만 막음
-  const gate = (A, B, y0, y1, pad, hi, leaf) => {
+  const gate = (A, B, y0, y1, pad, hi, leaf) => { // leaf: 앞으로 열린 문짝이 있음
     const len = Math.hypot(B[0] - A[0], B[2] - A[2]), { m, b } = doorway(len, y0, y1), at = x => [A[0] + (B[0] - A[0]) * x / len, 0, A[2] + (B[2] - A[2]) * x / len];
     seg(A, at(m), pad, 0, hi); seg(at(len - m), B, pad, 0, hi); seg(A, B, 0, b, hi, { lintel: true });
     if (leaf) for (const x of [m, len - m]) { const p = at(x), q = Math.hypot(p[0], p[2]); seg(p, [p[0] * (1 + 7.6 / q), 0, p[2] * (1 + 7.6 / q)], .4, 0, b, { thin: true }); } // 앞으로 열린 문짝
@@ -283,6 +283,10 @@ export function interior(rooms, items = []) {
         for (let i = 0; i < n; i++) {
           if (open && Math.abs(i - mid) <= open[sgn > 0 ? 'out' : 'in']) gate(at(i), at(i + 1), F, plan.y(1), .9, hi, open[sgn > 0 ? 'out' : 'in'] > 0);
           else seg(at(i), at(i + 1), 2.6, 0, hi);
+          if (room.id === 'lobby' || (open && i === mid)) { // 안으로 들인 벽: 시점이 벽 뒤로 빠지지 않게 함
+            const P = inward(at(i), sgn), Q = inward(at(i + 1), sgn);
+            if (Math.abs(i - mid) <= open[sgn > 0 ? 'out' : 'in']) gate(P, Q, F, plan.y(1), .6, hi); else seg(P, Q, .6, 0, hi);
+          }
         }
         const A = at(mid), B = at(mid + 1), o = polar(sgn, 0, (plan.s + plan.e) / 2), yy = F + (plan.y(1) - F) * .91;
         const c = [(A[0] + B[0]) / 2 + o[0] * 1.7, yy, (A[2] + B[2]) / 2 + o[2] * 1.7];
@@ -300,7 +304,8 @@ export function interior(rooms, items = []) {
   for (let s = 0; s < 4; s++) {
     for (let k = 0; k < 7; k++) {
       const A = turn([-TW + d * k, 0, TW], s), B = turn([-TW + d * (k + 1), 0, TW], s);
-      if (k === 3) { gate(A, B, TF, TBEAM, .6, 60); gate(turn([-TW + d * k, 0, TW - INSET], s), turn([-TW + d * (k + 1), 0, TW - INSET], s), TF, TBEAM, .6, 60); } else seg(A, B, 2.8, 0, 60);
+      const W = TW - INSET, P = turn([-W + W * 2 / 7 * k, 0, W], s), Q = turn([-W + W * 2 / 7 * (k + 1), 0, W], s);
+      if (k === 3) { gate(A, B, TF, TBEAM, .4, 60); gate(P, Q, TF, TBEAM, .4, 60); } else { seg(A, B, 1.2, 0, 60); seg(P, Q, .9, 0, 60); }
     }
     for (const m of [-1, 1]) {
       seg(turn([m * 9.3, 0, 54.5], s), turn([m * 54.5, 0, 54.5], s), 2.4, 0, TF, { edge: true });
