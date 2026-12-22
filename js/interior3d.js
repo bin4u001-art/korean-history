@@ -1,5 +1,6 @@
 // 걸어 보기에서 들어가는 내부(로비, 조선관 통로, 탑 1층)와 현판, 그리고 벽 충돌·바닥 높이·장소 이름을 맡습니다.
-// 로비의 가구 배치와 색, 탑 안 기둥 간격은 추정입니다. 탑 1층의 안기둥과 가운데 심주는 황룡사 터의 사방 7칸 기둥 자리를 본떴습니다.
+// 로비의 가구 배치와 색은 추정입니다. 넓게 보이도록 안기둥은 세우지 않았습니다(사용자 요청). 탑 1층에는 가운데 심주 하나만 두었고,
+// 황룡사 터에서 확인된 사방 7칸의 안기둥 자리는 생략했습니다.
 import * as T from './vendor/three-lite.js';
 import { Mason, C, tint, jitter, polar, turn, bay, column, doorway, wingPlan, wingSize, Y0 } from './building3d.js';
 
@@ -69,20 +70,15 @@ function lobby(plan, walls) {
   for (const { sgn, n, at } of sides) for (let i = 0; i < n; i++) {
     const off = Math.abs(i - (n - 1) / 2);
     for (let k = 0; k < plan.rows; k++) innerBay(M, at(i), at(i + 1), y(k), y(k + 1), K.plaster, k ? 'window' : off <= OPEN.lobby[sgn > 0 ? 'out' : 'in'] ? 'gap' : 'window');
-    if (i) { const p = at(i), l = Math.hypot(p[0], p[2]); column(M, [p[0] - sgn * p[0] / l * .8, 0, p[2] - sgn * p[2] / l * .8], F, ceil, 1.5); }
   }
   // 옆벽: 흰 벽에 기둥과 인방
   for (const [a, d] of [[s, .25], [e, -.25]]) {
     M.quad(polar(ri, F, a + d), polar(ro, F, a + d), polar(ro, ceil, a + d), polar(ri, ceil, a + d), K.plaster, tint(K.plaster, .8));
-    for (let i = 0; i <= 5; i++) column(M, polar(ri + (ro - ri) * i / 5, 0, a + d * 1.6), F, ceil, 1.4);
+    for (const r of [ri, ro]) column(M, polar(r, 0, a + d * 1.6), F, ceil, 1.4); // 모서리 기둥만
     for (const h of [F + 1, y(1) - 1, ceil - 3]) M.beam(polar(ri, h, a + d * 1.4), polar(ro, h, a + d * 1.4), 1.4, 2, C.wood);
   }
-  // 높은 안기둥과 들보
-  for (const z of [208, 239, 270]) {
-    for (const x of [-26, 26]) { column(M, [x, 0, z], F, ceil, 2.1); M.beam([x, ceil - 5, z - 31], [x, ceil - 5, z + 31 > ro ? ro - 1 : z + 31], 2, 3, C.wood); walls.push({ a: [x, z], b: [x, z], pad: 2.8, lo: F, hi: ceil }); }
-    M.beam([-26, ceil - 4, z], [26, ceil - 4, z], 2.4, 4, C.wood);
-    for (const x of [-26, 26]) M.block([x, ceil - 7.4, z], [4.6, 0, 0], [0, 1, 0], [0, 0, 1.4], C.bracket);
-  }
+  // 옆벽에서 옆벽까지 건너지르는 들보
+  for (const z of [208, 239, 270]) { const x = z * Math.tan((e - s) / 2 * Math.PI / 180) - .6; M.beam([-x, ceil - 4, z], [x, ceil - 4, z], 2.4, 4, C.wood); }
   // 안내 데스크와 산수 병풍(왼쪽), 걸터앉는 평상(오른쪽)
   M.box(-46, F, 236, 5, 3.8, 24, C.wood); M.box(-46, F + 3.8, 236, 6.4, .5, 25.4, C.woodDark);
   for (let i = 0; i < 5; i++) M.box(-43.4, F + .6, 226.6 + i * 4.7, .3, 2.6, 3.8, C.paper);
@@ -126,7 +122,6 @@ function passage(plan, walls) {
   for (let i = 0; i < n; i++) {
     const kind = i === 1 ? 'door' : 'window', [a, b] = [i / n, (i + 1) / n];
     bay(M, W(b), W(a), F, y1, K.plaster, kind); bay(M, E(a), E(b), F, y1, K.plaster, kind);
-    for (const P of [W, E]) if (i) column(M, P(a), F, y1, 1.3);
   }
   for (const P of [W, E]) walls.push({ a: [P(0)[0], P(0)[2]], b: [P(1)[0], P(1)[2]], pad: 1.4, lo: F, hi: 80 });
   for (let i = 0; i < 6; i++) {
@@ -159,12 +154,6 @@ function towerHall(walls) {
       const i = turn([0, 0, -.5], s);
       M.quad([A[0] + i[0], TBEAM, A[2] + i[2]], [B[0] + i[0], TBEAM, B[2] + i[2]], [B[0] + i[0], ceil, B[2] + i[2]], [A[0] + i[0], ceil, A[2] + i[2]], K.panel, K.panelDark);
     }
-  }
-  const at = [-30, -18, -6, 6, 18, 30];
-  for (const x of at) for (const z of at) {
-    column(M, [x, 0, z], TF, ceil - 1.6, 1.05);
-    M.block([x, ceil - 2.6, z], [2.4, 0, 0], [0, .5, 0], [0, 0, .7], C.bracket); M.block([x, ceil - 2.6, z], [.7, 0, 0], [0, .5, 0], [0, 0, 2.4], C.bracket);
-    walls.push({ a: [x, z], b: [x, z], pad: 1.4, lo: TF, hi: ceil, thin: true });
   }
   // 심초석과 심주
   M.box(0, TF, 0, 8.4, .9, 8.4, C.stoneDark); M.box(0, TF + .9, 0, 7.4, .6, 7.4, C.stoneLight);

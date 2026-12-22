@@ -93,7 +93,7 @@ async function start() {
   function look(dt) {
     const cp = Math.cos(cur.pitch); dir.set(Math.sin(cur.yaw) * cp, -Math.sin(cur.pitch), -Math.cos(cur.yaw) * cp);
     head.set(pos.x, cur.y + HEAD, pos.z);
-    const want = cur.eye ? 0 : place.id === 'museum' ? 13 : place.ceil ? 17 : cam.aspect < 1 ? 27 : 23;
+    const want = cur.eye ? 0 : place.ceil ? 17 : cam.aspect < 1 ? 27 : 23;
     let d = want ? reach(want) : 0;
     d = d < cur.dist ? d : cur.dist + (d - cur.dist) * Math.min(1, dt * 5); // 당길 때는 바로, 물러날 때는 천천히
     if (Math.abs(d - cur.dist) > .01) dirty = true;
