@@ -59,6 +59,7 @@ h2{font-size:clamp(21px,2.6vw,28px);margin-bottom:6px}
 .card .tx{padding:10px 12px 12px}
 .card b{display:block;font-size:15px;line-height:1.35}
 .card small{display:block;color:var(--mut);font-size:13px;line-height:1.45;margin-top:4px}
+.card .b3{color:#fff;background:var(--band);border-color:var(--band);margin-right:4px}
 .card .ins{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;color:var(--acc);border:1px solid currentColor;border-radius:4px;padding:0 5px}
 /* 지도 */
 .mapw{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);gap:24px;align-items:start}
@@ -124,6 +125,14 @@ dialog::backdrop{background:#000a}
 .inscr .o{font-size:19px;line-height:1.7;letter-spacing:.04em}
 .inscr .t{margin:6px 0 10px}
 .inscr a{display:inline-block;font-weight:700;font-size:15px;text-decoration:none;background:var(--acc);color:#fff;border-radius:8px;padding:8px 14px}
+.v3{background:#0d0d0c}
+.v3go{display:block;width:100%;font:inherit;text-align:left;border:0;background:var(--band);color:#fff;padding:14px 64px 14px 18px;cursor:pointer}
+.v3go b{display:block;font-size:17px}.v3go b::before{content:"3D";font-size:12px;font-weight:800;border:2px solid #fff;border-radius:5px;padding:0 5px;margin-right:8px;vertical-align:2px}.v3go span{font-size:13px;color:#cfe1dc}
+.v3go{position:relative}
+.v3f{position:relative;width:100%;height:min(62vh,520px)}
+.v3f iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.v3c{font-size:12px;color:#c9c6bf;padding:8px 14px 10px;line-height:1.55}
+.v3c b{color:#fff}.v3c a{color:#f0b9a8}
 .x{position:sticky;top:8px;float:right;margin:8px 8px -48px 0;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:#000b;color:#fff;font-size:22px;line-height:1;cursor:pointer}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .btn{font:inherit;font-size:14px;font-weight:700;border:0;background:var(--acc);color:#fff;border-radius:8px;padding:7px 14px;cursor:pointer}
@@ -134,7 +143,7 @@ dialog::backdrop{background:#000a}
 <header class="hero band"><div class="wrap">
  <span class="tag">지원·공개 구역 · 중정 전시관 · 교육·대중화팀</span>
  <h1>유물 전시관</h1>
- <p>연구소 한가운데 둥근 중정에 자리한 전시관입니다. 고대, 고려, 조선, 근현대 네 전시실을 시대 순서대로 걸으며 대표 유물을 만나 보세요. 카드를 누르면 자세한 해설이 열립니다.</p>
+ <p>연구소 한가운데 둥근 중정에 자리한 전시관입니다. 고대, 고려, 조선, 근현대 네 전시실을 시대 순서대로 걸으며 대표 유물을 만나 보세요. 카드를 누르면 자세한 해설이 열리고, 3D 표시가 있는 유물은 손가락으로 돌려 볼 수 있습니다.</p>
 </div></header>
 
 <nav class="jump" aria-label="전시관 안내"><div class="in">
@@ -190,7 +199,7 @@ dialog::backdrop{background:#000a}
 
 <section class="band alt" id="credits"><div class="wrap">
  <h2>사진 출처</h2>
- <p class="lead">사진은 출처만 밝히면 자유롭게 쓸 수 있는 자료(공공누리 제1유형, 퍼블릭 도메인, CC0, CC BY·CC BY-SA)만 썼습니다. 위키미디어 공용에서 받아 크기만 줄여 실었고, 저작자와 이용 조건을 아래에 밝힙니다. 사용 조건을 확인하지 못한 유물은 사진 자리를 비워 두었습니다.</p>
+ <p class="lead">3D 모델은 국가유산청과 클리블랜드 미술관이 Sketchfab에 공개한 CC BY·CC0 자료이며, 같은 유물의 3D 자료가 없으면 비교 유물임을 밝혔습니다. 사진은 출처만 밝히면 자유롭게 쓸 수 있는 자료(공공누리 제1유형, 퍼블릭 도메인, CC0, CC BY·CC BY-SA)만 썼습니다. 위키미디어 공용에서 받아 크기만 줄여 실었고, 저작자와 이용 조건을 아래에 밝힙니다. 사용 조건을 확인하지 못한 유물은 사진 자리를 비워 두었습니다.</p>
  <ul class="credits" id="credlist"></ul>
 </div></section>
 </main>

@@ -42,14 +42,15 @@ function thumb(it, cls = '') {
 function card(it) {
   return `<button class="card" type="button" data-open="${esc(it.id)}" style="--ec:${ec(it.era)}">
     <div class="thumb">${thumb(it)}</div>
-    <div class="tx"><b>${esc(it.name)}</b><small>${esc(it.period)}</small>${it.inscr ? '<span class="ins">원문·번역</span>' : ''}</div></button>`;
+    <div class="tx"><b>${esc(it.name)}</b><small>${esc(it.period)}</small>${it.model3d ? '<span class="ins b3">3D</span>' : ''}${it.inscr ? '<span class="ins">원문·번역</span>' : ''}</div></button>`;
 }
 
 function renderRooms(filter = 'all') {
-  $('chips').innerHTML = [['all', '전체']].concat(ERAS.map(e => [e[0], e[1].replace(' 전시실', '')]))
+  $('chips').innerHTML = [['all', '전체']].concat(ERAS.map(e => [e[0], e[1].replace(' 전시실', '')]), [['3d', '3D로 보기']])
     .map(([k, n]) => `<button type="button" data-era="${k}" aria-pressed="${k === filter}">${n}</button>`).join('');
-  $('roomlist').innerHTML = ERAS.filter(e => filter === 'all' || e[0] === filter).map(([k, name, sub]) => {
-    const list = ITEMS.filter(i => i.era === k);
+  $('roomlist').innerHTML = ERAS.filter(e => filter === 'all' || filter === '3d' || e[0] === filter).map(([k, name, sub]) => {
+    const list = ITEMS.filter(i => i.era === k && (filter !== '3d' || i.model3d));
+    if (!list.length) return '';
     return `<section class="room" style="--ec:${ec(k)}"><header><h3>${name}</h3><span>${sub} · ${list.length}점</span></header>
       <div class="cards">${list.map(card).join('')}</div></section>`;
   }).join('');
@@ -115,7 +116,8 @@ function renderTimeline() {
 }
 
 function renderCredits() {
-  $('credlist').innerHTML = ITEMS.map(it => it.img
+  const m3 = ITEMS.filter(it => it.model3d).map(it => `<li><b>3D · ${esc(it.model3d.title)}</b>: ${esc(it.model3d.by)} · ${esc(it.model3d.lic)} · <a href="${esc(it.model3d.page)}" target="_blank" rel="noopener">Sketchfab</a></li>`).join('');
+  $('credlist').innerHTML = m3 + ITEMS.map(it => it.img
     ? `<li><b>${esc(it.name)}</b>: ${esc(it.img.by)} · ${esc(it.img.lic)} · <a href="${esc(it.img.page)}" target="_blank" rel="noopener">위키미디어 공용</a></li>`
     : `<li><b>${esc(it.name)}</b>: 사진 없음 (사용 조건 확인 중)</li>`).join('');
 }
@@ -127,6 +129,7 @@ function open(id) {
       <div class="o" lang="zh-Hant">${esc(it.inscr.orig)}</div><div class="t">${esc(it.inscr.ko)}</div>
       <a href="translation.html?text=${encodeURIComponent(it.inscr.orig.replace(/\s+/g, ''))}">한문 번역실에서 읽기 →</a></div>` : '';
   $('dbody').innerHTML = `<button class="x" type="button" aria-label="닫기" data-close>×</button>
+    ${it.model3d ? `<div class="v3" id="v3"><button type="button" class="v3go" data-3d="${esc(it.id)}"><b>3D로 돌려 보기</b><span>손가락으로 돌리고, 두 손가락으로 확대해요</span></button></div>` : ''}
     <figure>${it.img ? `<img src="${esc(it.img.src)}" alt="${esc(it.name)}" decoding="async">
       <figcaption>사진: ${esc(it.img.by)} · ${esc(it.img.lic)} · <a href="${esc(it.img.page)}" target="_blank" rel="noopener">출처 보기</a></figcaption>`
       : `<div class="empty"><div><b>□</b>사진 준비 중<br>사용 조건을 확인할 수 있는 사진을 찾는 중입니다</div></div>`}</figure>
@@ -140,10 +143,17 @@ function open(id) {
   d.querySelector('.dlg').scrollTop = 0;
   try { history.replaceState(null, '', '#a-' + id); } catch (e) {}
 }
+function show3d(id) {
+  const it = ITEMS.find(i => i.id === id), m = it && it.model3d; if (!m) return;
+  const src = `https://sketchfab.com/models/${encodeURIComponent(m.uid)}/embed?autostart=1&ui_theme=dark&ui_infos=0&ui_watermark_link=0&ui_help=0&ui_settings=0&ui_vr=0&ui_ar=0&dnt=1`;
+  $('v3').innerHTML = `<div class="v3f"><iframe title="${esc(m.title)} 3D 모델" src="${src}" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe></div>
+    <div class="v3c">${m.same ? '' : `<b>비교 유물: ${esc(m.title)}</b> ${esc(m.note || '')}<br>`}3D 모델: ${esc(m.by)} · ${esc(m.lic)} · <a href="${esc(m.page)}" target="_blank" rel="noopener">Sketchfab에서 보기</a></div>`;
+}
 function close() { const d = $('dlg'); if (d.open) d.close(); }
 $('dlg').addEventListener('close', () => { try { history.replaceState(null, '', location.pathname); } catch (e) {} });
 $('dlg').addEventListener('click', e => {
   if (e.target === $('dlg') || e.target.closest('[data-close]')) return close();
+  const b3 = e.target.closest('[data-3d]'); if (b3) return show3d(b3.dataset['3d']);
   const g = e.target.closest('[data-go]');
   if (g) { close(); $(g.dataset.go).scrollIntoView({ behavior: 'smooth' }); }
 });
