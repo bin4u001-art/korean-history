@@ -17,3 +17,9 @@ GitHub Pages로 배포하며, 자료 저장은 Firebase(프로젝트 `korean-his
 - 유물 전시관은 Firestore `artifacts` 컬렉션도 읽습니다. 문서 id가 `data/artifacts.json`의 id와 같으면 내용을 덮어쓰고, 새 id면 유물을 더합니다(필드 형식 동일, `hidden: true`면 숨김, `featured: true`면 이달의 유물).
 - 첫 화면 "새 소식"은 Firestore `notices` 컬렉션(title, body, date, published)을 읽습니다.
 - Claude API 키는 절대 이 저장소나 브라우저 코드에 넣지 않습니다. 실시간 번역은 서버(Cloud Functions 등)를 거쳐 연결합니다.
+
+## 앱 설치(PWA)
+- `manifest.webmanifest` 앱 이름·아이콘·색·바로가기, `sw.js` 오프라인 저장(서비스 워커), `js/pwa.js` 등록과 "앱 설치" 버튼, `offline.html` 저장되지 않은 페이지 안내. 아이콘은 `img/icons/`에 있습니다.
+- 사이트 파일은 인터넷에서 먼저 받으므로 고친 내용이 바로 보입니다. 끊겼을 때만 저장본을 씁니다.
+- 새 페이지를 만들면 `<head>`의 manifest·apple-touch-icon·theme-color 줄과 `js/pwa.js`를 다른 페이지처럼 넣고, `sw.js`의 `CORE` 목록에 더한 뒤 `VERSION`을 올립니다.
+- 유물 사진은 한 번 받으면 저장본을 계속 씁니다. 같은 파일 이름으로 사진을 바꿀 때도 `VERSION`을 올립니다.
