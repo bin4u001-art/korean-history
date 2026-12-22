@@ -30,3 +30,10 @@ body>header .search label{font-size:12px;margin-bottom:4px}
 body>header .search input{height:38px;font-size:14px}
 body>header #cnt{min-height:0;margin-top:2px}
 body>header .seal{width:48px!important;height:48px!important;font-size:15px!important}
+/* 앱 설치 버튼과 오프라인 안내 */
+.sitenav .install{flex:none;order:1;font:700 13px/1 "Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;color:#0b2a28;background:#ebe6dc;border:0;border-radius:6px;min-height:32px;padding:0 12px;cursor:pointer}
+.sitenav .install[hidden]{display:none}
+.sitenav .install:focus-visible{outline:3px solid #f0a48f;outline-offset:2px}
+@media(max-width:640px){.sitenav .in:has(.install:not([hidden])) .logo{width:calc(100% - 96px)}.sitenav .install{order:0;margin-top:8px}}
+.offbar{background:#f3e3b5;color:#3a2c05;font:14px/1.5 "Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;text-align:center;padding:6px 16px}
+.offbar:empty{display:none}

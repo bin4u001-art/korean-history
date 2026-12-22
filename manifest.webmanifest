@@ -1,0 +1,30 @@
+{
+  "id": "./",
+  "name": "한국사 연구소",
+  "short_name": "한국사 연구소",
+  "description": "인터넷 공간에만 있는 가상 연구소. 고대부터 근현대까지 한국사를 사료와 고고 자료로 연구합니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ebe6dc",
+  "theme_color": "#0b2a28",
+  "categories": ["education", "books"],
+  "icons": [
+    { "src": "img/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "img/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "한문 번역실", "url": "translation.html", "icons": [{ "src": "img/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "유물 전시관", "url": "museum.html", "icons": [{ "src": "img/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "도서관·사료관", "url": "library.html", "icons": [{ "src": "img/icons/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "img/icons/screen-phone-1.png", "sizes": "824x1830", "type": "image/png", "form_factor": "narrow", "label": "가상 연구소 둘러보기" },
+    { "src": "img/icons/screen-phone-2.png", "sizes": "824x1830", "type": "image/png", "form_factor": "narrow", "label": "유물 전시관" },
+    { "src": "img/icons/screen-wide.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "가상 연구소 둘러보기" }
+  ]
+}
