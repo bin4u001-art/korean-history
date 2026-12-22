@@ -147,8 +147,8 @@ function open(id) {
 function show3d(id) {
   const it = ITEMS.find(i => i.id === id), m = it && it.model3d; if (!m) return;
   const src = `https://sketchfab.com/models/${encodeURIComponent(m.uid)}/embed?autostart=1&ui_theme=dark&ui_infos=0&ui_watermark_link=0&ui_help=0&ui_settings=0&ui_vr=0&ui_ar=0&dnt=1`;
-  $('v3').innerHTML = `<div class="v3h"><b>3D</b> 손가락으로 돌리고, 두 손가락으로 벌려 확대해요. 사진은 아래에 있어요.</div><div class="v3f"><iframe title="${esc(m.title)} 3D 모델" src="${src}" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe></div>
-    <div class="v3c">${m.same ? '' : `<b>비교 유물: ${esc(m.title)}</b> ${esc(m.note || '')}<br>`}3D 모델: ${esc(m.by)} · ${esc(m.lic)} · <a href="${esc(m.page)}" target="_blank" rel="noopener">Sketchfab에서 보기</a></div>`;
+  $('v3').innerHTML = `<div class="v3h${m.same ? '' : ' cmp'}"><b>${m.same ? '3D' : '비교 3D'}</b>${esc(m.label || '')}<br><small>손가락으로 돌리고, 두 손가락으로 벌려 확대해요.</small></div><div class="v3f"><iframe title="${esc(m.title)} 3D 모델" src="${src}" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe></div>
+    <div class="v3c">3D: ${esc(m.title)} · 모델: ${esc(m.by)} · ${esc(m.lic)} · <a href="${esc(m.page)}" target="_blank" rel="noopener">Sketchfab에서 보기</a></div>`;
 }
 function close() { const d = $('dlg'); if (d.open) d.close(); }
 $('dlg').addEventListener('close', () => { try { history.replaceState(null, '', location.pathname); } catch (e) {} });

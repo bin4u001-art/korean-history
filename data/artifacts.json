@@ -111,14 +111,6 @@
    "by": "한국어 위키백과 사용자 Eggmoon",
    "w": 2848,
    "h": 4272
-  },
-  "model3d": {
-   "uid": "d3a795d56be74cebbfb05934fc58535b",
-   "title": "도기 기마인물형 뿔잔",
-   "by": "국가유산청(Korea Heritage Service)",
-   "lic": "CC BY 4.0",
-   "same": true,
-   "page": "https://sketchfab.com/3d-models/d3a795d56be74cebbfb05934fc58535b"
   }
  },
  {
@@ -155,8 +147,8 @@
    "by": "국가유산청(Korea Heritage Service)",
    "lic": "CC BY 4.0",
    "same": false,
-   "note": "황남대총 금관의 3D 자료가 없어, 같은 모양의 신라 금관인 경주 금관총 금관을 보여 드립니다.",
-   "page": "https://sketchfab.com/3d-models/1622b8c1dfbd42ffa727d203c149a3b5"
+   "page": "https://sketchfab.com/3d-models/1622b8c1dfbd42ffa727d203c149a3b5",
+   "label": "3D는 같은 유물이 아니라 비교 유물인 경주 금관총 금관입니다. 황남대총 금관은 3D 자료가 없어, 모양이 비슷한 신라 금관을 보여 드립니다."
   }
  },
  {
@@ -190,7 +182,8 @@
    "by": "국가유산청(Korea Heritage Service)",
    "lic": "CC BY 4.0",
    "same": true,
-   "page": "https://sketchfab.com/3d-models/e989b930c7474232a5b52d43b1abd89e"
+   "page": "https://sketchfab.com/3d-models/e989b930c7474232a5b52d43b1abd89e",
+   "label": "3D는 같은 유물(국보 반가사유상)입니다. 다만 3D는 금빛으로 표현해서, 지금 실물을 찍은 아래 사진과 색이 다릅니다."
   }
  },
  {
@@ -224,8 +217,8 @@
    "by": "클리블랜드 미술관(The Cleveland Museum of Art)",
    "lic": "CC0 (저작권 포기)",
    "same": false,
-   "note": "같은 고려 청자 매병으로, 비교해 보며 매병의 모양을 입체로 살펴볼 수 있습니다.",
-   "page": "https://sketchfab.com/3d-models/8a38bc399e9b48f5a0fec6bbcf120c06"
+   "page": "https://sketchfab.com/3d-models/8a38bc399e9b48f5a0fec6bbcf120c06",
+   "label": "3D는 같은 유물이 아니라 비교 유물인 고려 청자 매병(클리블랜드 미술관)입니다. 매병의 모양만 비교해 보세요. 학과 구름 무늬는 없습니다."
   }
  },
  {
@@ -407,7 +400,8 @@
    "by": "국가유산청(Korea Heritage Service)",
    "lic": "CC BY 4.0",
    "same": true,
-   "page": "https://sketchfab.com/3d-models/06b25940e7634949a2e2f1e6373d37a4"
+   "page": "https://sketchfab.com/3d-models/06b25940e7634949a2e2f1e6373d37a4",
+   "label": "3D는 1395년에 천문도를 새긴 돌(각석, 국보)입니다. 600년이 지나 돌 표면의 별과 글자가 많이 닳았습니다. 아래 사진은 같은 천문도를 종이에 찍은 목판 인쇄본입니다."
   }
  },
  {
@@ -437,15 +431,6 @@
    "by": "국립중앙박물관",
    "w": 2480,
    "h": 2048
-  },
-  "model3d": {
-   "uid": "081f588b9ca24a0ea5ed79ee3d7bed47",
-   "title": "청화백자 용무늬 항아리 (조선, 18세기)",
-   "by": "클리블랜드 미술관(The Cleveland Museum of Art)",
-   "lic": "CC0 (저작권 포기)",
-   "same": false,
-   "note": "달항아리와 같은 18세기 조선 백자 항아리입니다. 조선 백자의 모양과 크기를 입체로 비교해 볼 수 있습니다.",
-   "page": "https://sketchfab.com/3d-models/081f588b9ca24a0ea5ed79ee3d7bed47"
   }
  },
  {
