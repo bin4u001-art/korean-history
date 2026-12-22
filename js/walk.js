@@ -18,7 +18,7 @@ const ROOMS = [
   ['advisory', '학술자문위원실', 'o', 310, 335, 'ops'], ['director', '소장실', 'o', 335, 360, 'ops'],
 ].map(([id, name, ring, a1, a2, zone]) => ({ id, name, ring, a1, a2, zone }));
 const TONE = { ops: 0xe3d8c4, era: 0xccd9d3, lab: 0xc3d2cd, sup: 0xeee9df };
-const SPOTS = { gate: [0, 432], lobby: [0, 272], cloister: [0, 169], tower: [0, 24] };
+const SPOTS = { gate: [0, 432], lobby: [0, 272], cloister: [0, 169], tower: [0, 19] };
 const SPEED = 24, RADIUS = 1.4, HEAD = 5.9; // 빠른 걸음(초당 약 6m), 몸 반지름, 눈높이
 const $ = id => document.getElementById(id), stage = $('stage');
 
