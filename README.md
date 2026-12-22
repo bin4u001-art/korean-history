@@ -5,11 +5,12 @@ GitHub Pages로 배포하며, 자료 저장은 Firebase(프로젝트 `korean-his
 
 ## 페이지
 - `index.html` 둘러보기: 조직도를 옮긴 가상 건물 3D 모형과 평면도 (첫 화면). 건물 모형은 `js/building3d.js`가 코드로 짓고, 조경은 `js/garden3d.js`, 방 고르기·"건물 크게 보기" 감상 창은 `js/plan3d.js`가 맡음. 1단위는 약 0.264m. 가운데 탑은 황룡사 9층 목탑을 모티브로 했고 지붕 곡선·층별 비율·상륜부는 추정
-- `walk.html` 선비와 걷기: 선비 캐릭터로 정문·로비·회랑·조선관 통로를 지나 9층 탑 1층까지 걷는 전체 화면 3D. 조작과 시점은 `js/walk.js`, 내부 공간·벽 충돌·현판은 `js/interior3d.js`, 캐릭터는 `js/seonbi3d.js`. 방 이름이나 배치를 바꾸면 `index.html`의 `R`·`GEO`와 `js/walk.js`의 `ROOMS`를 함께 고침. `walk.html#lobby`(또는 `cloister`, `tower`)로 시작 위치를 정함
+- `walk.html` 선비와 걷기: 선비 캐릭터로 정문·로비·회랑·조선관 통로를 지나 9층 탑 1층까지 걷는 전체 화면 3D. 조작과 시점은 `js/walk.js`, 내부 공간·벽 충돌·현판은 `js/interior3d.js`, 캐릭터는 `js/seonbi3d.js`, 바닥을 눌러 걷는 길 찾기는 `js/route3d.js`. 탑 1층 벽을 따라 `data/artifacts.json`의 유물을 시대별로(벽마다 여섯 점까지) 전시하고, 다가가거나 누르면 설명과 3D가 열림. 걷기 화면은 Firestore `artifacts`를 읽지 않음. 방 이름이나 배치를 바꾸면 `index.html`의 `R`·`GEO`와 `js/walk.js`의 `ROOMS`를 함께 고침. `walk.html#lobby`(또는 `cloister`, `tower`)로 시작 위치를 정함
 - `about.html` 연구소 소개: 개요, 조직도, 구성원 등급, 로드맵, 정관 초안
 - `translation.html` 한문 번역실 (예문 4편, 실시간 번역은 서버 연결 후)
 - `tools.html` 연구 도구 목록
 - `museum.html` 유물 전시관(중정 전시관): `data/artifacts.json`의 시대별 대표 유물 21점을 카드·지도·연표로 보여 줌. 사진은 `img/artifacts/`에 자유 이용 자료만 줄여 넣고 출처를 페이지에 표시. 항목에 `model3d`(Sketchfab 모델 uid, 저작자, 라이선스)가 있으면 상세 창에서 3D 뷰어를 띄움(국가유산청 KHS_Asset CC BY, 클리블랜드 미술관 CC0)
+- 유물 상세 창은 `js/artifact-view.js`(내용)와 `css/artifact.css`(모양)를 유물 전시관과 걷기 화면이 함께 씀
 - `library.html` 도서관·사료관: `data/sources.json`(역사 사이트 20곳의 소개·대표 자료 요약과 링크)을 목록으로 보여 줌
 
 ## Firebase

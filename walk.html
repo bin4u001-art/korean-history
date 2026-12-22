@@ -10,26 +10,27 @@
 <link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0b2a28">
 <link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/artifact.css">
 <style>
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:#dfe3df;color:#1c1b19;font-size:16px;line-height:1.5;word-break:keep-all;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #stage{position:fixed;inset:0;touch-action:none}
-#stage canvas{display:block;touch-action:none;cursor:grab}#stage canvas:active{cursor:grabbing}
+#stage canvas{display:block;touch-action:none;cursor:pointer}#stage canvas:active{cursor:grabbing}
 .hud{position:fixed;z-index:2;opacity:0;transition:opacity .4s}.ready .hud{opacity:1}
 body:not(.ready) .hud{pointer-events:none}
 .top{left:max(12px,env(safe-area-inset-left,0px));top:max(12px,env(safe-area-inset-top,0px));display:flex;gap:10px;align-items:flex-start;max-width:calc(100vw - 144px);pointer-events:none}
 .sign{background:#fffffff0;border-radius:12px;padding:7px 14px 8px}
 .sign h1{font-size:17px;line-height:1.35;margin:0}.sign p{margin:0;font-size:13px;color:#4c4a44}
 .hud button,.hud a{font:700 15px/1.2 "Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:#fffffff0;color:#1c1b19;text-decoration:none;cursor:pointer;pointer-events:auto}
-.hud a.x{flex:none;font:24px/1 sans-serif;padding:0}
+.hud a.quit{flex:none;font:24px/1 sans-serif;padding:0}
 .hud :focus-visible{outline:3px solid #c8432b;outline-offset:2px}
 .mini{right:max(12px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));width:112px;pointer-events:none}
 .mini svg{display:block;width:100%;height:auto}
 .rm{fill:#8fa39b}.rm.on{fill:#1f4a45}
 #joy{left:max(24px,env(safe-area-inset-left,0px));bottom:max(28px,env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:#ffffff80;border:2px solid #ffffffd0;touch-action:none;display:grid;place-items:center}
 #knob{width:58px;height:58px;border-radius:50%;background:#1f4a45;pointer-events:none}
-.acts{right:max(16px,env(safe-area-inset-right,0px));bottom:max(28px,env(safe-area-inset-bottom,0px));display:grid;gap:10px;justify-items:end}
+.btns{right:max(16px,env(safe-area-inset-right,0px));bottom:max(28px,env(safe-area-inset-bottom,0px));display:grid;gap:10px;justify-items:end}
 #spots{display:grid;gap:6px;justify-items:end}#spots[hidden]{display:none}
 #spots button{background:#1f4a45;color:#fff}
 .tip{left:50%;bottom:max(184px,calc(env(safe-area-inset-bottom,0px) + 184px));transform:translateX(-50%);background:#1c1b19d9;color:#fff;border-radius:12px;padding:10px 16px;font-size:15px;text-align:center;width:max-content;max-width:calc(100vw - 32px);pointer-events:none}
@@ -38,7 +39,20 @@ body:not(.ready) .hud{pointer-events:none}
 @media(hover:hover) and (pointer:fine){.tip .t{display:none}.tip .k{display:inline}}
 @media(min-width:680px){.tip{bottom:max(28px,env(safe-area-inset-bottom,0px));max-width:calc(100vw - 420px)}}
 @media(max-width:480px){.mini{width:84px}.top{max-width:calc(100vw - 112px);gap:8px}.sign{padding:6px 12px 7px}.sign h1{font-size:16px}}
-@media(max-height:480px){.mini{width:88px}#joy{width:116px;height:116px;bottom:max(16px,env(safe-area-inset-bottom,0px))}.acts{bottom:max(16px,env(safe-area-inset-bottom,0px))}#spots{grid-template-columns:auto auto}}
+@media(max-height:480px){.mini{width:88px}#joy{width:116px;height:116px;bottom:max(16px,env(safe-area-inset-bottom,0px))}.btns{bottom:max(16px,env(safe-area-inset-bottom,0px))}#spots{grid-template-columns:auto auto}}
+#card{left:50%;transform:translateX(-50%);bottom:max(28px,env(safe-area-inset-bottom,0px));width:min(520px,calc(100vw - 400px));background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 14px 12px 16px;display:flex;gap:14px;align-items:center;border-top:4px solid var(--ec)}
+#card[hidden]{display:none}#card>div{flex:1;min-width:0}
+#card h2{font-size:17px;line-height:1.3;margin:0}#card p{margin:0}
+#card .w{font-size:13px;font-weight:700;color:var(--ec)}
+#card .d{font-size:14px;color:var(--mut);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:2px}
+#card button{flex:none;background:#1f4a45;color:#fff}
+@media(max-width:760px){#card{bottom:auto;top:calc(max(12px,env(safe-area-inset-top,0px)) + 104px);width:calc(100vw - 24px)}}
+@media(max-width:480px){#card{gap:10px;padding:8px 10px 8px 14px}#card .d{display:none}#card h2{font-size:16px}#card button{padding:0 12px;font-size:14px}}
+@media(min-width:761px) and (max-height:480px){#card{bottom:max(12px,env(safe-area-inset-bottom,0px))}#card .d{-webkit-line-clamp:1}}
+@media(max-width:760px) and (max-height:480px){#card{top:auto;bottom:max(12px,env(safe-area-inset-bottom,0px));width:calc(100vw - 310px);gap:8px;padding:8px 10px}#card .d,#card .w{display:none}#card h2{font-size:15px}#card button{padding:0 10px;font-size:14px}}
+body:has(#spots:not([hidden])) #card{display:none}
+#dlg{-webkit-user-select:text;user-select:text;line-height:1.6}
+.acts a{font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 12px;text-decoration:none}
 #load{position:fixed;inset:0;z-index:3;display:grid;place-items:center;background:#dfe3df;text-align:center;transition:opacity .4s}
 .ready #load{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -46,15 +60,17 @@ body:not(.ready) .hud{pointer-events:none}
 </head>
 <body>
 <main id="stage" aria-label="연구소 안을 걸어 보는 3D 화면"></main>
-<div class="hud top"><a class="x" href="index.html" aria-label="걸어 보기 닫기">×</a><div class="sign" aria-live="polite"><h1 id="place">정문 앞</h1><p id="hint"></p></div></div>
+<div class="hud top"><a class="quit" href="index.html" aria-label="걸어 보기 닫기">×</a><div class="sign" aria-live="polite"><h1 id="place">정문 앞</h1><p id="hint"></p></div></div>
 <div class="hud mini"><svg id="map" viewBox="-385 -385 770 860" role="img" aria-label="지금 있는 곳을 보여 주는 작은 지도. 위쪽이 북쪽입니다."></svg></div>
-<div class="hud tip"><span class="t">왼쪽 아래 조이스틱으로 걷고, 화면을 밀어 둘러보세요</span><span class="k">W A S D로 걷고, 화면을 끌거나 화살표 키로 둘러보세요</span></div>
+<div class="hud tip"><span class="t">바닥을 누르거나 조이스틱을 밀어 걷고, 화면을 밀어 둘러보세요</span><span class="k">바닥을 누르면 그곳으로 걸어가고, 화면을 끌면 둘러봅니다. WASD 키로도 걷습니다</span></div>
 <div class="hud" id="joy" role="presentation"><div id="knob"></div></div>
-<div class="hud acts">
+<div class="hud btns">
  <div id="spots" hidden><button type="button" data-s="gate">정문 앞</button><button type="button" data-s="lobby">로비</button><button type="button" data-s="cloister">회랑</button><button type="button" data-s="tower">탑 1층</button></div>
  <button type="button" id="go" aria-expanded="false" aria-controls="spots">바로 가기</button>
  <button type="button" id="eye">선비 눈으로</button>
 </div>
+<div class="hud" id="card" aria-live="polite" hidden></div>
+<dialog id="dlg" aria-labelledby="dt"><div class="dlg" id="dbody"></div></dialog>
 <div id="load" role="status"><p>연구소 건물을 짓고 있습니다…</p></div>
 <script type="module" src="js/walk.js"></script>
 </body>
