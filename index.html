@@ -40,9 +40,7 @@ main .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr)
 .plan.is3d{padding:0;overflow:hidden}.plan.is3d svg{display:none}
 #plan3d{position:relative;touch-action:none}#plan3d canvas{display:block;cursor:grab;border-radius:10px}
 .p3-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.p3-lab{position:absolute;left:0;top:0;pointer-events:auto;font:700 12px/1.25 inherit;font-family:inherit;color:#fff;background:#1d1b19e0;border:0;border-radius:4px;padding:3px 6px;cursor:pointer;white-space:nowrap;text-align:center}
-#plan3d.narrow .p3-lab{font-size:10px;padding:2px 4px}
-.p3-lab.on{background:#fff;color:#1d1b19;box-shadow:0 0 0 2px #1f4a45}.p3-lab:focus-visible{outline:3px solid #f0a48f}
+.p3-lab{position:absolute;left:0;top:0;font:700 13px/1.3 inherit;font-family:inherit;color:#1d1b19;background:#fff;border-radius:4px;padding:4px 8px;white-space:nowrap;box-shadow:0 0 0 2px #1f4a45}.p3-lab[hidden]{display:none}
 .viewsw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:10px}.viewsw[hidden]{display:none}
 .viewsw button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .viewsw button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
@@ -300,13 +298,13 @@ const G=['운영 구역','연구 구역 · 시대관','연구 구역 · 횡단 �
 $('list').innerHTML=G.map(g=>`<div class="grpw" data-g="${g}"><h3 class="grp">${g}</h3><div class="list">${R.filter(r=>r.grp===g).map(r=>`<button class="it" type="button" data-id="${r.id}">${swr(r)}<div><b>${r.name}</b><span>${r.kind===g?'':r.kind.split(' · ').pop()+' · '}${r.menu.join(' · ')}</span></div></button>`).join('')}</div></div>`).join('');
 
 const mq=matchMedia('(max-width:899px)');
-let cur=null;
+let cur=null,picked=false; // picked: 방문자가 직접 방을 고른 뒤인지
 function show(id,open){
- const r=R.find(z=>z.id===id);if(!r)return;cur=id;
+ const r=R.find(z=>z.id===id);if(!r)return;cur=id;picked=picked||open;
  document.querySelectorAll('.room').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
  const mo=r.bays?`<p class="k" style="margin-top:-4px">나라별 칸: ${r.bays.map(b=>b[1]).join(' · ')}</p>`:'';
  $('pc').innerHTML=`<p class="k">${r.kind}</p><h2>${r.name}</h2><p>${r.desc}</p>${mo}<h3>이곳의 메뉴</h3><ul class="menu">${r.menu.map(m=>L[m]?`<li class="go"><a href="${L[m]}">${m}</a><small>열기 →</small></li>`:`<li>${m}<small>준비 중</small></li>`).join('')}</ul>`;
- try{history.replaceState(null,'','#'+id)}catch(e){}
+ if(open)try{history.replaceState(null,'','#'+id)}catch(e){}
  dispatchEvent(new CustomEvent('roomshow',{detail:id}));
  if(open&&mq.matches)$('panel').classList.add('open');
 }
@@ -333,7 +331,7 @@ $('q').addEventListener('input',()=>{
 const h=location.hash.slice(1),ok=R.some(r=>r.id===h);
 show(ok?h:'lobby',ok);
 addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(k!==cur)show(k,true)});
-window.PLAN={R,GEO,RING,show,cur:()=>cur};
+window.PLAN={R,GEO,RING,show,cur:()=>cur,picked:()=>picked};
 // 3D 보기: WebGL이 되는 기기에서만 켜고, 안 되면 평면도 그대로
 (function(){
  let ok=false;try{const c=document.createElement('canvas');ok=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){}

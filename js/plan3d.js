@@ -1,11 +1,11 @@
 // 연구소 건물을 3D로 보여 줍니다. 건물 모형은 building3d.js가 짓고, 여기서는 조경·방 고르기·감상 창을 맡습니다.
-// 드래그로 돌려 보고, 방(또는 이름표)을 누르면 오른쪽 설명이 열립니다. "건물 크게 보기"는 건물만 띄워 유물처럼 감상합니다.
+// 드래그로 돌려 보고, 방을 누르면 그 방의 색과 이름이 나타나고 설명이 열립니다. "건물 크게 보기"는 건물만 띄워 유물처럼 감상합니다.
 import * as T from './vendor/three-lite.js';
 import { build, stoneWall, mainGate } from './building3d.js';
 
 export function mount(box, P) {
   const { R, GEO, show } = P;
-  const BG = 0xe9e4da, STUDIO = 0xd3d0c8;
+  const BG = 0xe9e4da, GLOW = 0x5c3d12, STUDIO = 0xd3d0c8;
   const TONE = { ops: 0xe3d8c4, era: 0xccd9d3, lab: 0xc3d2cd, sup: 0xeee9df };
   const zone = r => r.grp.startsWith('운영') ? 'ops' : r.grp.includes('시대관') ? 'era' : r.grp.includes('횡단') ? 'lab' : 'sup';
   const still = matchMedia('(prefers-reduced-motion:reduce)');
@@ -15,10 +15,11 @@ export function mount(box, P) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
-  renderer.shadowMap.autoUpdate = false; // 해와 건물이 멈춰 있으므로 바뀔 때만 다시 계산
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; // 해와 건물이 멈춰 있으므로 바뀔 때만 다시 계산
   const cv = renderer.domElement;
   box.appendChild(cv);
   const labels = document.createElement('div'); labels.className = 'p3-labels'; box.appendChild(labels);
+  const tag = document.createElement('div'); tag.className = 'p3-lab'; tag.hidden = true; labels.appendChild(tag); // 누른 방의 이름만 띄움
 
   const scene = new T.Scene();
   scene.background = new T.Color(BG);
@@ -83,12 +84,9 @@ export function mount(box, P) {
   scene.add(model.group);
   const rooms = [], byId = {};
   R.forEach(r => {
-    const [k, a1, a2, lab] = GEO[r.id], g = model.meshes[r.id]; g.userData.id = r.id;
-    const el = document.createElement('button'); el.type = 'button'; el.className = 'p3-lab'; el.innerHTML = lab.join(k === 'o' && a1 >= 50 && a2 <= 115 ? ' ' : '<br>'); // 동쪽은 방이 촘촘해 한 줄로
-    el.setAttribute('aria-label', r.name); el.addEventListener('click', () => show(r.id, true));
-    labels.appendChild(el);
-    const [lx, lz] = k === 'c' ? [0, 10] : xz(k === 'i' ? 123 : 233, (a1 + a2) / 2);
-    const item = { id: r.id, g, pos: new T.Vector3(lx, k === 'c' ? 90 : model.height[r.id] + 4, lz), el };
+    const [k, a1, a2] = GEO[r.id], g = model.meshes[r.id]; g.userData.id = r.id;
+    const [lx, lz] = k === 'c' ? [0, 0] : xz(k === 'i' ? 123 : 233, (a1 + a2) / 2);
+    const item = { id: r.id, g, pos: new T.Vector3(lx, model.height[r.id] + 8, lz), name: r.name };
     rooms.push(item); byId[r.id] = item;
   });
   const meshes = rooms.map(x => x.g);
@@ -96,9 +94,8 @@ export function mount(box, P) {
   // ── 선택 표시 ──
   let sel = null, viewing = false;
   function mark(on) {
-    if (!sel) return;
-    sel.g.material.emissive.setHex(on ? 0x3a2a12 : 0); sel.g.position.y = on ? 5 : 0; sel.el.classList.toggle('on', on);
-    renderer.shadowMap.needsUpdate = true;
+    if (sel) { sel.g.material.emissive.setHex(on ? GLOW : 0); sel.g.position.y = on ? 5 : 0; tag.textContent = sel.name; }
+    tag.hidden = !on || !sel; renderer.shadowMap.needsUpdate = true;
   }
   function select(id) { mark(false); sel = byId[id] || null; if (!viewing) mark(true); render(); }
   addEventListener('roomshow', e => select(e.detail));
@@ -113,7 +110,7 @@ export function mount(box, P) {
   cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
   cv.addEventListener('pointerup', e => {
     if (viewing || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
-    const id = pick(e); if (id) show(id, true);
+    const id = pick(e); if (id) show(id, true); else select(null); // 빈 곳을 누르면 표시를 지움
   });
   cv.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse' || e.buttons) return;
@@ -125,13 +122,11 @@ export function mount(box, P) {
   function render() {
     if (viewing) { const d = cam.position.distanceTo(ctl.target); studioFog.near = d + 500; studioFog.far = d + 2200; }
     renderer.render(scene, cam);
-    if (viewing) return;
+    if (viewing || !sel) return;
     const w = cv.clientWidth, h = cv.clientHeight;
-    rooms.forEach(x => {
-      tmp.copy(x.pos); tmp.y += x.g.position.y; tmp.project(cam);
-      x.el.style.transform = `translate(-50%,-50%) translate(${(tmp.x + 1) / 2 * w}px,${(1 - tmp.y) / 2 * h}px)`;
-      x.el.hidden = tmp.z > 1;
-    });
+    tmp.copy(sel.pos); tmp.y += sel.g.position.y; tmp.project(cam);
+    const m = tag.offsetWidth / 2 + 6, x = Math.min(w - m, Math.max(m, (tmp.x + 1) / 2 * w)), y = Math.min(h - 6, Math.max(tag.offsetHeight + 6, (1 - tmp.y) / 2 * h));
+    tag.style.transform = `translate(-50%,-100%) translate(${x}px,${y}px)`;
   }
   ctl.addEventListener('change', render);
   const fit = (w, h) => { renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
@@ -141,10 +136,10 @@ export function mount(box, P) {
     const w = box.clientWidth, narrow = w < 600;
     const h = Math.min(Math.round(w * (narrow ? 1.2 : .82)), Math.round(innerHeight * .78));
     box.classList.toggle('narrow', narrow); fit(w, h);
-    if (narrow !== lastNarrow) { // 휴대폰: 더 위에서 내려다봐 이름표가 겹치지 않게
+    if (narrow !== lastNarrow) { // 휴대폰: 좁은 화면에 건물이 다 들어오게 더 멀리서 봄
       lastNarrow = narrow;
       ctl.target.set(0, narrow ? 40 : 70, narrow ? 0 : 20);
-      if (narrow) cam.position.set(0, 1400, 760); else cam.position.set(0, 960, 960);
+      if (narrow) cam.position.set(0, 1050, 1220); else cam.position.set(0, 700, 1130);
       ctl.update();
     }
     render();
@@ -241,6 +236,6 @@ export function mount(box, P) {
   ctl.addEventListener('start', () => { fly = null; ctl.autoRotate = false; }); // 손을 대면 저절로 돌던 것을 멈춤
 
   new ResizeObserver(size).observe(box); new ResizeObserver(viewSize).observe(stage); size();
-  if (P.cur()) select(P.cur());
+  if (P.picked()) select(P.cur());
   return { render, open };
 }
