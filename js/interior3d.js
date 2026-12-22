@@ -1,15 +1,15 @@
-// 걸어 보기에서 들어가는 내부(로비, 조선관 통로, 탑 1층)와 현판, 그리고 벽 충돌·바닥 높이·장소 이름을 맡습니다.
+// 걸어 보기에서 들어가는 내부(로비, 조선관 통로, 탑 1층, 고대관)와 현판, 그리고 벽 충돌·바닥 높이·장소 이름을 맡습니다.
 // 로비의 가구 배치와 색은 추정입니다. 넓게 보이도록 내부에는 기둥을 세우지 않았습니다(사용자 요청).
 // 황룡사 터에서 확인된 탑 1층의 안기둥 자리와 가운데 심주도 생략했고, 벽 바깥 기둥이 안으로 드러나지 않게 안벽을 조금 들여 세웠습니다.
 import * as T from './vendor/three-lite.js';
 import { Mason, C, tint, jitter, polar, turn, bay, doorway, wingPlan, wingSize, Y0 } from './building3d.js';
 
-export const OPEN = { museum: true, lobby: { out: 1, in: 0 }, joseon: { out: 0, in: 0 } }; // 문을 열어 둔 곳
+export const OPEN = { museum: true, lobby: { out: 1, in: 0 }, joseon: { out: 0, in: 0 }, ancient: { out: 0, in: 0 } }; // 문을 열어 둔 곳
 const F = Y0 + 2.4, TF = Y0 + 9; // 고리 건물 바닥, 탑 바닥
 const TW = 42, TBEAM = 31.6;     // 탑 1층 반너비, 창방 높이
 const K = Object.fromEntries(Object.entries({
   plaster: 0xf4eee0, brick: 0xaaa69b, brick2: 0x9b978d, floorWood: 0x9a7455, panel: 0x7f9a8c, panelDark: 0x5c7a6d, flower: 0xc98f6a,
-  red: 0xb2503f, blue: 0x3f6a80, glow: 0xfff0c4, ink: 0x6f7d7a, inkLight: 0xaab4ae, cushion: 0x6d8a86,
+  red: 0xb2503f, blue: 0x3f6a80, grass: 0x93a478, earth: 0xb9a98a, glow: 0xfff0c4, ink: 0x6f7d7a, inkLight: 0xaab4ae, cushion: 0x6d8a86,
 }).map(([k, v]) => [k, new T.Color(v)]));
 
 // 등불 가까이는 밝고 따뜻하게, 먼 곳은 어둡게 꼭짓점 색에 미리 칠해 둠(실시간 조명보다 가벼움)
@@ -173,43 +173,54 @@ const SIDE = { ancient: 3, goryeo: 2, joseon: 1, modern: 0 }; // turn()의 면 �
 const HALLS = { ancient: '고대 전시실', goryeo: '고려 전시실', joseon: '조선 전시실', modern: '근현대 전시실' };
 const BOARD = { ancient: 0x8a5a2b, goryeo: 0x3f7f74, joseon: 0x3d5a8a, modern: 0x9a3b3b }; // css/artifact.css의 시대 색
 const SX = [-29.5, -20, -10.5, 10.5, 20, 29.5], SZ = 35.5, PW = 7.4, PH = 6.6; // 놓는 자리, 벽 앞 위치, 사진 칸 크기
+// 사진을 거는 전시대 하나. c는 바닥에서 본 가운데 자리, n은 보는 사람 쪽 방향
+function showcase(M, walls, c, n, y0, tone) {
+  const t = [n[1], -n[0]], P = (a, y, d) => [c[0] + t[0] * a + n[0] * d, y0 + y, c[1] + t[1] * a + n[1] * d], V = (a, h, d) => [t[0] * a + n[0] * d, h, t[1] * a + n[1] * d];
+  const box = (a, y, d, w, h, k, col) => M.block(P(a, y, d), V(w, 0, 0), [0, h, 0], V(0, 0, k), col);
+  box(0, .35, 0, 4, .35, 1.7, C.woodDark); box(0, 1.35, 0, 3.8, .65, 1.4, K.plaster); box(0, 2.1, 0, 4, .12, 1.6, C.wood); box(0, 6, -.3, 4, 3.8, .3, tone);
+  for (const [a, y, w, h] of [[0, 3.8, 4.1, .16], [-4, 0, .16, 3.8], [4, 0, .16, 3.8]]) box(a, 6 + y, -.2, w, h, .5, C.woodDark);
+  const p = P(0, 5.9, .06), l = P(0, 1.35, 1.46), e = [-4, 4].map(a => P(a, 0, 0));
+  walls.push({ a: [e[0][0], e[0][2]], b: [e[1][0], e[1][2]], pad: 1.8, lo: y0, hi: y0 + 10 });
+  return { x: p[0], y: p[1], z: p[2], n, label: l };
+}
 function exhibits(M, items, walls) {
   const shows = [];
   for (const era in SIDE) {
-    const s = SIDE[era], tone = new T.Color(BOARD[era]), at = (x, y, z) => turn([x, TF + y, z], s), v = (x, y, z) => turn([x, y, z], s);
+    const s = SIDE[era], tone = new T.Color(BOARD[era]), v = (x, y, z) => turn([x, y, z], s);
     // 안을 보고 섰을 때 왼쪽부터 오래된 순서
     items.filter(i => i.era === era).sort((a, b) => (a.year ?? 0) - (b.year ?? 0)).slice(0, SX.length).forEach((item, i) => {
       const x = SX[SX.length - 1 - i];
-      M.block(at(x, .35, SZ), v(4, 0, 0), [0, .35, 0], v(0, 0, 1.7), C.woodDark);
-      M.block(at(x, 1.35, SZ), v(3.8, 0, 0), [0, .65, 0], v(0, 0, 1.4), K.plaster);
-      M.block(at(x, 2.1, SZ), v(4, 0, 0), [0, .12, 0], v(0, 0, 1.6), C.wood);
-      M.block(at(x, 6, SZ + .3), v(4, 0, 0), [0, 3.8, 0], v(0, 0, .3), tone);
-      for (const [dx, dy, w, h] of [[0, 3.8, 4.1, .16], [-4, 0, .16, 3.8], [4, 0, .16, 3.8]]) M.block(at(x + dx, 6 + dy, SZ + .2), v(w, 0, 0), [0, h, 0], v(0, 0, .5), C.woodDark);
-      const a = v(x - 4, 0, SZ), b = v(x + 4, 0, SZ), n = v(0, 0, -1), c = at(x, 5.9, SZ - .06), l = at(x, 1.35, SZ - 1.46);
-      walls.push({ a: [a[0], a[2]], b: [b[0], b[2]], pad: 1.8, lo: TF, hi: TF + 10 });
-      shows.push({ item, x: c[0], z: c[2], y: c[1], n: [n[0], n[2]], label: l });
+      const c = v(x, 0, SZ), n = v(0, 0, -1);
+      shows.push({ item, hall: 'museum', zone: 'museum', ...showcase(M, walls, [c[0], c[2]], [n[0], n[2]], TF, tone) });
     });
   }
   return shows;
 }
 
-// 유물 사진: 한 장의 큰 그림에 모아 한 번에 그림. 탑에 가까이 갔을 때 load()로 받음
+// 벽에 거는 네모 면을 모아 메시 하나로 만듦. q = { c: 가운데, n: 보는 방향, w, h, uv: [왼쪽, 아래, 오른쪽, 위] }. 면 하나가 삼각형 두 개라 누른 면의 번호로 전시품을 찾음
+function faces(list, material) {
+  const P = [], N = [], U = [], geo = new T.BufferGeometry();
+  for (const { c, n: [nx, nz], w, h, uv } of list) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
+    P.push(c[0] + nz * w / 2 * a, c[1] + h / 2 * b, c[2] - nx * w / 2 * a); N.push(nx, 0, nz); U.push(uv[a < 0 ? 0 : 2], uv[b < 0 ? 1 : 3]);
+  }
+  for (const [name, v, k] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2]]) geo.setAttribute(name, new T.BufferAttribute(new Float32Array(v), k));
+  return new T.Mesh(geo, material);
+}
+const picture = cv => { const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
+const FONT = '"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif';
+
+// 유물 사진: 한 장의 큰 그림에 모아 한 번에 그림. 전시실에 가까이 갔을 때 load()로 받음
 function photos(shows) {
   const cols = 5, rows = Math.max(1, Math.ceil(shows.length / cols)), cw = 408, ch = 364, cv = document.createElement('canvas');
   cv.width = cols * cw; cv.height = rows * ch;
-  const g = cv.getContext('2d'), P = [], N = [], U = [], tex = new T.CanvasTexture(cv);
-  tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+  const g = cv.getContext('2d'), tex = picture(cv);
   const cell = i => [i % cols * cw, Math.floor(i / cols) * ch];
-  const paint = (i, text) => { const [x, y] = cell(i); g.fillStyle = '#' + BOARD[shows[i].item.era].toString(16).padStart(6, '0'); g.fillRect(x, y, cw, ch); if (!text) return; g.font = '600 30px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif'; g.fillStyle = '#ffffffc0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x + cw / 2, y + ch / 2); };
-  shows.forEach((s, i) => {
+  const paint = (i, text) => { const [x, y] = cell(i); g.fillStyle = '#' + BOARD[shows[i].item.era].toString(16).padStart(6, '0'); g.fillRect(x, y, cw, ch); if (!text) return; g.font = '600 30px ' + FONT; g.fillStyle = '#ffffffc0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x + cw / 2, y + ch / 2); };
+  const mesh = faces(shows.map((s, i) => {
     const [x, y] = cell(i);
     paint(i, s.item.img ? '사진을 불러오는 중' : '사진 준비 중');
-    const [nx, nz] = s.n, r = [nz, -nx], v = (a, b) => [s.x + r[0] * PW / 2 * a, s.y + PH / 2 * b, s.z + r[1] * PW / 2 * a];
-    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { P.push(...v(a, b)); N.push(nx, 0, nz); U.push((x + (a < 0 ? 1 : cw - 1)) / cv.width, 1 - (y + (b < 0 ? ch - 1 : 1)) / cv.height); }
-  });
-  const geo = new T.BufferGeometry();
-  geo.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('normal', new T.BufferAttribute(new Float32Array(N), 3)); geo.setAttribute('uv', new T.BufferAttribute(new Float32Array(U), 2));
-  const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex }));
+    return { c: [s.x, s.y, s.z], n: s.n, w: PW, h: PH, uv: [(x + 1) / cv.width, 1 - (y + ch - 1) / cv.height, (x + cw - 1) / cv.width, 1 - (y + 1) / cv.height] };
+  }), new T.MeshBasicMaterial({ map: tex }));
   const state = shows.map(s => s.item.img ? 'wait' : 'done'); let timer = 0;
   // 받는 대로 보여 주고, 실패한 사진은 다음에 들어올 때 다시 받음
   function load(done) {
@@ -224,6 +235,157 @@ function photos(shows) {
     });
   }
   return { mesh, load };
+}
+
+// ── 고대관: 나라마다 한 칸. 서쪽부터 고조선·부여, 고구려·발해, 백제(가운데), 가야, 신라 ──
+// 칸막이벽마다 가운데를 틔워 이어서 걷게 했습니다. 유적은 비례만 맞춘 간략 모형입니다.
+const BAYS = [['gj', '고조선·부여'], ['gg', '고구려·발해'], ['bj', '백제'], ['gy', '가야'], ['sl', '신라']], WAY = [113, 129]; // 칸막이벽을 틔운 자리(중심에서 잰 거리)
+const BW = 15, BH = 10; // 글 판 크기
+function ancientHall(plan, walls, data, items, plaques) {
+  const M = new Mason(), { ri, ro, s, e, y } = plan, y1 = y(1), ceil = y1 - .6, [out, inn] = plan.sides, w = (e - s) / BAYS.length, top = F + 17, tone = new T.Color(BOARD.ancient);
+  for (let r = ri, i = 0; r < ro - 1; r += 7.5, i++) { // 마루
+    const n = 25, q = Math.min(ro, r + 7.5); // 줄마다 같은 수로 나눠 틈이 보이지 않게 함
+    for (let j = 0; j < n; j++) { const a = s + (e - s) * j / n, b = s + (e - s) * (j + 1) / n; M.quad(polar(r, F + .06, a), polar(q, F + .06, a), polar(q, F + .06, b), polar(r, F + .06, b), jitter(K.floorWood, i % 2 ? .05 : .09)); }
+  }
+  const nr = 5, na = 25;
+  for (let i = 0; i < nr; i++) for (let j = 0; j < na; j++) {
+    const r1 = ri + (ro - ri) * i / nr, r2 = ri + (ro - ri) * (i + 1) / nr, a = s + (e - s) * j / na, b = s + (e - s) * (j + 1) / na;
+    coffer(M, polar(r1, ceil, a), polar(r1, ceil, b), polar(r2, ceil, b), polar(r2, ceil, a));
+    M.beam(polar(r1, ceil - .5, a), polar(r1, ceil - .5, b), 1.2, 1.4, C.wood); M.beam(polar(r1, ceil - .5, a), polar(r2, ceil - .5, a), 1.2, 1.4, C.wood);
+  }
+  for (let i = 0; i < out.n; i++) { const a = out.at(i), b = out.at(i + 1); innerBay(M, a, b, inward(a, 1), inward(b, 1), F, y1, K.plaster, i === (out.n - 1) / 2 ? 'gap' : 'window'); }
+  // 안벽은 바깥에서 본 칸 수와 달리 칸막이벽에 맞춰 나눔. 가운데 문 자리만 같음
+  const door = inn.at((inn.n - 1) / 2), door2 = inn.at((inn.n + 1) / 2), half = Math.abs(Math.atan2(door[0], -door[2])) * 180 / Math.PI, at = a => polar(ri, 0, a);
+  BAYS.forEach((_, k) => {
+    const a = s + w * k, cut = k === 2 ? [a, -half, half, a + w] : [0, 1, 2, 3].map(i => a + w * i / 3);
+    for (let i = 0; i < 3; i++) if (k === 2 && i === 1) innerBay(M, door, door2, inward(door, -1), inward(door2, -1), F, y1, K.plaster, 'gap'); else {
+      const P = inward(at(cut[i]), -1), Q = inward(at(cut[i + 1]), -1); innerBay(M, P, Q, P, Q, F, y1, K.plaster, k === 2 ? 'wall' : 'window');
+      walls.push({ a: [P[0], P[2]], b: [Q[0], Q[2]], pad: .6, lo: F, hi: 80 }); // 시점이 이 벽 뒤로 빠지지 않게 함
+    }
+  });
+  // 칸막이벽과 양 끝 벽
+  const side = a => polar(1, 0, a + 90), slab = (r1, r2, a, lo, hi, k, d = .6) => { const p = polar((r1 + r2) / 2, (lo + hi) / 2, a), u = polar((r2 - r1) / 2, 0, a); M.block(p, u, [0, (hi - lo) / 2, 0], side(a).map(v => v * d), k); };
+  for (let k = 0; k <= BAYS.length; k++) {
+    const a = s + w * k, edge = k === 0 ? .35 : k === BAYS.length ? -.35 : 0, b = a + edge;
+    for (const [r1, r2] of edge ? [[ri, ro]] : [[ri, WAY[0]], [WAY[1], ro]]) { slab(r1, r2, b, F, y1, K.plaster); slab(r1, r2, b, F, F + 1.6, C.wood, .85); }
+    slab(ri, ro, b, y1 - 3, y1 - .8, C.wood, .95);
+    const seg = (r1, r2, more) => { const p = polar(r1, 0, b), q = polar(r2, 0, b); walls.push({ a: [p[0], p[2]], b: [q[0], q[2]], pad: 1, lo: F, hi: 80, ...more }); };
+    if (edge) { seg(ri, ro); continue; }
+    slab(...WAY, b, top, y1, K.plaster); slab(WAY[0] - .5, WAY[1] + .5, b, top - .5, top + .7, C.woodDark, 1);
+    for (const r of WAY) slab(r - .5, r + .5, b, F, top, C.woodDark, 1);
+    seg(ri, WAY[0]); seg(WAY[1], ro); seg(...WAY, { lo: top - .5, lintel: true });
+    for (const d of [-1, 1]) { const o = side(b), p = polar(121, top + 3, b); plaques.push({ text: BAYS[k - (d > 0 ? 1 : 0)][1] + ' 칸', p: [p[0] + o[0] * d * .8, p[1], p[2] + o[2] * d * .8], n: [o[0] * d, o[2] * d], h: 2.6 }); }
+  }
+  for (const z of [-(ro + 4.4), -(ri - 4.4)]) step(M, z, 20, 3.6);
+
+  const photos = [], boards = [], models = [], lamps = [];
+  BAYS.forEach(([id, name], k) => {
+    const mid = s + w * (k + .5), o = polar(-1, 0, mid); plaques.push({ text: name, p: polar(ro - INSET - 1.7, F + 25.6, mid), n: [o[0], o[2]], h: 3 });
+    for (const d of [-5.5, 5.5]) lamps.push(polar(122, 33, mid + d)); // 현판을 가리지 않는 자리
+    const d = data.find(q => q.id === id); if (!d) return; // 자료를 받지 못하면 빈방으로 둠
+    const a = s + w * k, b = a + w, zone = 'ancient-' + d.id, base = { hall: 'ancient', zone }, item = (more, o) => ({ era: 'ancient', hall: '고대관 · ' + d.name, ...o, ...more });
+    // 벽 앞 자리: 왼쪽 벽(1)이나 오른쪽 벽(-1)에서 gap만큼 떨어진 곳
+    const spot = (r, sgn, gap) => { const c = sgn > 0 ? a + (k ? 0 : .35) : b - (k < 4 ? 0 : .35), n = side(c).map(v => v * sgn), p = polar(r, 0, c); return { c: [p[0] + n[0] * gap, p[2] + n[2] * gap], n: [n[0], n[2]] }; };
+    const relic = items.find(i => i.id === d.artifact), site = item({ short: d.site.name + ' 사진' }, d.site), hang = (it, r, sgn) => { const q = spot(r, sgn, 2.5); photos.push({ item: it, ...base, ...showcase(M, walls, q.c, q.n, F, tone) }); };
+    if (relic) hang(relic, 104.5, 1);
+    if (d.site.img) hang(site, 104.5, -1);
+    for (const [src, sgn, more] of [[d.intro, 1, { name: d.name, title: d.name + '는 어떤 나라일까' }], [d.source, -1, { title: '사료 읽기' }]]) {
+      const q = spot(139.3, sgn, 1.1), p = [q.c[0], F + 8, q.c[1]], t = [q.n[1], -q.n[0]];
+      M.block([p[0] - q.n[0] * .2, p[1], p[2] - q.n[1] * .2], [t[0] * (BW / 2 + .5), 0, t[1] * (BW / 2 + .5)], [0, BH / 2 + .5, 0], [q.n[0] * .25, 0, q.n[1] * .25], C.woodDark);
+      boards.push({ item: item({ text: true, ...more, ...(src.orig ? { inscr: { orig: src.orig, ko: src.ko, where: src.where } } : {}) }, src), ...base, x: p[0] + q.n[0] * .1, y: p[1], z: p[2] + q.n[1] * .1, n: q.n });
+    }
+    // 유적 모형: 바깥벽 쪽 낮은 단 위. 가운데 칸은 문길을 비켜 놓음
+    const c = polar(139.5, F, k === 2 ? mid - 6.6 : mid), n = polar(-1, 0, k === 2 ? mid - 6.6 : mid), t = [n[2], 0, -n[0]], h = 1.7, S = 5.4;
+    M.block([c[0], F + h / 2, c[2]], t.map(v => v * S), [0, h / 2, 0], n.map(v => v * S), C.stoneLight); M.block([c[0], F + .25, c[2]], t.map(v => v * (S + .5)), [0, .25, 0], n.map(v => v * (S + .5)), C.stoneDark);
+    const m = new Mason(), tall = SITE[d.site.id](m); warm(m, [[0, 14, 5]], .82, 14);
+    const mesh = m.mesh(); mesh.position.set(c[0], F + h, c[2]); mesh.rotation.y = Math.atan2(n[0], n[2]);
+    models.push({ mesh, show: { item: { ...site, short: d.site.name }, ...base, x: c[0], y: F + 5, z: c[2], size: S } });
+    plaques.push({ text: d.site.name + ' 모형', p: [c[0] + n[0] * (S + .06), F + 1.05, c[2] + n[2] * (S + .06)], n: [n[0], n[2]], h: 1 });
+    walls.push({ a: [c[0], c[2]], b: [c[0], c[2]], pad: S + 1, lo: F, hi: F + h + tall, thin: true });
+  });
+  warm(M, lamps, .74, 26);
+  for (const l of lamps) lantern(M, l, ceil, 1.6);
+  return { mesh: M.mesh(), ceil: ceil - 2, photos, boards, models, bay: a => BAYS[Math.min(BAYS.length - 1, Math.max(0, Math.floor((a - s) / w)))] };
+}
+
+// 유적의 간략 모형. 바닥 가운데가 (0, 0, 0), 앞쪽이 +z이고 폭은 10 안팎. 높이를 돌려줌
+const SITE = {
+  dolmen(M) { // 받침돌 둘에 덮개돌, 실제의 약 1/3
+    M.box(0, 0, 0, 10.6, .3, 10.6, K.earth);
+    for (const x of [-1.9, 1.9]) M.block([x, 1.5, 0], [.36, .08, 0], [-.12, 1.4, 0], [0, 0, 2.5], C.stoneDark);
+    M.geo(new T.CylinderGeometry(4.1, 4.5, .95, 9).scale(1, 1, .77).rotateZ(.03).translate(0, 3.25, 0), C.stone);
+    return 4;
+  },
+  janggun(M) { // 7층 계단 돌무지무덤과 둘레의 버팀돌, 실제의 약 1/12
+    for (let i = 0; i < 7; i++) { const w = 9.6 - i * 1.02; for (let j = 0; j < 3; j++) M.box(0, i * .6 + j * .2, 0, w - j * .12, .2, w - j * .12, jitter(i % 2 ? C.stone : C.stoneDark, .06)); }
+    for (let k = 0; k < 4; k++) for (const x of [-3, 0, 3]) M.block(turn([x, .55, 5.05], k), turn([.45, 0, 0], k), turn([0, .62, -.2], k), turn([0, .06, .2], k), C.stoneLight);
+    M.geo(new T.SphereGeometry(1.5, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .3, 1).translate(0, 4.2, 0), K.earth);
+    return 4.8;
+  },
+  jeongnimsa(M) { // 좁은 기단, 높은 1층, 얇고 넓은 지붕돌, 실제의 약 1/3
+    M.box(0, 0, 0, 5.2, .5, 5.2, C.stoneDark); M.box(0, .5, 0, 4.3, .75, 4.3, C.stone); M.box(0, 1.25, 0, 4.7, .3, 4.7, C.stoneLight);
+    let y = 1.55;
+    [[3.3, 2.15, 5.5], [2.75, .62, 4.8], [2.45, .58, 4.2], [2.1, .54, 3.6], [1.75, .5, 3]].forEach(([w, h, r]) => {
+      M.box(0, y, 0, w, h, w, C.stone); for (const x of [-1, 1]) for (const z of [-1, 1]) M.box(x * (w / 2 - .16), y, z * (w / 2 - .16), .4, h, .4, C.stoneLight);
+      y += h; M.geo(new T.CylinderGeometry(w * .71 + .35, w * .71, .42, 4).rotateY(Math.PI / 4).translate(0, y + .21, 0), C.stoneDark); y += .42;
+      const p = (x, z, d) => [x * r / 2, y + d + (Math.abs(x) === 1 && Math.abs(z) === 1 ? .16 : 0), z * r / 2], q = (w - .5) / r;
+      for (let s = 0; s < 4; s++) for (const [a, b] of [[-1, -.6], [-.6, .6], [.6, 1]]) {
+        const f = (x, d) => turn(p(x, 1, d), s), g = x => turn([x * q * r / 2, y + .55, q * r / 2], s);
+        M.quad(f(a, 0), f(b, 0), f(b, .2), f(a, .2), C.stoneLight); M.quad(f(a, .2), f(b, .2), g(b), g(a), C.stone); M.tri(f(b, 0), f(a, 0), [0, y, 0], C.stoneDark);
+      }
+      y += .55;
+    });
+    M.box(0, y - .1, 0, .9, .5, .9, C.stoneDark);
+    return y + .5;
+  },
+  jisan(M) { // 산등성이를 따라 늘어선 봉분
+    M.geo(new T.SphereGeometry(5.3, 26, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .32, .62), K.grass);
+    M.box(0, 0, 0, 10.6, .25, 10.6, tint(K.grass, .88));
+    for (const [x, z, r] of [[-3.5, .2, .85], [-1.8, -.1, 1.15], [.3, .1, 1.45], [2.4, 0, 1.1], [3.9, .3, .75], [-2.6, 1.9, .6], [-.8, 2.3, .7], [1.4, 2.2, .65], [3, 1.8, .5], [-1.4, -2, .6], [1.2, -2.1, .7]]) {
+      const h = Math.max(.1, 1.7 * Math.sqrt(Math.max(0, 1 - (x / 5.3) ** 2 - (z / 3.29) ** 2)) - .15);
+      M.geo(new T.SphereGeometry(r, 16, 7, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .85, 1).translate(x, h, z), jitter(tint(K.grass, 1.1), .05));
+    }
+    return 3;
+  },
+  cheomseongdae(M) { // 두 단 받침, 27단 몸통, 가운데 창, 우물 정자 돌, 실제의 약 1/3
+    M.box(0, 0, 0, 6.8, .4, 6.8, C.stoneDark); M.box(0, .4, 0, 6.4, .4, 6.4, C.stone);
+    const R = t => 1.75 + 1.35 * Math.pow(1 - t, 1.35), H = 10.1, n = 27;
+    for (let i = 0; i < n; i++) M.cyl(0, .8 + H * i / n, 0, R((i + .85) / n), R(i / n), H / n, jitter(tint(C.stone, i % 2 ? .97 : .9), .02), 28);
+    const y = .8 + H * 13.5 / n, r = R(.5); M.box(0, y - .7, r - .15, 1.7, 1.5, .5, C.stoneLight); M.box(0, y - .5, r + .04, 1.15, 1.15, .3, C.woodDark);
+    for (let k = 0; k < 2; k++) for (const x of [-1, 1]) { M.block([k ? 0 : x, .8 + H + .2 + k * .4, k ? x : 0], [k ? 1.75 : .22, 0, 0], [0, .2, 0], [0, 0, k ? .22 : 1.75], C.stoneLight); }
+    return 12;
+  },
+};
+
+// 글 판: 나라 소개와 사료를 그림 한 장에 모아 그림
+function boardMesh(shows) {
+  const cw = 750, ch = 500, cols = 4, cv = document.createElement('canvas'); cv.width = cols * cw; cv.height = Math.ceil(shows.length / cols) * ch;
+  const g = cv.getContext('2d');
+  const wrap = (text, x, y, w, lh, max, by = ' ') => { // 낱말마다(한문은 글자마다) 줄을 바꾸고, 다음 줄의 y를 돌려줌
+    let line = '', n = 0; const words = by ? text.split(by) : [...text];
+    for (let i = 0; i <= words.length; i++) {
+      const next = i < words.length ? line + (line && by) + words[i] : null;
+      if (next !== null && (g.measureText(next).width <= w || !line)) { line = next; continue; }
+      if (++n === max && next !== null) { g.fillText(line.replace(/.$/, '…'), x, y); return y + lh; }
+      g.fillText(line, x, y); y += lh; line = words[i] ?? '';
+    }
+    return y;
+  };
+  return faces(shows.map(({ x, y, z, n, item: it }, i) => {
+    const X = i % cols * cw, Y = Math.floor(i / cols) * ch, L = X + 36, W = cw - 72;
+    g.fillStyle = '#f7f1e3'; g.fillRect(X, Y, cw, ch); g.fillStyle = '#8a5a2b'; g.fillRect(X, Y, cw, 78);
+    g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = '700 38px ' + FONT; g.fillText(it.inscr ? it.title : it.name, L, Y + 41);
+    g.textAlign = 'right'; g.font = '500 24px ' + FONT; g.fillText(it.when, X + cw - 36, Y + 42); g.textAlign = 'left'; g.fillStyle = '#2a2723';
+    if (it.inscr) {
+      g.font = '700 30px ' + FONT; let q = wrap(it.name, L, Y + 112, W, 38, 1);
+      g.fillStyle = '#7a3b1d'; g.font = '500 38px "Noto Serif CJK KR","Noto Serif KR",Batang,serif'; q = wrap(it.inscr.orig, L, q + 14, W, 52, 3, '');
+      g.fillStyle = '#2a2723'; g.font = '500 31px ' + FONT; wrap(it.inscr.ko, L, q + 10, W, 43, 4);
+    } else {
+      g.font = '500 31px ' + FONT; let q = wrap(it.board, L, Y + 114, W, 43, 3) + 4;
+      for (const [when, what] of it.years) { g.font = '700 28px ' + FONT; g.fillStyle = '#8a5a2b'; g.fillText(when, L, q + 8); g.font = '500 28px ' + FONT; g.fillStyle = '#2a2723'; g.fillText(what, L + 214, q + 8, W - 214); q += 46; }
+    }
+    return { c: [x, y, z], n, w: BW, h: BH, uv: [X / cv.width, 1 - (Y + ch) / cv.height, (X + cw) / cv.width, 1 - Y / cv.height] };
+  }), new T.MeshBasicMaterial({ map: picture(cv) }));
 }
 
 // 회랑의 석등
@@ -242,27 +404,20 @@ function stoneLamps(walls) {
 
 // 현판: 글자를 그림 한 장에 모아 한 번에 그림. s = { text, p: 가운데, n: 보는 방향 [x, z], h: 높이, board }
 function signs(list) {
-  const cols = 2, cw = 512, ch = 96, rows = Math.ceil(list.length / cols), cv = document.createElement('canvas');
+  const cols = 3, cw = 512, ch = 96, rows = Math.ceil(list.length / cols), cv = document.createElement('canvas');
   cv.width = cols * cw; cv.height = rows * ch;
-  const g = cv.getContext('2d'), P = [], N = [], U = [];
-  list.forEach((s, i) => {
+  const g = cv.getContext('2d'), quads = list.map((s, i) => {
     const x = i % cols * cw, y = Math.floor(i / cols) * ch;
-    g.font = '700 58px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif';
+    g.font = '700 58px ' + FONT;
     const w = Math.min(cw - 8, Math.max(150, g.measureText(s.text).width + 64));
     g.fillStyle = '#5b4336'; g.fillRect(x, y, w, ch - 4); g.fillStyle = '#23302d'; g.fillRect(x + 7, y + 7, w - 14, ch - 18);
     g.fillStyle = '#f3ecdb'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s.text, x + w / 2, y + ch / 2, w - 40);
-    const hw = s.h * w / (ch - 4) / 2, hh = s.h / 2, [nx, nz] = s.n, r = [nz, -nx]; // 보는 사람의 오른쪽
-    const v = (a, b) => [s.p[0] + r[0] * hw * a, s.p[1] + hh * b, s.p[2] + r[1] * hw * a];
-    const u0 = x / cv.width, u1 = (x + w) / cv.width, v1 = 1 - y / cv.height, v0 = 1 - (y + ch - 4) / cv.height;
-    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { P.push(...v(a, b)); N.push(nx, 0, nz); U.push(a < 0 ? u0 : u1, b < 0 ? v0 : v1); }
+    return { c: s.p, n: s.n, w: s.h * w / (ch - 4), h: s.h, uv: [x / cv.width, 1 - (y + ch - 4) / cv.height, (x + w) / cv.width, 1 - y / cv.height] };
   });
-  const geo = new T.BufferGeometry(), tex = new T.CanvasTexture(cv);
-  tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
-  geo.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('normal', new T.BufferAttribute(new Float32Array(N), 3)); geo.setAttribute('uv', new T.BufferAttribute(new Float32Array(U), 2));
-  return new T.Mesh(geo, new T.MeshLambertMaterial({ map: tex, emissive: 0x2a2a28 }));
+  return faces(quads, new T.MeshLambertMaterial({ map: picture(cv), emissive: 0x2a2a28 }));
 }
 
-export function interior(rooms, items = []) {
+export function interior(rooms, items = [], nations = []) {
   const walls = [], plaques = [], group = new T.Group(), plans = {}, doors = [];
   const seg = (a, b, pad, lo, hi, more) => walls.push({ a: [a[0], a[a.length - 1]], b: [b[0], b[b.length - 1]], pad, lo, hi, ...more });
   const arc = (r, a1, a2, n, ...rest) => { for (let i = 0; i < n; i++) seg(polar(r, 0, a1 + (a2 - a1) * i / n), polar(r, 0, a1 + (a2 - a1) * (i + 1) / n), ...rest); };
@@ -283,7 +438,7 @@ export function interior(rooms, items = []) {
         for (let i = 0; i < n; i++) {
           if (open && Math.abs(i - mid) <= open[sgn > 0 ? 'out' : 'in']) gate(at(i), at(i + 1), F, plan.y(1), .9, hi, open[sgn > 0 ? 'out' : 'in'] > 0);
           else seg(at(i), at(i + 1), 2.6, 0, hi);
-          if (room.id === 'lobby' || (open && i === mid)) { // 안으로 들인 벽: 시점이 벽 뒤로 빠지지 않게 함
+          if (room.id === 'lobby' || room.id === 'ancient' || (open && i === mid)) { // 안으로 들인 벽: 시점이 벽 뒤로 빠지지 않게 함
             const P = inward(at(i), sgn), Q = inward(at(i + 1), sgn);
             if (Math.abs(i - mid) <= open[sgn > 0 ? 'out' : 'in']) gate(P, Q, F, plan.y(1), .6, hi); else seg(P, Q, .6, 0, hi);
           }
@@ -323,24 +478,26 @@ export function interior(rooms, items = []) {
   seg([-14, 371], [14, 371], 0, 30, 60, { lintel: true });
   plaques.push({ text: '한국사 연구소', p: [0, 33.6, 380], n: [0, 1], h: 6 });
 
-  const halls = { lobby: lobby(plans.lobby, walls), joseon: passage(plans.joseon, walls), museum: towerHall(walls, items) }, shows = halls.museum.shows;
+  const halls = { lobby: lobby(plans.lobby, walls), joseon: passage(plans.joseon, walls), museum: towerHall(walls, items), ancient: ancientHall(plans.ancient, walls, nations, items, plaques) }, old = halls.ancient;
+  const framed = [...halls.museum.shows, ...old.photos], shows = [...framed, ...old.boards, ...old.models.map(m => m.show)];
   for (const era in SIDE) { const s = SIDE[era], n = turn([0, 0, -1], s); plaques.push({ text: HALLS[era], p: turn([0, TF + 14.2, TW - INSET - 1.6], s), n: [n[0], n[2]], h: 2.3 }); }
-  for (const s of shows) plaques.push({ text: s.item.short || s.item.name, p: s.label, n: s.n, h: 1.1 });
-  const pics = photos(shows);
+  for (const s of framed) plaques.push({ text: s.item.short || s.item.name, p: s.label, n: s.n, h: 1.1 });
+  const pics = photos(framed), boards = boardMesh(old.boards), hits = new Map([[pics.mesh, framed], [boards, old.boards], ...old.models.map(m => [m.mesh, [m.show]])]);
   const inY = F + (plans.lobby.y(1) - F) * .91;
   plaques.push({ text: '회랑·전시관 가는 길', p: [0, inY, plans.lobby.ri + INSET + 1.8], n: [0, 1], h: 4.6 }, { text: '나가는 문', p: [0, inY, plans.lobby.ro - INSET - 1.8], n: [0, -1], h: 4.6 });
-  group.add(halls.lobby.mesh, halls.joseon.mesh, halls.museum.mesh, stoneLamps(walls), signs(plaques), pics.mesh);
+  group.add(halls.lobby.mesh, halls.joseon.mesh, halls.museum.mesh, old.mesh, stoneLamps(walls), signs(plaques), ...hits.keys());
 
   // ── 바닥 높이 ──
   const ramp = (v, a, b, ya, yb) => ya + (yb - ya) * Math.min(1, Math.max(0, (v - a) / (b - a)));
-  const inWing = (id, r, x, z) => { const p = plans[id]; return z > 0 && r > p.ri - 9 && r < p.ro + 9 && Math.abs(Math.atan2(x, z)) < (id === 'lobby' ? 14.4 : 6) * Math.PI / 180 ? p : null; };
+  const north = (x, z) => Math.atan2(x, -z) * 180 / Math.PI; // 북쪽에서 잰 각(-180~180)
+  const inWing = (id, r, x, z) => { const p = plans[id]; if (id === 'ancient') return z < 0 && r > p.ri - 9 && r < p.ro + 9 && Math.abs(north(x, z)) < (r > p.ri && r < p.ro ? 60 : 6) ? p : null; return z > 0 && r > p.ri - 9 && r < p.ro + 9 && Math.abs(Math.atan2(x, z)) < (id === 'lobby' ? 14.4 : 6) * Math.PI / 180 ? p : null; };
   function floorAt(x, z) {
     const r = Math.hypot(x, z), ax = Math.abs(x), az = Math.abs(z), m = Math.max(ax, az), o = Math.min(ax, az);
     if (m <= 52) return TF;
     if (m < 68 && o < 9) return ramp(m, 53, 67, TF, Y0);
     if (z > 309 && z < 340 && ax < 30) return ramp(z, 311, 330, Y0, 1.4);
     if (r < 311) {
-      const p = inWing('lobby', r, x, z) || inWing('joseon', r, x, z); if (!p) return Y0;
+      const p = inWing('lobby', r, x, z) || inWing('joseon', r, x, z) || inWing('ancient', r, x, z); if (!p) return Y0;
       return r < p.ri ? ramp(r, p.ri - 7, p.ri - 2.6, Y0, F) : ramp(r, p.ro + 2.6, p.ro + 7, F, Y0);
     }
     if (ax < 46 && Math.abs(z - 371) < 17) return ramp(Math.abs(z - 371), 12, 16, 2, 1.6);
@@ -351,9 +508,10 @@ export function interior(rooms, items = []) {
   function placeAt(x, z) {
     const r = Math.hypot(x, z), a = (Math.atan2(x, -z) * 180 / Math.PI + 360) % 360;
     const has = p => { const s = (p.a1 + 360) % 360, e = (p.a2 + 360) % 360 || 360; return s < e ? a >= s && a < e : a >= s || a < e; };
-    if (Math.max(Math.abs(x), Math.abs(z)) < TW) return { id: 'museum', name: '중정 전시관 1층', ceil: halls.museum.ceil };
+    if (Math.max(Math.abs(x), Math.abs(z)) < TW) return { id: 'museum', zone: 'museum', name: '중정 전시관 1층', ceil: halls.museum.ceil };
     if (r < plans.joseon.ri) return { id: 'court', name: '중정' };
     const room = ring => rooms.find(q => q.ring === ring && has(q)), jo = plans.joseon, lo = plans.lobby;
+    const deg = north(x, z); if (r < jo.ro && Math.abs(deg) < 60) { const [id, name] = old.bay(deg); return { id: 'ancient', zone: 'ancient-' + id, name: `고대관 · ${name}`, ceil: old.ceil }; }
     if (r < jo.ro) return { id: 'joseon', name: '조선관 통로', ceil: halls.joseon.ceil };
     if (r <= lo.ri) return { id: 'cloister', name: `회랑 · ${room(r < 168 ? 'i' : 'o').name} 앞` };
     if (r < lo.ro && Math.abs(Math.atan2(x, z)) < .26) return { id: 'lobby', name: '정문·로비', ceil: halls.lobby.ceil };
@@ -361,14 +519,14 @@ export function interior(rooms, items = []) {
     return z > 371 ? { id: 'outside', name: '정문 앞' } : { id: 'yard', name: '앞마당' };
   }
   const nearDoor = (x, z) => doors.find(q => Math.hypot(q.x - x, q.z - z) < 13);
-  // 바로 앞에 선 유물. 여럿이면 바라보는 쪽(yaw)을 고름
-  function nearShow(x, z, yaw) {
+  // 같은 칸에서 바로 앞에 선 전시품. 여럿이면 바라보는 쪽(yaw)을 고름
+  function nearShow(x, z, yaw, zone) {
     let best = null, low = Infinity;
-    if (Math.max(Math.abs(x), Math.abs(z)) < TW) for (const s of shows) { 
-      const dx = s.x - x, dz = s.z - z, q = Math.hypot(dx, dz); if (q > 11.5) continue;
-      const score = q * (1.7 - (Math.sin(yaw) * dx - Math.cos(yaw) * dz) / (q || 1)); if (score < low) { low = score; best = s; }
+    if (zone) for (const s of shows) if (s.zone === zone) {
+      const dx = s.x - x, dz = s.z - z, l = Math.hypot(dx, dz), q = Math.max(0, l - (s.size || 0)); if (q > 11.5) continue;
+      const score = q * (1.7 - (Math.sin(yaw) * dx - Math.cos(yaw) * dz) / (l || 1)); if (score < low) { low = score; best = s; }
     }
     return best;
   }
-  return { group, walls, floorAt, placeAt, nearDoor, nearShow, halls, shows, pics };
+  return { group, walls, floorAt, placeAt, nearDoor, nearShow, halls, shows, pics, hits };
 }

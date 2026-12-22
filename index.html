@@ -195,7 +195,7 @@ main .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr)
   <h2>가상 건물을 키워 가는 순서</h2>
   <div class="st">
    <div><b>1단계 · 평면도 안내</b><span>웹사이트 첫 화면에 건물 지도를 두고, 방을 누르면 그 부서의 메뉴로 이동합니다. 메뉴는 하나씩 열어 갑니다.</span></div>
-   <div class="now"><em>지금 단계</em><b>2단계 · 웹 3D 둘러보기</b><span>같은 배치를 입체로 지어 돌려 보고, 선비가 되어 정문에서 9층 탑 1층까지 <a href="walk.html" style="color:inherit">걸어 봅니다</a>. 나머지 방은 차례로 엽니다.</span></div>
+   <div class="now"><em>지금 단계</em><b>2단계 · 웹 3D 둘러보기</b><span>같은 배치를 입체로 지어 돌려 보고, 선비가 되어 정문에서 9층 탑 1층과 고대관까지 <a href="walk.html" style="color:inherit">걸어 봅니다</a>. 나머지 방은 차례로 엽니다.</span></div>
    <div><b>3단계 · 메타버스 모임</b><span>ZEP이나 Gather 같은 공간에 같은 배치를 옮겨 세미나와 총회를 실시간으로 엽니다.</span></div>
   </div>
   <p class="note">방 이름과 구성은 조직도·정관 초안의 공간 목록(3개 구역, 19개 공간)을 따르며, 그 문서가 바뀌면 함께 고칩니다. 방 설명과 메뉴 이름은 예시입니다.</p>
@@ -265,7 +265,7 @@ const R=[
   desc:'회비와 후원금, 연구비를 관리하고 결산을 회원에게 공개하는 곳입니다.',
   motif:'마루를 깐 사무실',menu:['회비 안내','후원금 사용 내역','결산 공개','문의하기'],keys:'행정 재무 회비 결산 회계 후원금 문의'}
 ];
-const L={'유물 전시관 들어가기':'museum.html','이달의 유물':'museum.html#month','시대별 전시실 (고대·고려·조선·근현대)':'museum.html#rooms','지도·연표로 보기':'museum.html#map','기획 전시: 광개토왕릉비 읽기':'museum.html#special','한문 번역실':'translation.html','사료 DB (원문·번역)':'library.html','도서관 자료 목록':'library.html','연구소 소개':'about.html','연구소 비전':'about.html#intro','조직도':'about.html#org','정관·규정':'about.html#charter','회원 등급과 가입':'about.html#members','디지털 도구 안내':'tools.html'};
+const L={'나라별 자료 칸':'walk.html#ancient','유물 전시관 들어가기':'museum.html','이달의 유물':'museum.html#month','시대별 전시실 (고대·고려·조선·근현대)':'museum.html#rooms','지도·연표로 보기':'museum.html#map','기획 전시: 광개토왕릉비 읽기':'museum.html#special','한문 번역실':'translation.html','사료 DB (원문·번역)':'library.html','도서관 자료 목록':'library.html','연구소 소개':'about.html','연구소 비전':'about.html#intro','조직도':'about.html#org','정관·규정':'about.html#charter','회원 등급과 가입':'about.html#members','디지털 도구 안내':'tools.html'};
 // 메뉴 칸 전체를 누르면 링크로
 document.addEventListener('click',e=>{const li=e.target.closest('.menu li.go');if(li&&!e.target.closest('a'))li.querySelector('a').click()});
 const $=i=>document.getElementById(i);

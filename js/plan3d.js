@@ -35,6 +35,8 @@ export function mount(box, P) {
   const ctl = new T.OrbitControls(cam, cv);
   const tour = { minDistance: 480, maxDistance: 1900, minPolarAngle: .25, maxPolarAngle: 1.38, enablePan: false };
   Object.assign(ctl, tour);
+  ctl.mouseButtons.MIDDLE = 0; // 휠을 누른 채 끌면 왼쪽 단추처럼 돌림(0은 회전). 굴리면 확대
+  cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }); // 브라우저의 자동 스크롤을 막음
 
   const lam = c => new T.MeshLambertMaterial({ color: c });
   const xz = (r, a) => { const t = a * Math.PI / 180; return [r * Math.sin(t), -r * Math.cos(t)]; };
@@ -70,7 +72,7 @@ export function mount(box, P) {
     ray.setFromCamera(v2, cam); const hit = ray.intersectObjects(meshes, false)[0];
     return hit && hit.object.userData.id;
   };
-  cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  cv.addEventListener('pointerdown', e => { down = e.button ? null : [e.clientX, e.clientY]; });
   cv.addEventListener('pointerup', e => {
     if (viewing || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
     const id = pick(e); if (id) show(id, true); else select(null); // 빈 곳을 누르면 표시를 지움

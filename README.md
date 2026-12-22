@@ -5,7 +5,7 @@ GitHub Pages로 배포하며, 자료 저장은 Firebase(프로젝트 `korean-his
 
 ## 페이지
 - `index.html` 둘러보기: 조직도를 옮긴 가상 건물 3D 모형과 평면도 (첫 화면). 건물 모형은 `js/building3d.js`가 코드로 짓고, 조경은 `js/garden3d.js`, 방 고르기·"건물 크게 보기" 감상 창은 `js/plan3d.js`가 맡음. 1단위는 약 0.264m. 가운데 탑은 황룡사 9층 목탑을 모티브로 했고 지붕 곡선·층별 비율·상륜부는 추정
-- `walk.html` 선비와 걷기: 선비 캐릭터로 정문·로비·회랑·조선관 통로를 지나 9층 탑 1층까지 걷는 전체 화면 3D. 조작과 시점은 `js/walk.js`, 내부 공간·벽 충돌·현판은 `js/interior3d.js`, 캐릭터는 `js/seonbi3d.js`, 바닥을 눌러 걷는 길 찾기는 `js/route3d.js`. 탑 1층 벽을 따라 `data/artifacts.json`의 유물을 시대별로(벽마다 여섯 점까지) 전시하고, 다가가거나 누르면 설명과 3D가 열림. 걷기 화면은 Firestore `artifacts`를 읽지 않음. 방 이름이나 배치를 바꾸면 `index.html`의 `R`·`GEO`와 `js/walk.js`의 `ROOMS`를 함께 고침. `walk.html#lobby`(또는 `cloister`, `tower`)로 시작 위치를 정함
+- `walk.html` 선비와 걷기: 선비 캐릭터로 정문·로비·회랑·조선관 통로를 지나 9층 탑 1층과 고대관까지 걷는 전체 화면 3D. 조작과 시점은 `js/walk.js`, 내부 공간·벽 충돌·현판은 `js/interior3d.js`, 캐릭터는 `js/seonbi3d.js`, 바닥을 눌러 걷는 길 찾기는 `js/route3d.js`. 탑 1층 벽을 따라 `data/artifacts.json`의 유물을 시대별로(벽마다 여섯 점까지) 전시하고, 다가가거나 누르면 설명과 3D가 열림. 고대관은 나라별 다섯 칸(고조선·부여, 고구려·발해, 백제, 가야, 신라)이고 글 판·사료·유적 사진의 내용은 `data/ancient.json`에 있음(유적 모형은 `js/interior3d.js`의 `SITE`에 있는 간략 모형). 마우스는 끌어서 둘러보고, 휠로 당기거나 밀며, 끝까지 당기면 선비 눈으로 보면서 휠로 앞으로 걸음. 걷기 화면은 Firestore `artifacts`를 읽지 않음. 방 이름이나 배치를 바꾸면 `index.html`의 `R`·`GEO`와 `js/walk.js`의 `ROOMS`를 함께 고침. `walk.html#lobby`(또는 `cloister`, `tower`, `ancient`)로 시작 위치를 정함
 - `about.html` 연구소 소개: 개요, 조직도, 구성원 등급, 로드맵, 정관 초안
 - `translation.html` 한문 번역실 (예문 4편, 실시간 번역은 서버 연결 후)
 - `tools.html` 연구 도구 목록

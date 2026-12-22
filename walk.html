@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>선비와 걷기 · 한국사 연구소</title>
-<meta name="description" content="선비 캐릭터를 움직여 한국사 연구소의 정문과 로비, 회랑을 지나 9층 탑 1층까지 걸어 보는 3D 공간입니다.">
+<meta name="description" content="선비 캐릭터를 움직여 한국사 연구소의 정문과 로비, 회랑을 지나 9층 탑 1층과 고대관까지 걸어 보는 3D 공간입니다.">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png">
@@ -62,10 +62,10 @@ body:has(#spots:not([hidden])) #card{display:none}
 <main id="stage" aria-label="연구소 안을 걸어 보는 3D 화면"></main>
 <div class="hud top"><a class="quit" href="index.html" aria-label="걸어 보기 닫기">×</a><div class="sign" aria-live="polite"><h1 id="place">정문 앞</h1><p id="hint"></p></div></div>
 <div class="hud mini"><svg id="map" viewBox="-385 -385 770 860" role="img" aria-label="지금 있는 곳을 보여 주는 작은 지도. 위쪽이 북쪽입니다."></svg></div>
-<div class="hud tip"><span class="t">바닥을 누르거나 조이스틱을 밀어 걷고, 화면을 밀어 둘러보세요</span><span class="k">바닥을 누르면 그곳으로 걸어가고, 화면을 끌면 둘러봅니다. WASD 키로도 걷습니다</span></div>
+<div class="hud tip"><span class="t">바닥을 누르거나 조이스틱을 밀어 걷고, 화면을 밀어 둘러보세요</span><span class="k">바닥을 누르면 걸어가고, 끌면 둘러봅니다. 휠을 굴리면 가까워지고 멀어집니다</span></div>
 <div class="hud" id="joy" role="presentation"><div id="knob"></div></div>
 <div class="hud btns">
- <div id="spots" hidden><button type="button" data-s="gate">정문 앞</button><button type="button" data-s="lobby">로비</button><button type="button" data-s="cloister">회랑</button><button type="button" data-s="tower">탑 1층</button></div>
+ <div id="spots" hidden><button type="button" data-s="gate">정문 앞</button><button type="button" data-s="lobby">로비</button><button type="button" data-s="cloister">회랑</button><button type="button" data-s="tower">탑 1층</button><button type="button" data-s="ancient">고대관</button></div>
  <button type="button" id="go" aria-expanded="false" aria-controls="spots">바로 가기</button>
  <button type="button" id="eye">선비 눈으로</button>
 </div>

@@ -1,7 +1,7 @@
 // 한국사 연구소 서비스 워커: 앱 설치와 오프라인 열람을 맡습니다.
 // 사이트 파일은 늘 인터넷에서 먼저 받고(새 내용이 바로 보임), 끊겼거나 너무 느리면 저장해 둔 것을 보여 줍니다.
 // 기본 파일(CORE)에 새 페이지나 스크립트를 더하면 VERSION도 올려 주세요.
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CORE_CACHE = `khi-core-${VERSION}`;
 const RUNTIME_CACHE = `khi-runtime-${VERSION}`;
 const SLOW_MS = 4000;
@@ -10,7 +10,7 @@ const CORE = [
   './', 'index.html', 'about.html', 'translation.html', 'museum.html', 'library.html', 'tools.html', 'walk.html', 'offline.html',
   'css/nav.css', 'css/artifact.css',
   'js/nav.js', 'js/pwa.js', 'js/notices.js', 'js/museum.js', 'js/artifact-view.js', 'js/plan3d.js', 'js/building3d.js', 'js/garden3d.js', 'js/interior3d.js', 'js/seonbi3d.js', 'js/walk.js', 'js/route3d.js', 'js/firebase-config.js', 'js/vendor/three-lite.js',
-  'data/artifacts.json', 'data/sources.json',
+  'data/artifacts.json', 'data/ancient.json', 'data/sources.json',
   'manifest.webmanifest', 'img/favicon.svg', 'img/logo.svg', 'img/icons/icon-192.png',
 ];
 
@@ -98,10 +98,9 @@ self.addEventListener('fetch', e => {
 self.addEventListener('message', e => {
   if (e.data !== 'save-artifacts') return;
   e.waitUntil((async () => {
-    const list = await lookup(new URL('data/artifacts.json', self.registration.scope).href);
-    if (!list) return;
+    const list = async file => { const res = await lookup(new URL(file, self.registration.scope).href); return res ? res.json() : []; };
     const cache = await caches.open(RUNTIME_CACHE);
-    for (const it of await list.json()) {
+    for (const it of [...await list('data/artifacts.json'), ...(await list('data/ancient.json')).map(d => d.site)]) { // 유물과 고대관의 유적 사진
       if (!it.img || !it.img.src) continue;
       const u = new URL(it.img.src, self.registration.scope).href;
       if (!u.startsWith(self.registration.scope) || await cache.match(u)) continue;
