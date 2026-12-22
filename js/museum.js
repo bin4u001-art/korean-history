@@ -129,7 +129,7 @@ function open(id) {
       <div class="o" lang="zh-Hant">${esc(it.inscr.orig)}</div><div class="t">${esc(it.inscr.ko)}</div>
       <a href="translation.html?text=${encodeURIComponent(it.inscr.orig.replace(/\s+/g, ''))}">한문 번역실에서 읽기 →</a></div>` : '';
   $('dbody').innerHTML = `<button class="x" type="button" aria-label="닫기" data-close>×</button>
-    ${it.model3d ? `<div class="v3" id="v3"><button type="button" class="v3go" data-3d="${esc(it.id)}"><b>3D로 돌려 보기</b><span>손가락으로 돌리고, 두 손가락으로 확대해요</span></button></div>` : ''}
+    ${it.model3d ? `<div class="v3" id="v3"></div>` : ''}
     <figure>${it.img ? `<img src="${esc(it.img.src)}" alt="${esc(it.name)}" decoding="async">
       <figcaption>사진: ${esc(it.img.by)} · ${esc(it.img.lic)} · <a href="${esc(it.img.page)}" target="_blank" rel="noopener">출처 보기</a></figcaption>`
       : `<div class="empty"><div><b>□</b>사진 준비 중<br>사용 조건을 확인할 수 있는 사진을 찾는 중입니다</div></div>`}</figure>
@@ -138,6 +138,7 @@ function open(id) {
     <dl class="facts">${facts.map(f => `<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
     <p style="margin:0">${esc(it.desc)}</p>${tr}
     <div class="acts">${typeof it.lat === 'number' ? '<button type="button" data-go="map">지도에서 보기</button>' : ''}<button type="button" data-go="timeline">연표에서 보기</button></div></div>`;
+  if (it.model3d) show3d(it.id); // 3D가 있으면 창을 열자마자 바로 3D 뷰어를 띄움
   const d = $('dlg');
   if (!d.open) d.showModal();
   d.querySelector('.dlg').scrollTop = 0;
@@ -146,14 +147,13 @@ function open(id) {
 function show3d(id) {
   const it = ITEMS.find(i => i.id === id), m = it && it.model3d; if (!m) return;
   const src = `https://sketchfab.com/models/${encodeURIComponent(m.uid)}/embed?autostart=1&ui_theme=dark&ui_infos=0&ui_watermark_link=0&ui_help=0&ui_settings=0&ui_vr=0&ui_ar=0&dnt=1`;
-  $('v3').innerHTML = `<div class="v3f"><iframe title="${esc(m.title)} 3D 모델" src="${src}" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe></div>
+  $('v3').innerHTML = `<div class="v3h"><b>3D</b> 손가락으로 돌리고, 두 손가락으로 벌려 확대해요. 사진은 아래에 있어요.</div><div class="v3f"><iframe title="${esc(m.title)} 3D 모델" src="${src}" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe></div>
     <div class="v3c">${m.same ? '' : `<b>비교 유물: ${esc(m.title)}</b> ${esc(m.note || '')}<br>`}3D 모델: ${esc(m.by)} · ${esc(m.lic)} · <a href="${esc(m.page)}" target="_blank" rel="noopener">Sketchfab에서 보기</a></div>`;
 }
 function close() { const d = $('dlg'); if (d.open) d.close(); }
 $('dlg').addEventListener('close', () => { try { history.replaceState(null, '', location.pathname); } catch (e) {} });
 $('dlg').addEventListener('click', e => {
   if (e.target === $('dlg') || e.target.closest('[data-close]')) return close();
-  const b3 = e.target.closest('[data-3d]'); if (b3) return show3d(b3.dataset['3d']);
   const g = e.target.closest('[data-go]');
   if (g) { close(); $(g.dataset.go).scrollIntoView({ behavior: 'smooth' }); }
 });
