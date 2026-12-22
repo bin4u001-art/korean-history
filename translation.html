@@ -405,6 +405,8 @@ go.addEventListener('click',async()=>{
 });
 
 chips();renderGL();show(EX[0]);$('src').value=EX[0].text;
+// 유물 전시관에서 넘어온 원문(?text=)이 있으면 입력칸에 넣습니다.
+{const q=new URLSearchParams(location.search).get('text');if(q){$('src').value=q.slice(0,400);$('st').textContent='유물 전시관에서 가져온 원문입니다. "Claude로 번역하기"를 눌러 보세요.';$('src').scrollIntoView({block:'center'})}}
 }
 </script>
 </body>

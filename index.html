@@ -227,8 +227,8 @@ const R=[
   desc:'중국, 일본, 북방 세력과 주고받은 외교·교역·전쟁을 시대를 넘어 연구하는 분과의 공간입니다.',
   motif:'사신과 교역선이 오간 바닷길의 물결',menu:M('사신·교역로 지도'),keys:'외교 교역 사신 바닷길 중국 일본 북방 전쟁'},
  {id:'museum',grp:'지원·공개 구역',name:'중정 전시관',lab:['전시관'],kind:'지원·공개 구역 · 교육·대중화팀',pat:'mr',x:148,y:228,w:104,h:96,
-  desc:'중정 한가운데 놓인 누각형 전시관으로, 교육·대중화팀의 공간입니다. 일반인을 위한 상설·기획 전시와 온라인 강좌를 엽니다. 예를 들어 기획 전시 "광개토왕릉비 읽기"에서는 비문을 한 면씩 풀어 봅니다.',
-  motif:'연못과 나무가 있는 중정 속 누각',menu:['상설 전시','기획 전시: 광개토왕릉비 읽기','온라인 강좌','교사·학생용 자료'],keys:'광개토 전시 교육 강좌 대중 학생 교사'},
+  desc:'중정 한가운데 놓인 누각형 전시관으로, 교육·대중화팀의 공간입니다. 시대별 대표 유물을 카드, 지도, 연표로 보여 주는 유물 전시관과 기획 전시, 온라인 강좌를 엽니다. 예를 들어 기획 전시 "광개토왕릉비 읽기"에서는 비문을 한 면씩 풀어 봅니다.',
+  motif:'연못과 나무가 있는 중정 속 누각',menu:['유물 전시관 들어가기','이달의 유물','시대별 전시실 (고대·고려·조선·근현대)','지도·연표로 보기','기획 전시: 광개토왕릉비 읽기','온라인 강좌','교사·학생용 자료'],keys:'광개토 전시 유물 전시관 금관 청자 교육 강좌 대중 학생 교사'},
  {id:'archive',grp:'지원·공개 구역',name:'도서관·사료관',lab:['도서관·사료관'],kind:'지원·공개 구역 · 자료·아카이브팀',pat:'mr',x:16,y:528,w:130,h:80,
   desc:'자료·아카이브팀의 공간입니다. 사료 원문과 번역, 금석문 탁본, 고문서, 유물 사진, 역사지도를 디지털로 모아 공개합니다.',
   motif:'마루를 깐 서고',menu:['도서관 자료 목록','한문 번역실','사료 DB (원문·번역)','금석문·고문서','유물 이미지','역사지도'],keys:'사료 DB 자료 아카이브 지도 고문서 탁본 도서관'},
@@ -251,7 +251,7 @@ const R=[
   desc:'회비와 후원금, 연구비를 관리하고 결산을 회원에게 공개하는 곳입니다.',
   motif:'마루를 깐 사무실',menu:['회비 안내','후원금 사용 내역','결산 공개','문의하기'],keys:'행정 재무 회비 결산 회계 후원금 문의'}
 ];
-const L={'한문 번역실':'translation.html','사료 DB (원문·번역)':'library.html','도서관 자료 목록':'library.html','연구소 소개':'about.html','연구소 비전':'about.html#intro','조직도':'about.html#org','정관·규정':'about.html#charter','회원 등급과 가입':'about.html#members','디지털 도구 안내':'tools.html'};
+const L={'유물 전시관 들어가기':'museum.html','이달의 유물':'museum.html#month','시대별 전시실 (고대·고려·조선·근현대)':'museum.html#rooms','지도·연표로 보기':'museum.html#map','기획 전시: 광개토왕릉비 읽기':'museum.html#special','한문 번역실':'translation.html','사료 DB (원문·번역)':'library.html','도서관 자료 목록':'library.html','연구소 소개':'about.html','연구소 비전':'about.html#intro','조직도':'about.html#org','정관·규정':'about.html#charter','회원 등급과 가입':'about.html#members','디지털 도구 안내':'tools.html'};
 // 메뉴 칸 전체를 누르면 링크로
 document.addEventListener('click',e=>{const li=e.target.closest('.menu li.go');if(li&&!e.target.closest('a'))li.querySelector('a').click()});
 const $=i=>document.getElementById(i);
