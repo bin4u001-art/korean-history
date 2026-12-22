@@ -258,7 +258,10 @@ function ancientHall(plan, walls, data, items, plaques) {
   const door = inn.at((inn.n - 1) / 2), door2 = inn.at((inn.n + 1) / 2), half = Math.abs(Math.atan2(door[0], -door[2])) * 180 / Math.PI, at = a => polar(ri, 0, a);
   BAYS.forEach((_, k) => {
     const a = s + w * k, cut = k === 2 ? [a, -half, half, a + w] : [0, 1, 2, 3].map(i => a + w * i / 3);
-    for (let i = 0; i < 3; i++) if (k === 2 && i === 1) innerBay(M, door, door2, inward(door, -1), inward(door2, -1), F, y1, K.plaster, 'gap'); else innerBay(M, at(cut[i]), at(cut[i + 1]), inward(at(cut[i]), -1), inward(at(cut[i + 1]), -1), F, y1, K.plaster, k === 2 ? 'wall' : 'window');
+    for (let i = 0; i < 3; i++) if (k === 2 && i === 1) innerBay(M, door, door2, inward(door, -1), inward(door2, -1), F, y1, K.plaster, 'gap'); else {
+      const P = inward(at(cut[i]), -1), Q = inward(at(cut[i + 1]), -1); innerBay(M, P, Q, P, Q, F, y1, K.plaster, k === 2 ? 'wall' : 'window');
+      walls.push({ a: [P[0], P[2]], b: [Q[0], Q[2]], pad: .6, lo: F, hi: 80 }); // 시점이 이 벽 뒤로 빠지지 않게 함
+    }
   });
   // 칸막이벽과 양 끝 벽
   const side = a => polar(1, 0, a + 90), slab = (r1, r2, a, lo, hi, k, d = .6) => { const p = polar((r1 + r2) / 2, (lo + hi) / 2, a), u = polar((r2 - r1) / 2, 0, a); M.block(p, u, [0, (hi - lo) / 2, 0], side(a).map(v => v * d), k); };
@@ -266,10 +269,10 @@ function ancientHall(plan, walls, data, items, plaques) {
     const a = s + w * k, edge = k === 0 ? .35 : k === BAYS.length ? -.35 : 0, b = a + edge;
     for (const [r1, r2] of edge ? [[ri, ro]] : [[ri, WAY[0]], [WAY[1], ro]]) { slab(r1, r2, b, F, y1, K.plaster); slab(r1, r2, b, F, F + 1.6, C.wood, .85); }
     slab(ri, ro, b, y1 - 3, y1 - .8, C.wood, .95);
-    if (edge) continue;
+    const seg = (r1, r2, more) => { const p = polar(r1, 0, b), q = polar(r2, 0, b); walls.push({ a: [p[0], p[2]], b: [q[0], q[2]], pad: 1, lo: F, hi: 80, ...more }); };
+    if (edge) { seg(ri, ro); continue; }
     slab(...WAY, b, top, y1, K.plaster); slab(WAY[0] - .5, WAY[1] + .5, b, top - .5, top + .7, C.woodDark, 1);
     for (const r of WAY) slab(r - .5, r + .5, b, F, top, C.woodDark, 1);
-    const seg = (r1, r2, more) => { const p = polar(r1, 0, b), q = polar(r2, 0, b); walls.push({ a: [p[0], p[2]], b: [q[0], q[2]], pad: 1, lo: F, hi: 80, ...more }); };
     seg(ri, WAY[0]); seg(WAY[1], ro); seg(...WAY, { lo: top - .5, lintel: true });
     for (const d of [-1, 1]) { const o = side(b), p = polar(121, top + 3, b); plaques.push({ text: BAYS[k - (d > 0 ? 1 : 0)][1] + ' 칸', p: [p[0] + o[0] * d * .8, p[1], p[2] + o[2] * d * .8], n: [o[0] * d, o[2] * d], h: 2.6 }); }
   }

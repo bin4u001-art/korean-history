@@ -48,7 +48,7 @@ async function start() {
   // ── 상태 ──
   const pos = new T.Vector3(), cur = { yaw: 0, pitch: .16, face: 0, speed: 0, phase: 0, dist: 21, eye: false, y: 0, side: 0, want: 21, zoom: 1, roll: 0 }; // zoom: 휠로 고른 거리 배율, roll: 선비 눈으로 볼 때 휠로 더 걸어갈 거리
   let place = null, dirty = true, trip = null; // trip: 눌러서 걷는 중인 길
-  const stop = () => { trip = null; mark.visible = false; };
+  const stop = () => { trip = null; cur.roll = 0; mark.visible = false; };
   const stick = { x: 0, y: 0 }, keys = new Set();
 
   function jump(name) {
@@ -119,7 +119,16 @@ async function start() {
     const want2 = viewing ? cam.aspect < 1 ? 5.4 : 7 : 0;
     if (Math.abs(want2 - cur.side) > .01) { cur.side += (want2 - cur.side) * Math.min(1, dt * 4); dirty = true; } else cur.side = want2;
     let side = cur.side; // 옆으로 비키다 벽을 뚫고 나가지 않게
-    if (side) { const { x, y, z } = cam.position, far = side + 1; for (const w of inside.walls) if (!w.edge && !w.thin && w.lo < y && w.hi > y) { const u = meet(w, x, z, Math.cos(cur.yaw) * far, Math.sin(cur.yaw) * far); if (u >= 0) side = Math.max(0, Math.min(side, far * u - 1)); } }
+    if (side) {
+      const { x, y, z } = cam.position, ux = Math.cos(cur.yaw), uz = Math.sin(cur.yaw), far = side + 1;
+      for (const w of inside.walls) {
+        if (w.edge || w.lo > y || w.hi < y) continue;
+        if (w.thin && w.a[0] === w.b[0] && w.a[1] === w.b[1]) { // 석등이나 유적 모형 속으로 들어가지 않게
+          const px = w.a[0] - x, pz = w.a[1] - z, along = px * ux + pz * uz, off = Math.abs(px * uz - pz * ux), m = w.pad + .7;
+          if (off < m && along > 0) side = Math.max(0, Math.min(side, along - Math.sqrt(m * m - off * off)));
+        } else if (!w.thin) { const u = meet(w, x, z, ux * far, uz * far); if (u >= 0) side = Math.max(0, Math.min(side, far * u - 1)); }
+      }
+    }
     cam.position.x += Math.cos(cur.yaw) * side; cam.position.z += Math.sin(cur.yaw) * side;
     const turn = side ? Math.atan2(side, d + (near ? Math.hypot(near.x - pos.x, near.z - pos.z) : 11)) : 0, ct = Math.cos(turn), st = Math.sin(turn);
     cam.lookAt(cam.position.x + dir.x * ct + dir.z * st, cam.position.y + dir.y, cam.position.z + dir.z * ct - dir.x * st);
