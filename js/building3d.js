@@ -8,17 +8,17 @@ import * as T from './vendor/three-lite.js';
 export const Y0 = 10; // 기단 윗면 높이
 const rad = Math.PI / 180;
 
-const C = Object.fromEntries(Object.entries({
+export const C = Object.fromEntries(Object.entries({
   tile: 0x656b69, rib: 0x828886, ridge: 0x525856, lime: 0xd8d3c7, tileEnd: 0x8b928d,
   wood: 0x7d5844, woodDark: 0x5b4336, bracket: 0x6d8478, soffit: 0x8a7463,
   paper: 0xf3ecdb, stone: 0xc9c3b6, stoneDark: 0xa9a294, stoneLight: 0xdad5c9, pave: 0xd8d1c2,
   bronze: 0xa98d55,
 }).map(([k, v]) => [k, new T.Color(v)]));
-const tint = (c, k) => new T.Color(c.r * k, c.g * k, c.b * k);
+export const tint = (c, k) => new T.Color(c.r * k, c.g * k, c.b * k);
 
 let seed = 11;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const jitter = (c, d) => tint(c, 1 - d + rnd() * d * 2);
+export const jitter = (c, d) => tint(c, 1 - d + rnd() * d * 2);
 
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -27,7 +27,7 @@ const unit = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l,
 const UP = [0, 1, 0];
 
 // 삼각형을 모아 메시 하나로 만드는 틀
-class Mason {
+export class Mason {
   constructor() { this.p = []; this.n = []; this.c = []; }
   tri(a, b, c, k, kb = k, kc = k) {
     const n = unit(cross(add(b, a, -1), add(c, a, -1)));
@@ -73,12 +73,35 @@ class Mason {
   }
 }
 
-// 기둥 사이 한 칸: 벽, 하방·창방, 창호
-function bay(M, P, Q, y0, y1, tone, kind) {
+// 걸어 보기에서 열어 두는 문간의 치수: 기둥에서 문설주까지 m, 문지방과 문 윗선 높이 a·b
+export const doorway = (len, y0, y1) => ({ m: Math.min(2.6, len * .12), a: y0, b: y0 + (y1 - y0) * .82 });
+
+// 기둥 사이 한 칸: 벽, 하방·창방, 창호. kind가 'open'이면 문짝을 벽에 붙여 연 문간, 'wide'면 문짝을 앞으로 연 문간(문이 여럿 이어질 때), 'gap'이면 문짝 없이 뚫린 문간
+export function bay(M, P, Q, y0, y1, tone, kind) {
   const len = Math.hypot(Q[0] - P[0], Q[2] - P[2]), t = unit([Q[0] - P[0], 0, Q[2] - P[2]]), out = cross(t, UP);
   const at = (x, y, o = 0) => { const p = add(add(P, t, x), out, o); return [p[0], y, p[2]]; };
   const rect = (x1, x2, a, b, o, k, k2) => M.quad(at(x1, a, o), at(x2, a, o), at(x2, b, o), at(x1, b, o), k, k2);
   const H = y1 - y0;
+  if (kind === 'open' || kind === 'wide' || kind === 'gap') {
+    const { m, b } = doorway(len, y0, y1);
+    rect(0, m, y0, b, 0, tone, tint(tone, .8)); rect(len - m, len, y0, b, 0, tone, tint(tone, .8)); rect(0, len, b, y1, 0, tone, tint(tone, .72));
+    M.beam(at(0, y1 - 1.2), at(len, y1 - 1.2), 2, 2.4, C.wood);
+    M.beam(at(m, b + .4), at(len - m, b + .4), 1.6, 1.2, C.woodDark);
+    for (const [x, d] of [[m, 1], [len - m, -1]]) {
+      M.block(at(x, (y0 + b) / 2), t.map(v => v * .45), [0, (b - y0) / 2, 0], out.map(v => v * .8), C.woodDark);
+      if (kind === 'gap') continue;
+      const w = Math.min((len - m * 2) / 2, 8), z = at(x - d * .3, 0, .8), [f, b2] = kind === 'wide' ? [.97, .24] : [.3, .95], e = add(add(z, out, w * f), t, -d * w * b2);
+      const leaf = (u, v, lo, hi, k, o) => { const side = kind === 'wide' ? t : out, P1 = add(lerp(z, e, u), side, o), P2 = add(lerp(z, e, v), side, o); M.quad([P1[0], lo, P1[2]], [P2[0], lo, P2[2]], [P2[0], hi, P2[2]], [P1[0], hi, P1[2]], k); };
+      const lo = y0 + .4, hi = b - .3, foot = lo + (hi - lo) * .3;
+      leaf(0, 1, lo, hi, C.woodDark, 0);
+      for (const o of [.12, -.12]) {
+        leaf(.08, .92, lo + .3, foot, C.wood, o); leaf(.08, .92, foot + .4, hi - .4, C.paper, o);
+        for (const u of [.29, .5, .71]) leaf(u - .02, u + .02, foot + .4, hi - .4, C.woodDark, o * 1.8);
+        for (const v of [.33, .66]) leaf(.08, .92, foot + (hi - foot) * v - .12, foot + (hi - foot) * v + .12, C.woodDark, o * 1.8);
+      }
+    }
+    return;
+  }
   rect(0, len, y0, y1, 0, tone, tint(tone, .72)); // 처마 밑은 조금 어둡게
   M.beam(at(0, y0 + .8), at(len, y0 + .8), 1.6, 1.6, C.wood);
   M.beam(at(0, y1 - 1.2), at(len, y1 - 1.2), 2, 2.4, C.wood);
@@ -95,7 +118,7 @@ function bay(M, P, Q, y0, y1, tone, kind) {
   if (door) rect(x1 + w / 2 - .5, x1 + w / 2 + .5, a, b, .75, C.woodDark);
 }
 
-function column(M, p, y0, y1, r) {
+export function column(M, p, y0, y1, r) {
   M.cyl(p[0], y0 - .4, p[2], r * 1.5, r * 1.7, 1.2, C.stoneLight);
   M.cyl(p[0], y0, p[2], r * .9, r, y1 - y0, C.wood);
 }
@@ -166,11 +189,22 @@ export function gableRoof(M, { q, per, in: rIn, out: rOut, a1, a2, y, rise, lift
   }
 }
 
-const polar = (r, y, a) => [r * Math.sin(a * rad), y, -r * Math.cos(a * rad)];
+export const polar = (r, y, a) => [r * Math.sin(a * rad), y, -r * Math.cos(a * rad)];
 
-// 고리 건물 한 채
-function wing({ r1, r2, a1, a2, h, rise, tone, front }) {
-  const M = new Mason(), g = .6, ri = r1 + 5, ro = r2 - 5, y0 = Y0 + 2.4, t = Y0 + h, wt = t + 4, s = a1 + g, e = a2 - g;
+// 고리 건물 한 채의 뼈대 치수. sides는 바깥벽과 안벽이고, at(i)는 i번째 기둥 자리입니다.
+export function wingPlan({ r1, r2, a1, a2, h }) {
+  const g = .6, ri = r1 + 5, ro = r2 - 5, y0 = Y0 + 2.4, t = Y0 + h, wt = t + 4, s = a1 + g, e = a2 - g, rows = h >= 48 ? 2 : 1, top = t - 3;
+  const sides = [[ro, 1], [ri, -1]].map(([w, sgn]) => {
+    let n = Math.max(3, Math.round((e - s) * rad * w / 21)); if (n % 2 === 0) n++;
+    const ang = i => sgn < 0 ? s + (e - s) * i / n : e - (e - s) * i / n; // 바깥을 보고 왼쪽에서 오른쪽으로
+    return { w, sgn, n, ang, at: i => polar(w, 0, ang(i)) };
+  });
+  return { ri, ro, y0, wt, s, e, rows, top, y: k => y0 + (top - y0) * k / rows, sides };
+}
+
+// 고리 건물 한 채. open은 걸어 보기에서 활짝 여는 문입니다: { out: 바깥벽 가운데에서 좌우 몇 칸, in: 안벽 }
+function wing({ r1, r2, a1, a2, h, rise, tone, front, open }) {
+  const M = new Mason(), { ri, ro, y0, wt, s, e, rows, top, y, sides } = wingPlan({ r1, r2, a1, a2, h });
   const n0 = Math.max(6, Math.ceil((e - s) / 3));
   for (let i = 0; i < n0; i++) { // 낮은 기단
     const a = s + (e - s) * i / n0, b = s + (e - s) * (i + 1) / n0;
@@ -179,13 +213,11 @@ function wing({ r1, r2, a1, a2, h, rise, tone, front }) {
       M.quad(polar(w + d, y0, a), polar(w + d, y0, b), polar(w, y0, b), polar(w, y0, a), C.stoneLight);
     }
   }
-  const rows = h >= 48 ? 2 : 1, top = t - 3, y = k => y0 + (top - y0) * k / rows;
-  for (const [w, sgn] of [[ro, 1], [ri, -1]]) {
-    let n = Math.max(3, Math.round((e - s) * rad * w / 21)); if (n % 2 === 0) n++;
-    const ang = i => sgn < 0 ? s + (e - s) * i / n : e - (e - s) * i / n, P = i => polar(w, 0, ang(i)); // 바깥을 보고 왼쪽에서 오른쪽으로
+  for (const { sgn, n, ang, at: P } of sides) {
+    const opened = open ? open[sgn > 0 ? 'out' : 'in'] : -1;
     for (let i = 0; i < n; i++) {
-      const A = P(i), B = P(i + 1), mid = i === (n - 1) / 2;
-      for (let k = 0; k < rows; k++) bay(M, A, B, y(k), y(k + 1), tone, k === 0 && (mid || (front && sgn > 0 && Math.abs(i - (n - 1) / 2) <= 1)) ? 'door' : 'window');
+      const A = P(i), B = P(i + 1), off = Math.abs(i - (n - 1) / 2), mid = off === 0;
+      for (let k = 0; k < rows; k++) bay(M, A, B, y(k), y(k + 1), tone, k === 0 && off <= opened ? (opened ? 'wide' : 'open') : k === 0 && (mid || (front && sgn > 0 && off <= 1)) ? 'door' : 'window');
       M.quad([A[0], top, A[2]], [B[0], top, B[2]], [B[0], wt, B[2]], [A[0], wt, A[2]], C.bracket, tint(C.bracket, .7));
     }
     for (let i = 0; i <= n; i++) {
@@ -205,7 +237,7 @@ function wing({ r1, r2, a1, a2, h, rise, tone, front }) {
 }
 
 // 정사각형 평면의 네 면을 돌려 가며 만듦
-const turn = (p, s) => s === 0 ? p : s === 1 ? [p[2], p[1], -p[0]] : s === 2 ? [-p[0], p[1], -p[2]] : [-p[2], p[1], p[0]];
+export const turn = (p, s) => s === 0 ? p : s === 1 ? [p[2], p[1], -p[0]] : s === 2 ? [-p[0], p[1], -p[2]] : [-p[2], p[1], p[0]];
 
 function towerRoof(M, y, w, e, top, rise, lift) {
   const S = 6, h = (x, z) => { const s = (e - z) / (e - top); return y + 1.4 + rise * Math.pow(Math.max(0, s), 1.35) + lift * (1 - s) ** 2 * Math.abs(x / z) ** 3.2; };
@@ -236,7 +268,7 @@ function towerRoof(M, y, w, e, top, rise, lift) {
   }
 }
 
-function tower(tone) {
+function tower(tone, open) {
   const M = new Mason();
   // 2단 석조 기단과 네 방향 계단
   for (const [half, y, h] of [[57, Y0, 5], [52, Y0 + 5, 4]]) {
@@ -254,7 +286,7 @@ function tower(tone) {
     }
     for (const x of [-9, 9]) M.beam(turn([x, Y0 + 8.6, 52], s), turn([x, Y0 + .6, 68], s), 1.8, 1.8, C.stoneDark);
   }
-  let y = Y0 + 9;
+  let y = Y0 + 9, ground = 0;
   for (let i = 0; i < 9; i++) {
     const w = 42 - i * 2.75, nw = i < 8 ? w - 2.75 : 2, h = 17 - i * .75, r = i < 8 ? 10 - i * .3 : 17;
     if (i) { // 난간을 두른 툇마루
@@ -270,7 +302,7 @@ function tower(tone) {
     for (let s = 0; s < 4; s++) {
       for (let k = 0; k < 7; k++) {
         const off = Math.abs(k - 3), A = turn([-w + d * k, 0, w], s), B = turn([-w + d * (k + 1), 0, w], s);
-        bay(M, A, B, y, beam, tone, off === 0 ? 'door' : i && off === 3 ? 'wall' : 'window');
+        bay(M, A, B, y, beam, tone, open && !i && off === 0 ? 'open' : off === 0 ? 'door' : i && off === 3 ? 'wall' : 'window');
         M.quad([A[0], beam, A[2]], [B[0], beam, B[2]], [B[0], y1 + 2.4, B[2]], [A[0], y1 + 2.4, A[2]], C.bracket, tint(C.bracket, .65));
         column(M, A, y, beam, 1.25 - i * .04);
       }
@@ -284,6 +316,7 @@ function tower(tone) {
     y = y1;
     towerRoof(M, y, w, w + 14 - i * .55, i < 8 ? nw + 3 : 3, r, 5 - i * .2);
     y += r + 1;
+    if (!i) ground = M.p.length / 3;
   }
   // 상륜부: 노반, 복발, 앙화, 보륜 아홉, 보개, 보주
   const b = C.bronze, ball = (r, yy) => M.geo(new T.SphereGeometry(r, 16, 10).translate(0, yy, 0), b);
@@ -296,7 +329,8 @@ function tower(tone) {
   for (let i = 0; i < 4; i++) { const t = i * Math.PI / 4; M.block([0, y + 47.4, 0], [Math.cos(t) * 2.6, 0, Math.sin(t) * 2.6], [0, 1.6, 0], [-Math.sin(t) * .2, 0, Math.cos(t) * .2], b); }
   ball(1.7, y + 51.4); ball(2.2, y + 55.4);
   M.geo(new T.ConeGeometry(1.1, 3, 12).translate(0, y + 58.4, 0), b);
-  return M.mesh();
+  const m = M.mesh(); m.userData.ground = ground; // 기단과 1층까지의 꼭짓점 수(탑 안에서는 여기까지만 그림)
+  return m;
 }
 
 // 둥근 큰 기단: 돌을 두 단으로 쌓고 남쪽에 계단
@@ -346,15 +380,20 @@ export function mainGate(z) {
 }
 
 // 건물 전체. rooms는 [{ id, ring: 'c'|'i'|'o', a1, a2, zone }], tones는 구역별 벽 색입니다.
+// open은 문을 열어 둘 방입니다(걸어 보기에서만 씀). 예: { museum: true, lobby: { out: 1, in: 0 } }
 const SIZE = { ops: [56, 34], era: [64, 28], lab: [42, 30], sup: [34, 28], lobby: [58, 38] };
-export function build(rooms, tones) {
+export function wingSize({ id, ring, a1, a2, zone }) {
+  const [h, rise] = SIZE[id] || SIZE[zone], [r1, r2] = ring === 'i' ? [88, 158] : [178, id === 'lobby' ? 300 : 288];
+  return { r1, r2, a1, a2, h, rise };
+}
+export function build(rooms, tones, open = {}) {
   const group = new T.Group(), meshes = {}, height = {};
   const base = plinth(); group.add(base);
-  for (const { id, ring, a1, a2, zone } of rooms) {
-    const tone = new T.Color(tones[zone]);
-    if (ring === 'c') { meshes[id] = tower(tone); height[id] = 303; } else {
-      const [h, rise] = SIZE[id] || SIZE[zone], [r1, r2] = ring === 'i' ? [88, 158] : [178, id === 'lobby' ? 300 : 288];
-      meshes[id] = wing({ r1, r2, a1, a2, h, rise, tone, front: id === 'lobby' }); height[id] = Y0 + h + rise;
+  for (const room of rooms) {
+    const { id, ring, zone } = room, tone = new T.Color(tones[zone]);
+    if (ring === 'c') { meshes[id] = tower(tone, open[id]); height[id] = 303; } else {
+      const size = wingSize(room);
+      meshes[id] = wing({ ...size, tone, front: id === 'lobby', open: open[id] }); height[id] = Y0 + size.h + size.rise;
     }
     group.add(meshes[id]);
   }
