@@ -8,7 +8,7 @@ GitHub Pages로 배포하며, 자료 저장은 Firebase(프로젝트 `korean-his
 - `about.html` 연구소 소개: 개요, 조직도, 구성원 등급, 로드맵, 정관 초안
 - `translation.html` 한문 번역실 (예문 4편, 실시간 번역은 서버 연결 후)
 - `tools.html` 연구 도구 목록
-- `museum.html` 유물 전시관(중정 전시관): `data/artifacts.json`의 시대별 대표 유물 21점을 카드·지도·연표로 보여 줌. 사진은 `img/artifacts/`에 자유 이용 자료만 줄여 넣고 출처를 페이지에 표시
+- `museum.html` 유물 전시관(중정 전시관): `data/artifacts.json`의 시대별 대표 유물 21점을 카드·지도·연표로 보여 줌. 사진은 `img/artifacts/`에 자유 이용 자료만 줄여 넣고 출처를 페이지에 표시. 항목에 `model3d`(Sketchfab 모델 uid, 저작자, 라이선스)가 있으면 상세 창에서 3D 뷰어를 띄움(국가유산청 KHS_Asset CC BY, 클리블랜드 미술관 CC0)
 - `library.html` 도서관·사료관: `data/sources.json`(역사 사이트 20곳의 소개·대표 자료 요약과 링크)을 목록으로 보여 줌
 
 ## Firebase
