@@ -2,16 +2,8 @@
 // Firestore의 artifacts 컬렉션에 자료가 있으면 같은 id끼리 덮어쓰거나 새로 더합니다.
 // 문서 형식은 data/artifacts.json의 항목과 같습니다. (hidden: true 이면 숨김, featured: true 이면 이달의 유물)
 import { firebaseConfig } from './firebase-config.js';
+import { ERAS, ERA, ec, esc, detail } from './artifact-view.js';
 
-const ERAS = [
-  ['ancient', '고대 전시실', '고조선부터 삼국·가야·남북국시대까지'],
-  ['goryeo', '고려 전시실', '청자와 대장경, 금속활자의 시대'],
-  ['joseon', '조선 전시실', '훈민정음과 기록, 과학과 지도의 시대'],
-  ['modern', '근현대 전시실', '개항과 대한제국, 독립운동의 시대'],
-];
-const ERA = Object.fromEntries(ERAS.map(e => [e[0], e]));
-const ec = e => `var(--e-${e})`;
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const $ = id => document.getElementById(id);
 
 // 이달의 유물 해설 (예시 글)
@@ -124,31 +116,11 @@ function renderCredits() {
 
 function open(id) {
   const it = ITEMS.find(i => i.id === id); if (!it) return;
-  const facts = [['시대', it.period], ['지정', it.grade], ['출토·제작', it.place], ['소장', it.holder]].filter(f => f[1]);
-  const tr = it.inscr ? `<div class="inscr"><div class="mut" style="font-size:13px;font-weight:700">원문 (${esc(it.inscr.where || '')})</div>
-      <div class="o" lang="zh-Hant">${esc(it.inscr.orig)}</div><div class="t">${esc(it.inscr.ko)}</div>
-      <a href="translation.html?text=${encodeURIComponent(it.inscr.orig.replace(/\s+/g, ''))}">한문 번역실에서 읽기 →</a></div>` : '';
-  $('dbody').innerHTML = `<button class="x" type="button" aria-label="닫기" data-close>×</button>
-    ${it.model3d ? `<div class="v3" id="v3"></div>` : ''}
-    <figure>${it.img ? `<img src="${esc(it.img.src)}" alt="${esc(it.name)}" decoding="async">
-      <figcaption>사진: ${esc(it.img.by)} · ${esc(it.img.lic)} · <a href="${esc(it.img.page)}" target="_blank" rel="noopener">출처 보기</a></figcaption>`
-      : `<div class="empty"><div><b>□</b>사진 준비 중<br>사용 조건을 확인할 수 있는 사진을 찾는 중입니다</div></div>`}</figure>
-    <div class="bd" style="--ec:${ec(it.era)}"><p class="k">${esc(ERA[it.era]?.[1] || '')}</p><h3 id="dt">${esc(it.name)}</h3>
-    ${it.alt ? `<p class="alt2">${esc(it.alt)}</p>` : ''}
-    <dl class="facts">${facts.map(f => `<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
-    <p style="margin:0">${esc(it.desc)}</p>${tr}
-    <div class="acts">${typeof it.lat === 'number' ? '<button type="button" data-go="map">지도에서 보기</button>' : ''}<button type="button" data-go="timeline">연표에서 보기</button></div></div>`;
-  if (it.model3d) show3d(it.id); // 3D가 있으면 창을 열자마자 바로 3D 뷰어를 띄움
+  $('dbody').innerHTML = detail(it, `${typeof it.lat === 'number' ? '<button type="button" data-go="map">지도에서 보기</button>' : ''}<button type="button" data-go="timeline">연표에서 보기</button>`);
   const d = $('dlg');
   if (!d.open) d.showModal();
   d.querySelector('.dlg').scrollTop = 0;
   try { history.replaceState(null, '', '#a-' + id); } catch (e) {}
-}
-function show3d(id) {
-  const it = ITEMS.find(i => i.id === id), m = it && it.model3d; if (!m) return;
-  const src = `https://sketchfab.com/models/${encodeURIComponent(m.uid)}/embed?autostart=1&ui_theme=dark&ui_infos=0&ui_watermark_link=0&ui_help=0&ui_settings=0&ui_vr=0&ui_ar=0&dnt=1`;
-  $('v3').innerHTML = `<div class="v3h${m.same ? '' : ' cmp'}"><b>${m.same ? '3D' : '비교 3D'}</b>${esc(m.label || '')}<br><small>손가락으로 돌리고, 두 손가락으로 벌려 확대해요.</small></div><div class="v3f"><iframe title="${esc(m.title)} 3D 모델" src="${src}" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe></div>
-    <div class="v3c">3D: ${esc(m.title)} · 모델: ${esc(m.by)} · ${esc(m.lic)} · <a href="${esc(m.page)}" target="_blank" rel="noopener">Sketchfab에서 보기</a></div>`;
 }
 function close() { const d = $('dlg'); if (d.open) d.close(); }
 $('dlg').addEventListener('close', () => { try { history.replaceState(null, '', location.pathname); } catch (e) {} });

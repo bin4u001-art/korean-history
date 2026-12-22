@@ -1,8 +1,8 @@
 // 걸어 보기에서 들어가는 내부(로비, 조선관 통로, 탑 1층)와 현판, 그리고 벽 충돌·바닥 높이·장소 이름을 맡습니다.
-// 로비의 가구 배치와 색은 추정입니다. 넓게 보이도록 안기둥은 세우지 않았습니다(사용자 요청). 탑 1층에는 가운데 심주 하나만 두었고,
-// 황룡사 터에서 확인된 사방 7칸의 안기둥 자리는 생략했습니다.
+// 로비의 가구 배치와 색은 추정입니다. 넓게 보이도록 내부에는 기둥을 세우지 않았습니다(사용자 요청).
+// 황룡사 터에서 확인된 탑 1층의 안기둥 자리와 가운데 심주도 생략했고, 벽 바깥 기둥이 안으로 드러나지 않게 안벽을 조금 들여 세웠습니다.
 import * as T from './vendor/three-lite.js';
-import { Mason, C, tint, jitter, polar, turn, bay, column, doorway, wingPlan, wingSize, Y0 } from './building3d.js';
+import { Mason, C, tint, jitter, polar, turn, bay, doorway, wingPlan, wingSize, Y0 } from './building3d.js';
 
 export const OPEN = { museum: true, lobby: { out: 1, in: 0 }, joseon: { out: 0, in: 0 } }; // 문을 열어 둔 곳
 const F = Y0 + 2.4, TF = Y0 + 9; // 고리 건물 바닥, 탑 바닥
@@ -43,10 +43,16 @@ function coffer(M, a, b, c, d) {
   M.quad(...m, K.flower);
 }
 
-// 안쪽에서 본 벽 한 칸
-function innerBay(M, A, B, y0, y1, tone, kind) {
-  const l = Math.hypot(B[0] - A[0], B[2] - A[2]), n = [-(A[2] - B[2]) / l * .4, 0, (A[0] - B[0]) / l * .4];
-  bay(M, [B[0] + n[0], 0, B[2] + n[2]], [A[0] + n[0], 0, A[2] + n[2]], y0, y1, tone, kind);
+// 안쪽에서 본 벽 한 칸. A, B는 바깥벽의 기둥 자리, a, b는 안으로 들인 자리. 문간이면 두 벽 사이를 문틀로 막음
+const INSET = 2.6; // 바깥 기둥이 가려지는 깊이
+const inward = (p, sgn) => { const l = Math.hypot(p[0], p[2]), k = 1 - sgn * INSET / l; return [p[0] * k, 0, p[2] * k]; };
+function innerBay(M, A, B, a, b, y0, y1, tone, kind) {
+  bay(M, b, a, y0, y1, tone, kind);
+  if (kind !== 'gap') return;
+  const at = (P, Q, side) => { const l = Math.hypot(Q[0] - P[0], Q[2] - P[2]), { m } = doorway(l, y0, y1), t = side ? 1 - m / l : m / l; return [P[0] + (Q[0] - P[0]) * t, P[2] + (Q[2] - P[2]) * t]; };
+  const top = doorway(1, y0, y1).b, q = [0, 1].map(k => [at(A, B, k), at(a, b, k)]);
+  for (const [o, i] of q) M.quad([o[0], y0, o[1]], [i[0], y0, i[1]], [i[0], top, i[1]], [o[0], top, o[1]], C.wood);
+  const [[o0, i0], [o1, i1]] = q; M.quad([o0[0], top, o0[1]], [o1[0], top, o1[1]], [i1[0], top, i1[1]], [i0[0], top, i0[1]], C.woodDark);
 }
 
 const step = (M, z, w, d) => M.box(0, Y0, z, w, 1.2, d, C.stoneLight);
@@ -69,12 +75,11 @@ function lobby(plan, walls) {
   }
   for (const { sgn, n, at } of sides) for (let i = 0; i < n; i++) {
     const off = Math.abs(i - (n - 1) / 2);
-    for (let k = 0; k < plan.rows; k++) innerBay(M, at(i), at(i + 1), y(k), y(k + 1), K.plaster, k ? 'window' : off <= OPEN.lobby[sgn > 0 ? 'out' : 'in'] ? 'gap' : 'window');
+    for (let k = 0; k < plan.rows; k++) innerBay(M, at(i), at(i + 1), inward(at(i), sgn), inward(at(i + 1), sgn), y(k), y(k + 1), K.plaster, k ? 'window' : off <= OPEN.lobby[sgn > 0 ? 'out' : 'in'] ? 'gap' : 'window');
   }
-  // 옆벽: 흰 벽에 기둥과 인방
+  // 옆벽: 흰 벽에 인방
   for (const [a, d] of [[s, .25], [e, -.25]]) {
     M.quad(polar(ri, F, a + d), polar(ro, F, a + d), polar(ro, ceil, a + d), polar(ri, ceil, a + d), K.plaster, tint(K.plaster, .8));
-    for (const r of [ri, ro]) column(M, polar(r, 0, a + d * 1.6), F, ceil, 1.4); // 모서리 기둥만
     for (const h of [F + 1, y(1) - 1, ceil - 3]) M.beam(polar(ri, h, a + d * 1.4), polar(ro, h, a + d * 1.4), 1.4, 2, C.wood);
   }
   // 옆벽에서 옆벽까지 건너지르는 들보
@@ -130,7 +135,7 @@ function passage(plan, walls) {
     const lo = p => [p[0], ceil - .9, p[2]]; M.beam(lo(W(a)), lo(E(a)), 1.6, 2, C.wood);
   }
   for (const [s, z] of [[inn, ri], [out, ro]]) { // 안쪽에서 본 문 윗벽
-    const i = (s.n - 1) / 2; innerBay(M, s.at(i), s.at(i + 1), F, y1, K.plaster, 'gap');
+    const i = (s.n - 1) / 2; innerBay(M, s.at(i), s.at(i + 1), inward(s.at(i), s.sgn), inward(s.at(i + 1), s.sgn), F, y1, K.plaster, 'gap');
     step(M, z + s.sgn * 4.4, 20, 3.6);
   }
   const lamps = [[0, 32, ri + 15], [0, 32, ro - 15]];
@@ -139,8 +144,8 @@ function passage(plan, walls) {
   return { mesh: M.mesh(), ceil: ceil - 2.2 };
 }
 
-function towerHall(walls) {
-  const M = new Mason(), d = TW * 2 / 7, ceil = 35.2;
+function towerHall(walls, items) {
+  const M = new Mason(), W = TW - INSET, d = TW * 2 / 7, e = W * 2 / 7, ceil = 35.2;
   for (let i = 0; i < 14; i++) for (let j = 0; j < 14; j++) {
     const x = -TW + i * 6, z = -TW + j * 6;
     M.quad([x, TF + .06, z], [x, TF + .06, z + 6], [x + 6, TF + .06, z + 6], [x + 6, TF + .06, z], jitter((i + j) % 2 ? K.brick : K.brick2, .05));
@@ -150,21 +155,75 @@ function towerHall(walls) {
   for (let s = 0; s < 4; s++) {
     for (let k = 0; k < 7; k++) {
       const A = turn([-TW + d * k, 0, TW], s), B = turn([-TW + d * (k + 1), 0, TW], s);
-      innerBay(M, A, B, TF, TBEAM, K.plaster, k === 3 ? 'gap' : 'window');
-      const i = turn([0, 0, -.5], s);
-      M.quad([A[0] + i[0], TBEAM, A[2] + i[2]], [B[0] + i[0], TBEAM, B[2] + i[2]], [B[0] + i[0], ceil, B[2] + i[2]], [A[0] + i[0], ceil, A[2] + i[2]], K.panel, K.panelDark);
+      const P = turn([-W + e * k, 0, W], s), Q = turn([-W + e * (k + 1), 0, W], s);
+      innerBay(M, A, B, P, Q, TF, TBEAM, K.plaster, k === 3 ? 'gap' : 'window');
+      M.quad([P[0], TBEAM, P[2]], [Q[0], TBEAM, Q[2]], [Q[0], ceil, Q[2]], [P[0], ceil, P[2]], K.panel, K.panelDark);
     }
   }
-  // 심초석과 심주
-  M.box(0, TF, 0, 8.4, .9, 8.4, C.stoneDark); M.box(0, TF + .9, 0, 7.4, .6, 7.4, C.stoneLight);
-  M.cyl(0, TF + 1.5, 0, 2, 2.2, ceil - TF - 1.5, C.wood, 16);
-  for (const h of [3, 13]) M.cyl(0, TF + h, 0, 2.35, 2.35, .7, C.bronze, 16);
-  walls.push({ a: [-2.4, 0], b: [2.4, 0], pad: 4, lo: TF, hi: ceil });
+  const shows = exhibits(M, items, walls);
   const lamps = [];
-  for (const x of [-24, 0, 24]) for (const z of [-24, 0, 24]) if (x || z) lamps.push([x, 30.4, z]);
+  for (const q of [10, 24]) for (const x of [-q, q]) for (const z of [-q, q]) lamps.push([x, 30.4, z]); // 문 위 현판을 가리지 않는 자리
   warm(M, lamps, .74, 16);
   for (const l of lamps) lantern(M, l, ceil, .8);
-  return { mesh: M.mesh(), ceil: ceil - 2 };
+  return { mesh: M.mesh(), ceil: ceil - 2, shows };
+}
+
+// ── 유물 전시대: 벽마다 한 시대. 들어와서 왼쪽부터 시계 방향으로 고대, 고려, 조선, 근현대 ──
+const SIDE = { ancient: 3, goryeo: 2, joseon: 1, modern: 0 }; // turn()의 면 번호: 0 남, 1 동, 2 북, 3 서
+const HALLS = { ancient: '고대 전시실', goryeo: '고려 전시실', joseon: '조선 전시실', modern: '근현대 전시실' };
+const BOARD = { ancient: 0x8a5a2b, goryeo: 0x3f7f74, joseon: 0x3d5a8a, modern: 0x9a3b3b }; // css/artifact.css의 시대 색
+const SX = [-29.5, -20, -10.5, 10.5, 20, 29.5], SZ = 35.5, PW = 7.4, PH = 6.6; // 놓는 자리, 벽 앞 위치, 사진 칸 크기
+function exhibits(M, items, walls) {
+  const shows = [];
+  for (const era in SIDE) {
+    const s = SIDE[era], tone = new T.Color(BOARD[era]), at = (x, y, z) => turn([x, TF + y, z], s), v = (x, y, z) => turn([x, y, z], s);
+    // 안을 보고 섰을 때 왼쪽부터 오래된 순서
+    items.filter(i => i.era === era).sort((a, b) => (a.year ?? 0) - (b.year ?? 0)).slice(0, SX.length).forEach((item, i) => {
+      const x = SX[SX.length - 1 - i];
+      M.block(at(x, .35, SZ), v(4, 0, 0), [0, .35, 0], v(0, 0, 1.7), C.woodDark);
+      M.block(at(x, 1.35, SZ), v(3.8, 0, 0), [0, .65, 0], v(0, 0, 1.4), K.plaster);
+      M.block(at(x, 2.1, SZ), v(4, 0, 0), [0, .12, 0], v(0, 0, 1.6), C.wood);
+      M.block(at(x, 6, SZ + .3), v(4, 0, 0), [0, 3.8, 0], v(0, 0, .3), tone);
+      for (const [dx, dy, w, h] of [[0, 3.8, 4.1, .16], [-4, 0, .16, 3.8], [4, 0, .16, 3.8]]) M.block(at(x + dx, 6 + dy, SZ + .2), v(w, 0, 0), [0, h, 0], v(0, 0, .5), C.woodDark);
+      const a = v(x - 4, 0, SZ), b = v(x + 4, 0, SZ), n = v(0, 0, -1), c = at(x, 5.9, SZ - .06), l = at(x, 1.35, SZ - 1.46);
+      walls.push({ a: [a[0], a[2]], b: [b[0], b[2]], pad: 1.8, lo: TF, hi: TF + 10 });
+      shows.push({ item, x: c[0], z: c[2], y: c[1], n: [n[0], n[2]], label: l });
+    });
+  }
+  return shows;
+}
+
+// 유물 사진: 한 장의 큰 그림에 모아 한 번에 그림. 탑에 가까이 갔을 때 load()로 받음
+function photos(shows) {
+  const cols = 5, rows = Math.max(1, Math.ceil(shows.length / cols)), cw = 408, ch = 364, cv = document.createElement('canvas');
+  cv.width = cols * cw; cv.height = rows * ch;
+  const g = cv.getContext('2d'), P = [], N = [], U = [], tex = new T.CanvasTexture(cv);
+  tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+  const cell = i => [i % cols * cw, Math.floor(i / cols) * ch];
+  const note = (i, text) => { const [x, y] = cell(i); g.font = '600 30px "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif'; g.fillStyle = '#ffffffc0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x + cw / 2, y + ch / 2); };
+  shows.forEach((s, i) => {
+    const [x, y] = cell(i); g.fillStyle = '#' + BOARD[s.item.era].toString(16).padStart(6, '0'); g.fillRect(x, y, cw, ch);
+    note(i, s.item.img ? '사진을 불러오는 중' : '사진 준비 중');
+    const [nx, nz] = s.n, r = [nz, -nx], v = (a, b) => [s.x + r[0] * PW / 2 * a, s.y + PH / 2 * b, s.z + r[1] * PW / 2 * a];
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { P.push(...v(a, b)); N.push(nx, 0, nz); U.push((x + (a < 0 ? 1 : cw - 1)) / cv.width, 1 - (y + (b < 0 ? ch - 1 : 1)) / cv.height); }
+  });
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('normal', new T.BufferAttribute(new Float32Array(N), 3)); geo.setAttribute('uv', new T.BufferAttribute(new Float32Array(U), 2));
+  const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex }));
+  let started = false;
+  async function load(done) {
+    if (started) return; started = true;
+    await Promise.all(shows.map(async ({ item }, i) => {
+      if (!item.img) return;
+      const [x, y] = cell(i), im = new Image(); im.src = item.img.src;
+      try { await im.decode(); } catch { return; }
+      const w = im.naturalWidth || 900, h = im.naturalHeight || 600, k = Math.min((cw - 28) / w, (ch - 28) / h), dw = w * k, dh = h * k, dx = x + (cw - dw) / 2, dy = y + (ch - dh) / 2;
+      g.fillStyle = '#' + BOARD[item.era].toString(16).padStart(6, '0'); g.fillRect(x, y, cw, ch);
+      g.fillStyle = '#fff'; g.fillRect(dx - 5, dy - 5, dw + 10, dh + 10); g.drawImage(im, dx, dy, dw, dh);
+    }));
+    tex.needsUpdate = true; done();
+  }
+  return { mesh, load };
 }
 
 // 회랑의 석등
@@ -203,7 +262,7 @@ function signs(list) {
   return new T.Mesh(geo, new T.MeshLambertMaterial({ map: tex, emissive: 0x2a2a28 }));
 }
 
-export function interior(rooms) {
+export function interior(rooms, items = []) {
   const walls = [], plaques = [], group = new T.Group(), plans = {}, doors = [];
   const seg = (a, b, pad, lo, hi, more) => walls.push({ a: [a[0], a[a.length - 1]], b: [b[0], b[b.length - 1]], pad, lo, hi, ...more });
   const arc = (r, a1, a2, n, ...rest) => { for (let i = 0; i < n; i++) seg(polar(r, 0, a1 + (a2 - a1) * i / n), polar(r, 0, a1 + (a2 - a1) * (i + 1) / n), ...rest); };
@@ -241,7 +300,7 @@ export function interior(rooms) {
   for (let s = 0; s < 4; s++) {
     for (let k = 0; k < 7; k++) {
       const A = turn([-TW + d * k, 0, TW], s), B = turn([-TW + d * (k + 1), 0, TW], s);
-      if (k === 3) gate(A, B, TF, TBEAM, .6, 60); else seg(A, B, 1.2, 0, 60);
+      if (k === 3) { gate(A, B, TF, TBEAM, .6, 60); gate(turn([-TW + d * k, 0, TW - INSET], s), turn([-TW + d * (k + 1), 0, TW - INSET], s), TF, TBEAM, .6, 60); } else seg(A, B, 2.8, 0, 60);
     }
     for (const m of [-1, 1]) {
       seg(turn([m * 9.3, 0, 54.5], s), turn([m * 54.5, 0, 54.5], s), 2.4, 0, TF, { edge: true });
@@ -259,10 +318,13 @@ export function interior(rooms) {
   seg([-14, 371], [14, 371], 0, 30, 60, { lintel: true });
   plaques.push({ text: '한국사 연구소', p: [0, 33.6, 380], n: [0, 1], h: 6 });
 
-  const halls = { lobby: lobby(plans.lobby, walls), joseon: passage(plans.joseon, walls), museum: towerHall(walls) };
+  const halls = { lobby: lobby(plans.lobby, walls), joseon: passage(plans.joseon, walls), museum: towerHall(walls, items) }, shows = halls.museum.shows;
+  for (const era in SIDE) { const s = SIDE[era], n = turn([0, 0, -1], s); plaques.push({ text: HALLS[era], p: turn([0, TF + 14.2, TW - INSET - 1.6], s), n: [n[0], n[2]], h: 2.3 }); }
+  for (const s of shows) plaques.push({ text: s.item.short || s.item.name, p: s.label, n: s.n, h: 1.1 });
+  const pics = photos(shows);
   const inY = F + (plans.lobby.y(1) - F) * .91;
-  plaques.push({ text: '회랑·전시관 가는 길', p: [0, inY, plans.lobby.ri + 2], n: [0, 1], h: 4.6 }, { text: '나가는 문', p: [0, inY, plans.lobby.ro - 3.4], n: [0, -1], h: 4.6 });
-  group.add(halls.lobby.mesh, halls.joseon.mesh, halls.museum.mesh, stoneLamps(walls), signs(plaques));
+  plaques.push({ text: '회랑·전시관 가는 길', p: [0, inY, plans.lobby.ri + INSET + 1.8], n: [0, 1], h: 4.6 }, { text: '나가는 문', p: [0, inY, plans.lobby.ro - INSET - 1.8], n: [0, -1], h: 4.6 });
+  group.add(halls.lobby.mesh, halls.joseon.mesh, halls.museum.mesh, stoneLamps(walls), signs(plaques), pics.mesh);
 
   // ── 바닥 높이 ──
   const ramp = (v, a, b, ya, yb) => ya + (yb - ya) * Math.min(1, Math.max(0, (v - a) / (b - a)));
@@ -294,5 +356,14 @@ export function interior(rooms) {
     return z > 371 ? { id: 'outside', name: '정문 앞' } : { id: 'yard', name: '앞마당' };
   }
   const nearDoor = (x, z) => doors.find(q => Math.hypot(q.x - x, q.z - z) < 13);
-  return { group, walls, floorAt, placeAt, nearDoor, halls };
+  // 바로 앞에 선 유물. 여럿이면 바라보는 쪽(yaw)을 고름
+  function nearShow(x, z, yaw) {
+    let best = null, low = Infinity;
+    if (Math.max(Math.abs(x), Math.abs(z)) < TW) for (const s of shows) { 
+      const dx = s.x - x, dz = s.z - z, q = Math.hypot(dx, dz); if (q > 11.5) continue;
+      const score = q * (1.7 - (Math.sin(yaw) * dx - Math.cos(yaw) * dz) / (q || 1)); if (score < low) { low = score; best = s; }
+    }
+    return best;
+  }
+  return { group, walls, floorAt, placeAt, nearDoor, nearShow, halls, shows, pics };
 }
