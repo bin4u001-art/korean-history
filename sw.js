@@ -1,15 +1,15 @@
 // 한국사 연구소 서비스 워커: 앱 설치와 오프라인 열람을 맡습니다.
 // 사이트 파일은 늘 인터넷에서 먼저 받고(새 내용이 바로 보임), 끊겼거나 너무 느리면 저장해 둔 것을 보여 줍니다.
 // 기본 파일(CORE)에 새 페이지나 스크립트를 더하면 VERSION도 올려 주세요.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CORE_CACHE = `khi-core-${VERSION}`;
 const RUNTIME_CACHE = `khi-runtime-${VERSION}`;
 const SLOW_MS = 4000;
 
 const CORE = [
-  './', 'index.html', 'about.html', 'translation.html', 'museum.html', 'library.html', 'tools.html', 'offline.html',
+  './', 'index.html', 'about.html', 'translation.html', 'museum.html', 'library.html', 'tools.html', 'walk.html', 'offline.html',
   'css/nav.css',
-  'js/nav.js', 'js/pwa.js', 'js/notices.js', 'js/museum.js', 'js/plan3d.js', 'js/building3d.js', 'js/firebase-config.js', 'js/vendor/three-lite.js',
+  'js/nav.js', 'js/pwa.js', 'js/notices.js', 'js/museum.js', 'js/plan3d.js', 'js/building3d.js', 'js/garden3d.js', 'js/interior3d.js', 'js/seonbi3d.js', 'js/walk.js', 'js/firebase-config.js', 'js/vendor/three-lite.js',
   'data/artifacts.json', 'data/sources.json',
   'manifest.webmanifest', 'img/favicon.svg', 'img/logo.svg', 'img/icons/icon-192.png',
 ];

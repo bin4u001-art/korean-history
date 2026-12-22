@@ -4,7 +4,8 @@
 GitHub Pages로 배포하며, 자료 저장은 Firebase(프로젝트 `korean-history-6abc2`)를 씁니다.
 
 ## 페이지
-- `index.html` 둘러보기: 조직도를 옮긴 가상 건물 3D 모형과 평면도 (첫 화면). 건물 모형은 `js/building3d.js`가 코드로 짓고, 조경·방 고르기·"건물 크게 보기" 감상 창은 `js/plan3d.js`가 맡음. 1단위는 약 0.264m. 가운데 탑은 황룡사 9층 목탑을 모티브로 했고 지붕 곡선·층별 비율·상륜부는 추정
+- `index.html` 둘러보기: 조직도를 옮긴 가상 건물 3D 모형과 평면도 (첫 화면). 건물 모형은 `js/building3d.js`가 코드로 짓고, 조경은 `js/garden3d.js`, 방 고르기·"건물 크게 보기" 감상 창은 `js/plan3d.js`가 맡음. 1단위는 약 0.264m. 가운데 탑은 황룡사 9층 목탑을 모티브로 했고 지붕 곡선·층별 비율·상륜부는 추정
+- `walk.html` 선비와 걷기: 선비 캐릭터로 정문·로비·회랑·조선관 통로를 지나 9층 탑 1층까지 걷는 전체 화면 3D. 조작과 시점은 `js/walk.js`, 내부 공간·벽 충돌·현판은 `js/interior3d.js`, 캐릭터는 `js/seonbi3d.js`. 방 이름이나 배치를 바꾸면 `index.html`의 `R`·`GEO`와 `js/walk.js`의 `ROOMS`를 함께 고침. `walk.html#lobby`(또는 `cloister`, `tower`)로 시작 위치를 정함
 - `about.html` 연구소 소개: 개요, 조직도, 구성원 등급, 로드맵, 정관 초안
 - `translation.html` 한문 번역실 (예문 4편, 실시간 번역은 서버 연결 후)
 - `tools.html` 연구 도구 목록
