@@ -294,7 +294,7 @@ async function start() {
     if (dirty) { if (busy) pace(ms); busy = true; draw(); } else busy = false; // 가만히 있으면 그리지 않아 배터리를 아낌
   }
 
-  jump(location.hash.slice(1)); place = inside.placeAt(pos.x, pos.z);
+  jump(location.hash.slice(1));
   renderer.shadowMap.needsUpdate = true;
   new ResizeObserver(size).observe(stage); size(); update(1); draw();
   document.body.classList.add('ready');
