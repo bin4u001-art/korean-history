@@ -16,20 +16,23 @@ function viewer(m) {
     <div class="v3c">3D: ${esc(m.title)} · 모델: ${esc(m.by)} · ${esc(m.lic)} · <a href="${esc(m.page)}" target="_blank" rel="noopener">Sketchfab에서 보기</a></div></div>`;
 }
 
+const rows = (list, more = '') => list.length ? `<dl class="facts${more}">${list.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>` : '';
+
+// it.text가 있으면 사진 없이 글만(고대관의 글 판), it.facts가 있으면 정해진 항목 대신 그 표를 보여 줌
 // acts는 맨 아래에 넣을 단추들입니다(HTML)
 export function detail(it, acts) {
-  const facts = [['시대', it.period], ['지정', it.grade], ['출토·제작', it.place], ['소장', it.holder]].filter(f => f[1]);
+  const facts = it.facts ? [['시대', it.when], ...it.facts] : it.text ? [] : [['시대', it.period], ['지정', it.grade], ['출토·제작', it.place], ['소장', it.holder]].filter(f => f[1]);
   const tr = it.inscr ? `<div class="inscr"><div class="mut" style="font-size:13px;font-weight:700">원문 (${esc(it.inscr.where || '')})</div>
       <div class="o" lang="zh-Hant">${esc(it.inscr.orig)}</div><div class="t">${esc(it.inscr.ko)}</div>
       <a href="translation.html?text=${encodeURIComponent(it.inscr.orig.replace(/\s+/g, ''))}">한문 번역실에서 읽기 →</a></div>` : '';
   return `<button class="x" type="button" aria-label="닫기" data-close>×</button>
     ${it.model3d ? viewer(it.model3d) : ''}
-    <figure>${it.img ? `<img src="${esc(it.img.src)}" alt="${esc(it.name)}" decoding="async">
+    ${it.text ? '' : `<figure>${it.img ? `<img src="${esc(it.img.src)}" alt="${esc(it.name)}" decoding="async">
       <figcaption>사진: ${esc(it.img.by)} · ${esc(it.img.lic)} · <a href="${esc(it.img.page)}" target="_blank" rel="noopener">출처 보기</a></figcaption>`
-      : `<div class="empty"><div><b>□</b>사진 준비 중<br>사용 조건을 확인할 수 있는 사진을 찾는 중입니다</div></div>`}</figure>
-    <div class="bd" style="--ec:${ec(it.era)}"><p class="k">${esc(ERA[it.era]?.[1] || '')}</p><h3 id="dt">${esc(it.name)}</h3>
+      : `<div class="empty"><div><b>□</b>사진 준비 중<br>사용 조건을 확인할 수 있는 사진을 찾는 중입니다</div></div>`}</figure>`}
+    <div class="bd" style="--ec:${ec(it.era)}"><p class="k">${esc(it.hall || ERA[it.era]?.[1] || '')}${it.text ? ' · ' + esc(it.when) : ''}</p><h3 id="dt">${esc(it.name)}</h3>
     ${it.alt ? `<p class="alt2">${esc(it.alt)}</p>` : ''}
-    <dl class="facts">${facts.map(f => `<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
-    <p style="margin:0">${esc(it.desc)}</p>${tr}
+    ${rows(facts)}
+    <p style="margin:0">${esc(it.desc)}</p>${it.years ? `<h4>연표</h4>${rows(it.years, ' wide')}` : ''}${tr}${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}
     <div class="acts">${acts}</div></div>`;
 }
