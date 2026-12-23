@@ -68,7 +68,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .info h2{font-size:clamp(22px,2.4vw,27px);margin-bottom:8px}
 .view{background:var(--panel);border-radius:8px;padding:12px 16px;margin:14px 0}.view h3{font-size:16px;margin-bottom:2px}.view p{margin:0;font-size:15px}
 .info h3{font-size:17px}
-.pick{border:2px solid var(--acc);border-radius:8px;padding:10px 16px;margin:14px 0}.pick p{margin:2px 0 0}.pick .mut{font-size:15px}
+.pick{position:absolute;left:10px;top:10px;right:70px;max-width:430px;max-height:46%;overflow:auto;background:var(--bg);border:2px solid var(--acc);border-radius:8px;padding:8px 48px 9px 14px;font-size:15px;line-height:1.6}.pick.low{top:auto;bottom:10px}.pick h3{font-size:16px}.pick button{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;font-size:24px;line-height:1}.pick p{margin:2px 0 0}.pick .mut{font-size:15px}
 .places{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
 .places button{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 11px;min-height:38px;font-size:15px}
 .places button:hover{border-color:var(--acc)}.places [aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
@@ -123,6 +123,7 @@ dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-
     <div class="mapbox">
      <svg id="map" role="group" aria-label="시대별 지도"></svg>
      <div class="ctl"><button type="button" aria-label="지도 크게">+</button><button type="button" aria-label="지도 작게">−</button><button type="button" class="small" aria-label="처음 크기로">처음</button></div>
+     <div class="pick" id="pick" hidden><div id="pick-t" aria-live="polite"></div><button type="button" id="pick-x" aria-label="설명 닫기">×</button></div>
     </div>
     <span class="cite">지도: 한국사 연구소가 그린 개략(옛 지도를 옮긴 것이 아님) · 해안선·강: Natural Earth(퍼블릭 도메인)<span class="by"></span></span>
     <div class="key"></div>

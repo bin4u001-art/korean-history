@@ -101,13 +101,30 @@ function makePane(n) {
     P.clampV(); const { V, W, H } = P;
     world.setAttribute('transform', `translate(${V.x} ${V.y}) scale(${V.k})`);
     box.classList.toggle('zoomed', V.k > P.home * 1.05);
-    const taken = [], hits = r => taken.some(t => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1]);
+    const over = r => t => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1];
+    const taken = [], hits = r => taken.some(over(r));
     const marks = [...layer.mark.children];
     for (const g of marks) {
       const [x, y] = P.screen(+g.dataset.lon, +g.dataset.lat);
       g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
       g._xy = [x, y]; taken.push([x - 6, y - 6, x + 6, y + 6]);
     }
+    // 이름 자리는 고른 것, 이 견해에만 있는 것, 나라 이름, 도읍, 나머지 순서로 줌
+    const first = g => g._q === picked || g._own, rank = g => (g._q === picked) * 2 + (g.dataset.type === 'cap');
+    const name = g => {
+      const [x, y] = g._xy, w = g._t._w, t = g._t;
+      if (x < -20 || y < -20 || x > W + 20 || y > H + 20) { t.style.display = 'none'; return; }
+      const spots = [[11, 5, 'start', x + 11, y - 9], [-11, 5, 'end', x - 11 - w, y - 9], [0, -12, 'middle', x - w / 2, y - 26], [0, 23, 'middle', x - w / 2, y + 9]]
+        .map(s => { s.r = [s[3], s[4], s[3] + w, s[4] + 17]; return s; });
+      const inside = spots.filter(s => s.r[0] > 2 && s.r[2] < W - 2);
+      let ok = inside.find(s => !hits(s.r));
+      if (!ok && first(g)) ok = inside.find(s => !taken.slice(marks.length).some(over(s.r))); // 표식을 가리더라도 이름은 보이게
+      if (!ok && g._q === picked) ok = inside[0] || spots[0];
+      t.style.display = ok ? '' : 'none';
+      if (ok) { t.setAttribute('x', ok[0]); t.setAttribute('y', ok[1]); t.setAttribute('text-anchor', ok[2]); taken.push(ok.r); }
+    };
+    const order = [...marks].sort((a, b) => rank(b) - rank(a));
+    order.filter(first).forEach(name);
     for (const t of layer.text.children) {
       const [x, y] = P.screen(+t.dataset.lon, +t.dataset.lat), w = t._w / 2 + 2;
       let at = null;
@@ -115,17 +132,7 @@ function makePane(n) {
       if (at === null) { at = 0; taken.push([x - w, y - 15, x + w, y + 5]); } // 나라 이름은 겹쳐도 늘 보임
       t.setAttribute('x', x.toFixed(1)); t.setAttribute('y', (y + at).toFixed(1));
     }
-    // 이름 자리는 고른 것, 이 견해에만 있는 것, 도읍 순서로 먼저 줌
-    const rank = g => (g._q === picked) * 4 + g._own * 2 + (g.dataset.type === 'cap');
-    for (const g of [...marks].sort((a, b) => rank(b) - rank(a))) {
-      const [x, y] = g._xy, w = g._t._w, t = g._t;
-      if (x < -20 || y < -20 || x > W + 20 || y > H + 20) { t.style.display = 'none'; continue; }
-      const spots = [[11, 5, 'start', x + 11, y - 9], [-11, 5, 'end', x - 11 - w, y - 9], [0, -12, 'middle', x - w / 2, y - 26], [0, 23, 'middle', x - w / 2, y + 9]];
-      let ok = spots.find(s => { const r = [s[3], s[4], s[3] + w, s[4] + 17]; return r[0] > 2 && r[2] < W - 2 && !hits(r); });
-      if (!ok && g._q === picked) ok = spots[0];
-      t.style.display = ok ? '' : 'none';
-      if (ok) { t.setAttribute('x', ok[0]); t.setAttribute('y', ok[1]); t.setAttribute('text-anchor', ok[2]); taken.push([ok[3], ok[4], ok[3] + w, ok[4] + 17]); }
-    }
+    order.filter(g => !first(g)).forEach(name);
   }
   P.measure = () => { // 글자 너비는 한 번만 재 둠
     for (const t of layer.text.children) t._w = t.getComputedTextLength();
@@ -157,8 +164,11 @@ function makePane(n) {
       g.dataset.lon = q.at[0]; g.dataset.lat = q.at[1]; g.dataset.type = q.type; g._q = q; g._own = own.points.includes(q);
       g._t = svg('text', { class: 'lab' + (q.type === 'cap' ? ' cap' : '') }, q.name);
       g.append(svg('circle', { r: 16, class: 'hit' }), svg('path', { d: SHAPE[q.type], class: 'sh' }), g._t);
-      g.addEventListener('click', () => pick(q));
-      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(q); } });
+      g.addEventListener('click', e => { // 붙어 있는 표식은 누른 자리에서 가장 가까운 것을 고름
+        const r = map.getBoundingClientRect(), far = m => Math.hypot(m._xy[0] - e.clientX + r.left, m._xy[1] - e.clientY + r.top);
+        pick([...layer.mark.children].reduce((a, b) => (far(b) < far(a) ? b : a), g)._q, P);
+      });
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(q, P); } });
       layer.mark.append(g);
     }
     const by = root.querySelector('.by'); by.replaceChildren(); // 견해를 그린 바탕 글
@@ -177,7 +187,7 @@ function makePane(n) {
 }
 
 function showPeriod(p, keepHash) {
-  cur = p; picked = null;
+  cur = p; picked = null; $('pick').hidden = true;
   for (const b of $('times').children) {
     const on = b.dataset.id === p.id; b.setAttribute('aria-pressed', on);
     if (on) { const s = $('times'); s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; }
@@ -219,11 +229,10 @@ function drawInfo(p, views, cmp) {
   const main = el('div'), more = el('div'); box.append(main, more);
   main.append(el('span', 'when', p.when), el('h2', null, p.label), el('p', null, p.lead));
   if (both && !cmp) main.append(viewCard(views[0]));
-  const out = el('div', 'pick'); out.id = 'pick'; out.hidden = true; out.setAttribute('aria-live', 'polite'); (cmp ? more : main).append(out);
   const list = (title, key, on) => {
     const items = [...p[key].map(q => [q]), ...(both ? views.flatMap(v => v[key].map(q => [q, v.side])) : [])]; if (!items.length) return;
     more.append(el('h3', null, title)); const d = el('div', 'places'); d.id = key;
-    for (const [q, side] of items) { const b = el('button', null, q.name); b.type = 'button'; b._q = q; if (side && cmp) b.prepend(el('span', 'chip ' + SIDE[side][1], side)); b.setAttribute('aria-pressed', false); b.addEventListener('click', () => on(q, true)); d.append(b); }
+    for (const [q, side] of items) { const b = el('button', null, q.name); b.type = 'button'; b._q = q; if (side && cmp) b.prepend(el('span', 'chip ' + SIDE[side][1], side)); b.setAttribute('aria-pressed', false); b.addEventListener('click', () => on(q)); d.append(b); }
     more.append(d);
   };
   list('지도 속 장소', 'points', pick); list('길', 'routes', pickRoute);
@@ -240,21 +249,25 @@ function mark(q) {
   for (const id of ['points', 'routes']) for (const b of $(id)?.children || []) b.setAttribute('aria-pressed', b._q === q);
   for (const P of panes) for (const n of [...P.layer.mark.children, ...P.layer.route.querySelectorAll('path')]) n.classList.toggle('on', n._q === q);
 }
-function tell(title, sub, note) {
-  const o = $('pick'); o.hidden = false; o.replaceChildren(el('h3', null, title));
-  if (sub) o.append(el('span', 'mut', sub)); o.append(el('p', null, note));
+// 장소 설명은 누른 지도 위에 띄워 지도와 함께 보이게 함. low: 표식이 위쪽에 있으면 아래에 띄움
+function tell(P, low, title, sub, note) {
+  const o = $('pick'); if (o.parentNode !== P.box) P.box.append(o);
+  o.classList.toggle('low', low); $('pick-t').replaceChildren(el('h3', null, title), ...(sub ? [el('span', 'mut', sub)] : []), el('p', null, note)); o.hidden = false;
 }
-function pick(q, fromList) {
-  picked = q; mark(q);
-  tell(q.name, `${TYPES[q.type]} · 지금의 ${q.now}`, q.note);
-  const P = panes.find(P => P.view && [...P.layer.mark.children].some(g => g._q === q));
-  if (fromList) { // 목록에서 골랐는데 지도 밖이면 그 자리로 옮김
-    const [x, y] = P.screen(...q.at); if (x < 40 || y < 40 || x > P.W - 70 || y > P.H - 40) P.panBy(P.W / 2 - x, P.H / 2 - y);
-    if (P.box.getBoundingClientRect().bottom < 120) P.box.scrollIntoView({ block: 'start' });
-  } else if (cur.views && mode === '견주기') { const r = $('pick').getBoundingClientRect(); if (r.bottom > innerHeight) $('pick').scrollIntoView({ block: 'nearest' }); }
+function untell() { picked = null; mark(null); $('pick').hidden = true; panes.forEach(P => P.view && P.place()); }
+const paneOf = q => panes.find(P => P.view && [...P.layer.mark.children, ...P.layer.route.children].some(n => n._q === q));
+function show(P) { if (P.box.getBoundingClientRect().bottom < 200 || P.box.getBoundingClientRect().top > innerHeight - 200) P.box.scrollIntoView({ block: 'start' }); }
+function pick(q, P) { // P: 누른 지도. 목록에서 고르면 비어 있음
+  const list = !P; P ||= paneOf(q); picked = q; mark(q);
+  let [x, y] = P.screen(...q.at);
+  if (list) { // 지도 밖이면 그 자리로 옮김
+    if (x < 40 || y < 40 || x > P.W - 70 || y > P.H - 40) { P.panBy(P.W / 2 - x, P.H / 2 - y); [x, y] = P.screen(...q.at); }
+    show(P);
+  }
+  tell(P, y < P.H / 2, q.name, `${TYPES[q.type]} · 지금의 ${q.now}`, q.note);
   panes.forEach(P => P.view && P.place());
 }
-function pickRoute(r) { picked = r; mark(r); tell(r.name, '', r.note); panes.forEach(P => P.view && P.place()); }
+function pickRoute(r) { const P = paneOf(r); picked = r; mark(r); show(P); tell(P, false, r.name, '', r.note); panes.forEach(P => P.view && P.place()); }
 
 // ── 옛 지도 보관함 ────────────────────────────────────────
 let kind = '전체', shown = [], now = null, opener = null, D = { k: 1, x: 0, y: 0, min: 1 };
@@ -313,7 +326,7 @@ for (const r of ['era', 'old']) {
   $('tab-' + r).addEventListener('click', () => { room(r); if (r === 'era') history.replaceState(null, '', '#' + cur.id); else history.replaceState(null, '', '#old'); });
   $('tab-' + r).addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const t = $('tab-' + (r === 'era' ? 'old' : 'era')); t.click(); t.focus(); } });
 }
-makePane(0); makePane(1);
+makePane(0); makePane(1); $('pick-x').onclick = untell;
 for (const b of $('modes').children) b.addEventListener('click', () => setMode(b.dataset.mode));
 const dpos = gestures(stage, { move: (x, y) => { D.x += x; D.y += y; paint(); }, zoom: dzoom });
 stage.addEventListener('wheel', e => { e.preventDefault(); dzoom(Math.exp(-e.deltaY * .0016), ...dpos(e)); }, { passive: false });
