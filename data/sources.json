@@ -1,6 +1,6 @@
 {
  "title": "한국사 연구소 자료실 · 역사 사이트 수집 목록",
- "collected_at": "2026-12-23",
+ "collected_at": "2026-12-24",
  "policy": "원문은 옮기지 않고 제목·짧은 요약·출처 링크만 저장합니다. 자료의 권리는 각 출처 기관에 있습니다.",
  "checked_legend": {
   "direct": "이번 수집 때 사이트에서 주소와 내용을 직접 확인함",
@@ -294,6 +294,18 @@
       "생활사",
       "고서"
      ]
+    },
+    {
+     "title": "《주역언해》",
+     "summary": "주역을 한글로 풀이한 언해본. 국어사와 경전 보급 연구 자료.",
+     "url": "https://jsg.aks.ac.kr/dir/view?catePath=%EC%88%98%EC%A7%91%EB%B6%84%EB%A5%98%2F%EC%99%95%EC%8B%A4%2F%EA%B3%A0%EC%84%9C&dataId=JSG_K1-19",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "고서",
+      "번역"
+     ]
     }
    ],
    "checked": "direct"
@@ -374,6 +386,40 @@
      "topic": [
       "왕실",
       "사료"
+     ]
+    },
+    {
+     "title": "김정호 《대동여지도》",
+     "summary": "목판으로 찍어 낸 조선 후기 전국 지도. 역사지도 도구의 기준 자료.",
+     "url": "https://kyudb.snu.ac.kr/book/text.do?mid=GZD&&book_cate=GZD01&book_cd=GK10333_00&focus=d1sd15&target=chong",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "지도"
+     ]
+    },
+    {
+     "title": "1872년 지방지도",
+     "summary": "1872년에 고을별로 그린 지방 지도 모음. 조선 말 지방 모습을 볼 수 있다.",
+     "url": "https://kyudb.snu.ac.kr/book/list.do?mid=GZD&book_cate=GZD04",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "지도",
+      "지역사"
+     ]
+    },
+    {
+     "title": "비변사인 방안지도",
+     "summary": "격자 눈금 위에 그린 비변사 관련 지도 모음.",
+     "url": "https://kyudb.snu.ac.kr/book/list.do?mid=GZD&book_cate=GZD05",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "지도"
      ]
     }
    ],
@@ -618,6 +664,41 @@
      "topic": [
       "사전",
       "데이터"
+     ]
+    },
+    {
+     "title": "경주 불국사",
+     "summary": "통일신라 때 세워진 절의 창건과 중창 과정을 정리한 항목.",
+     "url": "https://encykorea.aks.ac.kr/Article/E0024933",
+     "era": [
+      "고대"
+     ],
+     "topic": [
+      "사전",
+      "유적"
+     ]
+    },
+    {
+     "title": "간택",
+     "summary": "조선 왕실이 왕비와 세자빈을 고르던 절차를 설명한 항목.",
+     "url": "https://encykorea.aks.ac.kr/Article/E0000608",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "사전",
+      "왕실"
+     ]
+    },
+    {
+     "title": "5·18광주민주화운동",
+     "summary": "1980년 광주 시민의 민주화 운동을 정리한 항목.",
+     "url": "https://encykorea.aks.ac.kr/Article/E0038496",
+     "era": [
+      "근현대"
+     ],
+     "topic": [
+      "사전"
      ]
     }
    ],
