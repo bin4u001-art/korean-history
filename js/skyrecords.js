@@ -12,7 +12,7 @@ const PLACES = {
 const BOOK = { samguk: '삼국사기', goryeo: '고려사', joseon: '조선왕조실록' };
 const KIND = { solar: '일식', lunar: '월식', planet: '행성' };
 const NATION = { sl: '신라', gg: '고구려', bj: '백제', gr: '고려', js: '조선' };
-const VERDICT = { ok: ['맞음', '●'], faint: ['날짜만 맞음', '◐'], near: ['조금 어긋남', '△'], none: ['맞는 것 없음', '✕'] };
+const VERDICT = { ok: ['맞음', '●'], faint: ['날짜만 맞음', '◐'], near: ['조금 어긋남', '△'], none: ['맞는 것 없음', '✕'], open: ['맞춰 보지 않음', '?'] };
 const STAR = { moon: '달', venus: '금성', mars: '화성', jupiter: '목성', saturn: '토성', mercury: '수성' };
 const SILLOK = { 太祖實錄: '태조실록', 定宗實錄: '정종실록', 太宗實錄: '태종실록', 世宗實錄: '세종실록', 文宗實錄: '문종실록', 端宗實錄: '단종실록', 世祖實錄: '세조실록', 睿宗實錄: '예종실록', 成宗實錄: '성종실록', 燕山君日記: '연산군일기', 中宗實錄: '중종실록', 仁宗實錄: '인종실록', 明宗實錄: '명종실록', 宣祖實錄: '선조실록', 宣祖修正實錄: '선조수정실록', 仁祖實錄: '인조실록', 孝宗實錄: '효종실록', 顯宗實錄: '현종실록', 顯宗改修實錄: '현종개수실록', 肅宗實錄: '숙종실록', 景宗實錄: '경종실록', 景宗修正實錄: '경종수정실록', 英祖實錄: '영조실록', 正祖實錄: '정조실록', 純祖實錄: '순조실록', 憲宗實錄: '헌종실록', 哲宗實錄: '철종실록', 高宗實錄: '고종실록', 純宗實錄: '순종실록' };
 const GZ = Object.fromEntries([...'甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥'].map((c, i) => [c, '갑을병정무기경신임계자축인묘진사오미신유술해'[i]]));
@@ -22,7 +22,7 @@ const PAGE = 40;
 let R = [], E = [], land = null, shown = PAGE, picked = null;
 const F = { b: 'samguk', k: 'solar', v: '', q: '' };
 
-const group = v => v === 'loose' ? 'near' : v === 'swap' ? 'near' : v === 'open' ? 'none' : v; // 화면에서는 네 갈래로 묶음
+const group = v => v === 'loose' ? 'near' : v === 'swap' ? 'near'  : v; // 비슷한 판정은 화면에서 하나로 묶음
 const pct = m => `${Math.max(1, Math.round(m * 100))}%`;
 const clock = h => { const m = Math.round(h * 60) % 1440, H = Math.floor(m / 60); return `${H < 12 ? '오전' : '오후'} ${H % 12 || 12}시 ${m % 60}분`; };
 const monthText = r => `${r.m < 0 ? '윤' : ''}${Math.abs(r.m)}월`;
@@ -43,7 +43,7 @@ function drawFilters() {
   chips('fb', 'b', Object.entries(BOOK).map(([v, t]) => [v, t, n('b', r => r.b === v)]));
   const kinds = Object.entries(KIND).filter(([v]) => R.some(r => r.b === F.b && r.k === v)).map(([v, t]) => [v, t, n('k', r => r.k === v)]);
   chips('fk', 'k', kinds);
-  const vs = Object.entries(VERDICT).map(([v, [t, i]]) => [v, `<span class="v ${v}" data-i="${i}">${t}</span>`, n('v', r => group(r.v) === v)]);
+  const vs = Object.entries(VERDICT).map(([v, [t, i]]) => [v, `<span class="v ${v}" data-i="${i}">${t}</span>`, n('v', r => group(r.v) === v)]).filter(x => x[0] !== 'open' || x[2]);
   chips('fv', 'v', [['', '모두', n('v', () => true)], ...vs]);
   $('tally').innerHTML = vs.filter(x => x[2]).map(([v, , c]) => `<i class="${v}" style="flex:${c}"></i>`).join('');
 }
@@ -188,14 +188,14 @@ function solarText(r) {
 function lunarText(r) {
   const n = PLACES[r.cap][0];
   if (r.v === 'ok') return `이날 밤 ${n}에서 실제로 월식을 볼 수 있었습니다.${r.w === 'cloud' ? ' 기록에는 흐려서 보지 못했다고 적혀 있습니다.' : r.w === 'none' ? ' 그런데 기록에는 월식이 일어나지 않았다고 적혀 있습니다.' : ''}`;
-  if (r.v === 'faint') return (r.umb > 0 ? `이날 월식은 있었지만 ${n}에서는 달이 지평선 아래에 있어 ${r.mag > 0 ? '거의 ' : ''}보이지 않았습니다.` : '이날 달은 지구의 옅은 그림자(반그림자)만 스쳤습니다. 맨눈으로는 알아채기 어렵습니다.') + (r.w ? ' ' + SAID[r.w] : ' 미리 계산해 둔 예보를 적었을 가능성이 있습니다.');
+  if (r.v === 'faint') return (r.umb > 0 && r.alt > 0 && r.mag > 0 ? `이날 월식은 있었지만 달 지름의 ${pct(r.mag)}만 가려져 알아채기 어려웠습니다.` : r.umb > 0 ? `이날 월식은 있었지만 ${n}에서는 달이 지평선 아래에 있어 ${r.mag > 0 ? '거의 ' : ''}보이지 않았습니다.` : '이날 달은 지구의 옅은 그림자(반그림자)만 스쳤습니다. 맨눈으로는 알아채기 어렵습니다.') + (r.w ? ' ' + SAID[r.w] : ' 미리 계산해 둔 예보를 적었을 가능성이 있습니다.');
   return r.v === 'near' ? '이날은 월식이 없었습니다. 대신 아래 때에는 맞는 월식이 있습니다.' : '적힌 날짜와 그 둘레에서 맞는 월식을 찾지 못했습니다.';
 }
 const moons = d => `${d.toFixed(1)}도 <span class="mut">(보름달 지름의 ${d < 0.5 ? '한 배가 안 됨' : (d / 0.52).toFixed(d < 5 ? 1 : 0) + '배'})</span>`;
 function planetText(r) {
   const a = STAR[r.a], b = STAR[r.p], wide = /同|入/.test(r.r);
   const w = `${a}과 ${b}`; // 달·수성·금성 모두 받침이 있어 '과', '이'
-  if (r.v === 'open') return '날짜가 적혀 있지 않아 맞춰 보지 않았습니다.';
+  if (r.v === 'open') return r.gz ? '적힌 간지에 맞는 날을 찾을 수 없어 맞춰 보지 않았습니다.' : '날짜가 적혀 있지 않아 맞춰 보지 않았습니다.';
   if (r.v === 'ok') return `이날 밤 ${w}이 실제로 ${wide ? '같은 하늘 구역에 모여' : '가까이 붙어'} 있었습니다.`;
   if (r.v === 'faint') return `이날 ${w}이 가까웠지만, 해가 지고 두 별이 함께 떠 있는 때가 없었습니다.`;
   if (r.v === 'loose') return `이날 밤 ${w}이 비슷한 쪽에 있었지만, 기록의 표현만큼 가깝지는 않았습니다.`;
@@ -228,17 +228,17 @@ function detail(r, view) {
     if (r.umb !== undefined) h += facts([
       ['가장 깊을 때', r.umb >= 1 ? '달이 다 가려짐(개기)' : r.umb > 0 ? `달 지름의 ${pct(r.umb)} 가려짐` : '본그림자에 닿지 않음'],
       ['그때', `${localClock(r.t, r.cap)}, ${r.alt > 0 ? `달 높이 ${Math.round(r.alt)}도` : '달이 지평선 아래'}`],
-      r.umb > 0 && r.mag > 0 && r.umb - r.mag > 0.03 && [`${PLACES[r.cap][0]}에서`, `달이 떠 있는 동안 ${pct(r.mag)}까지 가려짐`]]);
+      r.umb > 0 && r.mag > 0 && r.umb - r.mag > 0.03 && [`${PLACES[r.cap][0]}에서`, r.mag >= 1 ? '달이 다 가려진 모습까지 볼 수 있었음' : `달이 떠 있는 동안 ${pct(r.mag)}까지 가려짐`]]);
     if (r.c) { const [j, w, m, t] = r.c; h += `<div class="cand"><p><b>${X.dateText(j)} ${X.ganzhi(j)}일</b></p><p>${w === 'month' ? '간지가 같고 달이 다른 날입니다.' : w === 'day' ? `${Math.abs(j - r.J)}일 차이입니다.` : `${gzText(r.gz)}과 간지 한 글자가 다릅니다.`} ${localClock(t, r.cap)}에 ${m >= 1 ? '달이 다 가려졌습니다' : `달 지름의 ${pct(m)}가 가려졌습니다`}.</p></div>`; }
   } else {
     if (r.sep >= 0) h += facts([['두 별 사이', moons(r.sep)], r.vis && ['가장 가까운 때', localClock(r.t, r.cap)]]);
     if (r.c) h += `<div class="cand"><p><b>${X.dateText(r.c[0])} ${X.ganzhi(r.c[0])}일</b></p><p>${Math.abs(r.c[0] - r.J)}일 ${r.c[0] > r.J ? '뒤' : '앞'}이며, 두 별 사이가 ${r.c[1].toFixed(1)}도였습니다.</p></div>`;
   }
-  h += `<p class="links"><a href="${wiki}" target="_blank" rel="noopener">원문 보기(위키문헌)</a><a href="chronology.html#q=${encodeURIComponent(`${NATION[r.n]} ${r.K.replace(/ .*/, '')} ${Math.max(1, r.y)}년`)}">이해의 다른 나라 보기</a></p>`;
+  h += `<p class="links"><a href="${wiki}" target="_blank" rel="noopener">원문 보기(위키문헌)</a><a href="chronology.html#q=${encodeURIComponent(`${NATION[r.n]} ${r.K.replace(/ .*/, '')} ${r.y < 1 ? '즉위년' : r.y + '년'}`)}">이해의 다른 나라 보기</a></p>`;
   $('detail').innerHTML = h;
   redraw.delete('detail');
   if (map) putMap($('detail'), map, [r.cap, r.cc]);
-  if (view && matchMedia('(max-width:860px)').matches) $('detail').scrollIntoView({ block: 'start' });
+  if (view === 'jump' || view && matchMedia('(max-width:860px)').matches) $('detail').scrollIntoView({ block: 'start' });
 }
 function pick(r, view, push = true) {
   picked = r;
@@ -267,9 +267,9 @@ function search() {
   if (near) show(near[0].i);
 }
 
-function fromHash() {
+function fromHash(ev) {
   const r = R.find(x => '#' + x.id === location.hash);
-  if (r) { Object.assign(F, { b: r.b, k: r.k, v: '', q: '' }); $('fq').value = ''; picked = r; refresh(); const n = R.filter(x => match(x)).indexOf(r); if (n >= shown) { shown = n + 5; drawList(); } pick(r, true, false); }
+  if (r) { Object.assign(F, { b: r.b, k: r.k, v: '', q: '' }); $('fq').value = ''; picked = r; refresh(); const n = R.filter(x => match(x)).indexOf(r); if (n >= shown) { shown = n + 5; drawList(); } pick(r, ev ? 'jump' : true, false); }
   return !!r;
 }
 
