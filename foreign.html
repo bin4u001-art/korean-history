@@ -30,7 +30,7 @@ h1,h2,h3{line-height:1.3;margin:0}
 .rooms b{display:block;font-size:18px}.rooms span{font-size:14px;color:var(--mut)}
 .rooms button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}.rooms button[aria-pressed=true] span{color:#cfe1dc}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f0a48f;outline-offset:2px}
-.book{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}
+.book{border-top:4px solid var(--band);padding-top:14px;margin:32px 0 18px}#out .book:first-child{margin-top:0}
 .book h2,.soon h2{font-size:22px}.book p,.soon p{margin:6px 0 0;font-size:15px}
 .soon{margin-bottom:18px}
 .bar[hidden],.cnt[hidden]{display:none}
@@ -57,9 +57,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f0
 </div></header>
 <main class="band"><div class="wrap narrow">
  <div class="rooms" id="rooms" role="group" aria-label="지역 칸"></div>
- <div id="books"></div>
+ <div id="soon"></div>
  <div class="bar" id="bar" role="search">
   <input id="q" type="search" placeholder="원문, 번역, 나라 이름으로 찾기" aria-label="사료 검색">
+  <select id="b" aria-label="책"><option value="">모든 책</option></select>
   <select id="p" aria-label="관련 나라"><option value="">모든 나라</option></select>
   <select id="t" aria-label="주제"><option value="">모든 주제</option></select>
  </div>
@@ -86,7 +87,7 @@ fetch('data/neighbors.json',{cache:'no-cache'}).then(function(r){return r.json()
  $('pol').textContent=d.policy+' 고친 날 '+d.updated_at+'.';
  fromHash();
 }).catch(function(){$('cnt').textContent='사료를 불러오지 못했습니다.'});
-['q','p','t'].forEach(function(i){$(i).addEventListener('input',draw)});
+['q','b','p','t'].forEach(function(i){$(i).addEventListener('input',draw)});
 addEventListener('hashchange',function(){if(D)fromHash()});
 // 주소 뒤의 #에는 사료 id나 지역 id(china, japan, north)가 옵니다.
 function fromHash(){
@@ -101,28 +102,31 @@ function fill(sel,key){
 function choose(id){
  region=id;$('q').value='';
  [].forEach.call($('rooms').children,function(b){b.setAttribute('aria-pressed',b.dataset.id===id)});
+ $('b').length=1;D.books.filter(function(b){return b.region===id}).forEach(function(b){var o=el('option',null,b.title);o.value=b.id;$('b').appendChild(o)});
  fill($('p'),'people');fill($('t'),'topic');
- var g=D.regions.filter(function(x){return x.id===id})[0],box=$('books');box.textContent='';
- D.books.filter(function(b){return b.region===id}).forEach(function(b){
-  var s=el('section','book');s.appendChild(el('h2',null,b.title));
-  s.appendChild(el('p','mut',b.hanja+' · '+b.author+' · '+b.compiled));s.appendChild(el('p',null,b.about));
-  var e=el('p',null,'원문 출처: ');b.editions.forEach(function(x,i){if(i)e.appendChild(document.createTextNode(', '));e.appendChild(link(x.url,x.name))});s.appendChild(e);
-  s.appendChild(el('p','mut',b.checked));box.appendChild(s)});
+ var g=D.regions.filter(function(x){return x.id===id})[0],box=$('soon');box.textContent='';
  var any=D.records.some(inRegion);
  $('bar').hidden=$('cnt').hidden=!any;
  var so=el('section','soon');if(!any)so.appendChild(el('h2',null,g.name+' 칸은 준비 중입니다'));
  so.appendChild(el('p','mut',(any?'':g.about+' ')+'다음에 모을 자료: '+g.planned.join(', ')));box.appendChild(so);
  draw();
 }
+function bookHead(b){
+  var s=el('section','book');s.appendChild(el('h2',null,b.title));
+  s.appendChild(el('p','mut',b.hanja+' · '+b.author+' · '+b.compiled));s.appendChild(el('p',null,b.about));
+  var e=el('p',null,'원문 출처: ');b.editions.forEach(function(x,i){if(i)e.appendChild(document.createTextNode(', '));e.appendChild(link(x.url,x.name))});s.appendChild(e);
+  s.appendChild(el('p','mut',b.checked));return s;
+}
 function draw(){
- var q=$('q').value.trim().toLowerCase(),p=$('p').value,t=$('t').value,out=$('out'),n=0;out.textContent='';
+ var q=$('q').value.trim().toLowerCase(),b=$('b').value,last,p=$('p').value,t=$('t').value,out=$('out'),n=0;out.textContent='';
  D.records.filter(inRegion).forEach(function(r){
-  if(p&&r.people.indexOf(p)<0||t&&r.topic.indexOf(t)<0)return;
+  if(b&&r.book!==b||p&&r.people.indexOf(p)<0||t&&r.topic.indexOf(t)<0)return;
   if(q&&[r.title,r.section,r.orig,r.ko,r.desc,r.note,r.people.join(' '),r.topic.join(' ')].join(' ').toLowerCase().indexOf(q)<0)return;
-  n++;
+  n++;if(r.book!==last){last=r.book;out.appendChild(bookHead(B[last]))} // 사료는 책별로 모여 있음
   var c=el('article','rec');c.id=r.id;c.appendChild(el('h3',null,r.title));
   c.appendChild(el('div','meta',B[r.book].title+' · '+r.section+' · '+r.when));
   var o=el('p','orig',r.orig);o.lang='zh-Hant';c.appendChild(o);c.appendChild(el('p','ko',r.ko));c.appendChild(el('p','ds',r.desc));
+  if(r.src){var w=el('p','ds');w.appendChild(link(r.src,'원문이 실린 권 보기'));c.appendChild(w)}
   if(r.note){var m=el('p','nt');m.appendChild(el('b',null,'읽을 때 주의 '));m.appendChild(document.createTextNode(r.note));c.appendChild(m)}
   c.appendChild(el('span','chip'+(r.review==='reviewed'?'':' u'),D.review_legend[r.review]));
   r.people.concat(r.topic).forEach(function(x){c.appendChild(el('span','chip',x))});
