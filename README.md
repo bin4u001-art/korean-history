@@ -15,6 +15,7 @@ GitHub Pages로 배포하며, 자료 저장은 Firebase(프로젝트 `korean-his
 - 유물 상세 창은 `js/artifact-view.js`(내용)와 `css/artifact.css`(모양)를 유물 전시관과 걷기 화면이 함께 씀
 - `library.html` 도서관·사료관: `data/sources.json`(역사 사이트 20곳의 소개·대표 자료 요약과 링크)을 목록으로 보여 줌. `data/neighbors.json`의 이웃 나라 사료도 함께 검색됨. 왼쪽 폴더(분야별·시대별·주제별)와 목록은 `js/library.js`가 자료에서 저절로 만듦.
 - `maps.html` 역사지도 사료실: 시대별 지도(`data/history-maps.json`)와 옛 지도 보관함(`data/old-maps.json`, 사진은 `img/maps/`). 화면은 `js/maps.js`, 바탕 지형은 `data/korea-base.json`(Natural Earth 10m. 이 자료에 없는 대동강·금강 등은 개략 좌표로 더함). 시기마다 `areas`(세력 범위, 손으로 그린 개략), `names`(경계를 긋지 않고 이름만), `points`(도읍 cap·고을 town·싸움터 war·유적 site·성 fort·항구 port), `routes`(길), `debate`(견해가 갈리는 점)가 있고 좌표는 [경도, 위도]. 옛 지도 사진은 `id.jpg`와 목록용 `id-s.jpg` 두 장씩 넣음. `maps.html#p5`(시기)나 `maps.html#old-daedong`(옛 지도)처럼 바로 열 수 있음
+- `debate.html` 역사 토론: 견해가 갈리는 주제로 연 가상 토론의 기록. 화면은 `js/debate.js`, 내용은 `data/debates.json`. 새 토론은 `debates` 배열에 하나 더하면 됨(가장 최근 날짜가 먼저 열림, `label`은 "제1회"처럼 적음). 예정된 토론은 `planned`, 그 밖의 후보는 `upcoming`. `debate.html#d0`으로 바로 열 수 있음. 지킬 원칙: 결론을 내지 않고 뜻이 모인 점(`agreed`)·갈리는 점(`split`)·과제(`next`)로 끝맺음, 강단(`gang`)과 재야(`jaeya`)의 발언 수와 자료(`sources`의 `view`) 수를 같게 함, 양쪽의 모든 발언에 출처(`src`)를 붙임, 직접 맞춰 보지 못한 원문은 `note`에 밝힘, 토론자는 실존 인물로 오해받지 않을 가상 인물로 함. 고친 뒤 `node --test tests/debates.test.mjs`로 확인
 - `foreign.html` 대외관계사 연구실(이웃 나라 사료): `data/neighbors.json`의 사료를 중국·일본·북방 세 칸으로 보여 줌. `books`(책)와 `records`(책별로 모아 적는 구절: 원문 `orig`, 번역 `ko`, 관련 나라 `people`, 시대 `era`, 주제 `topic`, 권별 원문 주소 `src`는 선택)로 나뉘고, 번역 검수가 끝난 구절은 `review`를 `reviewed`로 바꿈. 저작권이 끝난 옛 원문만 싣고 현대 번역문은 옮기지 않음
 
 ## 출처 표시
