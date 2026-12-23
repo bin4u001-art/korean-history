@@ -56,6 +56,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .key{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--mut);margin:8px 0 0}
 .key svg{width:18px;height:18px;vertical-align:-4px;margin-right:3px}.key .sh{fill:var(--c)}
 .key i{display:inline-block;width:22px;height:12px;border:1.5px dashed var(--mut);background:color-mix(in srgb,var(--mut) 25%,transparent);vertical-align:-1px;margin-right:5px}
+.ask{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;margin-bottom:14px}.ask p{margin:0;flex:1 1 24em;max-width:60em}
+.modes{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}.modes button{background:var(--bg);border:0;padding:0 15px;min-height:44px}.modes button+button{border-left:1px solid var(--line)}.modes [aria-pressed=true]{background:var(--band);color:#fff}
+.gd{--v:light-dark(#2f6f8f,#7fb8d4)}.jy{--v:light-dark(#9a5b14,#e0a35a)}
+.side-name{margin:0 0 6px;font-size:17px;font-weight:700;line-height:1.4}.side-name b{color:var(--v);margin-right:9px}
+.chip{display:inline-block;background:var(--v);color:light-dark(#fff,#14110c);font-size:13px;font-weight:700;border-radius:5px;padding:0 7px;margin-right:8px;line-height:1.6;vertical-align:1px}
+.side-card{border:1px solid var(--line);border-top:4px solid var(--v);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:15.5px}
+.side-card h3{font-size:18px}.side-card h4{margin:10px 0 2px;font-size:15px;color:var(--v)}.side-card p{margin:4px 0 0}.side-card ol,.side-card ul{margin:0;padding-left:1.3em}.refs{font-size:14px;overflow-wrap:anywhere}
+.duo.cmp{grid-template-columns:1fr 1fr;gap:20px}.cmp .mapbox{height:min(62vh,560px);min-height:360px}.cmp .info{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:28px}
 .when{color:var(--acc);font-weight:700}
 .info h2{font-size:clamp(22px,2.4vw,27px);margin-bottom:8px}
 .view{background:var(--panel);border-radius:8px;padding:12px 16px;margin:14px 0}.view h3{font-size:16px;margin-bottom:2px}.view p{margin:0;font-size:15px}
@@ -86,7 +94,8 @@ dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-
 :focus-visible{outline:3px solid #e2755a;outline-offset:2px}.times button:focus-visible{outline-offset:-3px}
 .mk:focus{outline:none}.mk:focus-visible .sh{stroke:#e2755a;stroke-width:4}
 @media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr);gap:18px}.mapbox{height:64vh;min-height:380px}.box{grid-template-columns:1fr;grid-template-rows:55% 45%}.old .ph{height:190px}}
-@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:18px 12px}.rooms button{padding:9px 12px}.rooms b,.rooms span{display:block}.rooms span{font-size:13px}.old .ph{height:160px}.old b{font-size:16px}}
+@media(max-width:700px){.duo.cmp,.cmp .info{grid-template-columns:minmax(0,1fr)}.cmp .mapbox{height:52vh;min-height:320px}}
+@media(max-width:560px){.modes{flex:1 1 100%}.modes button{flex:1;padding:0 6px;font-size:15px}.grid{grid-template-columns:1fr 1fr;gap:18px 12px}.rooms button{padding:9px 12px}.rooms b,.rooms span{display:block}.rooms span{font-size:13px}.old .ph{height:160px}.old b{font-size:16px}}
 </style>
 </head>
 <body>
@@ -103,18 +112,36 @@ dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-
 
  <section id="era" role="tabpanel" aria-labelledby="tab-era">
   <div class="times" id="times" role="group" aria-label="시대 고르기"></div>
-  <div class="duo">
-   <div>
-    <div class="mapbox" id="mapbox">
+  <div class="ask">
+   <p><b>견해가 갈리는 점</b> <span id="ask"></span></p>
+   <div class="modes" id="modes" role="group" aria-label="견해 고르기" hidden><button type="button" data-mode="견주기">나란히 견주기</button><button type="button" data-mode="강단">강단사학만</button><button type="button" data-mode="재야">재야사학만</button></div>
+   <p class="mut" id="single" hidden>강단사학과 재야사학이 크게 갈리는 쟁점을 따로 찾지 못해 지도를 하나로 두었습니다.</p>
+  </div>
+  <div class="duo" id="duo">
+   <div id="pane0">
+    <p class="side-name" hidden></p>
+    <div class="mapbox">
      <svg id="map" role="group" aria-label="시대별 지도"></svg>
-     <div class="ctl"><button type="button" id="zin" aria-label="지도 크게">+</button><button type="button" id="zout" aria-label="지도 작게">−</button><button type="button" id="zfit" class="small" aria-label="처음 크기로">처음</button></div>
+     <div class="ctl"><button type="button" aria-label="지도 크게">+</button><button type="button" aria-label="지도 작게">−</button><button type="button" class="small" aria-label="처음 크기로">처음</button></div>
     </div>
-    <span class="cite">지도: 한국사 연구소가 그린 개략(옛 지도를 옮긴 것이 아님) · 해안선·강: Natural Earth(퍼블릭 도메인)</span>
-    <div class="key" id="key"></div>
+    <span class="cite">지도: 한국사 연구소가 그린 개략(옛 지도를 옮긴 것이 아님) · 해안선·강: Natural Earth(퍼블릭 도메인)<span class="by"></span></span>
+    <div class="key"></div>
+    <div class="slot"></div>
+   </div>
+   <div id="pane1" hidden>
+    <p class="side-name" hidden></p>
+    <div class="mapbox">
+     <svg id="map1" role="group" aria-label="시대별 지도"></svg>
+     <div class="ctl"><button type="button" aria-label="지도 크게">+</button><button type="button" aria-label="지도 작게">−</button><button type="button" class="small" aria-label="처음 크기로">처음</button></div>
+    </div>
+    <span class="cite">지도: 한국사 연구소가 그린 개략(옛 지도를 옮긴 것이 아님) · 해안선·강: Natural Earth(퍼블릭 도메인)<span class="by"></span></span>
+    <div class="key"></div>
+    <div class="slot"></div>
    </div>
    <div class="info" id="info"><p class="mut" id="st">지도를 불러오는 중입니다.</p></div>
   </div>
-  <p class="mut" style="margin-top:20px;max-width:52em">세력 범위는 사료와 널리 쓰이는 견해를 바탕으로 연구소가 손으로 그린 개략이며, 측량한 국경이 아닙니다. 옛 나라의 경계는 선보다 넓은 띠에 가까웠습니다. 바다와 강은 오늘날의 모습이라 옛 해안선과 다를 수 있습니다. 연구자 검수 전 초안입니다.</p>
+  <p class="mut" style="margin-top:20px;max-width:52em">강단사학과 재야사학의 견해를 같은 크기로 싣는 것은 연구소의 편집 원칙이며, 학계에서 받는 지지가 반반이라는 뜻은 아닙니다. 두 이름은 견주어 보기 쉽게 연구소가 붙인 것으로, 재야사학에 묶은 분 가운데에도 대학에서 연구하는 분이 있습니다. 출처 옆의 ‘읽고 확인’은 그 글을 연구소가 읽었다는 뜻이며, 글에 인용된 옛 사료의 원문까지 맞추어 보지는 않았습니다.</p>
+  <p class="mut" style="max-width:52em">세력 범위는 각 견해의 글을 바탕으로 연구소가 손으로 그린 개략이며, 측량한 국경이나 주장한 분이 그린 지도가 아닙니다. 옛 나라의 경계는 선보다 넓은 띠에 가까웠습니다. 바다와 강은 오늘날의 모습이라 옛 해안선과 다를 수 있습니다. 연구자 검수 전 초안입니다.</p>
  </section>
 
  <section id="old" role="tabpanel" aria-labelledby="tab-old" hidden>

@@ -49,76 +49,131 @@ const SHAPE = { // 색을 가리지 못해도 구별되도록 모양을 다르�
   cap: 'M0-9 2.6-3 9-2.8 4 1.4 5.8 8 0 4.2-5.8 8-4 1.4-9-2.8-2.6-3Z', town: 'M-4.5 0a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0Z',
   war: 'M-6.5-4.2-4.2-6.5 0-2.3 4.2-6.5 6.5-4.2 2.3 0 6.5 4.2 4.2 6.5 0 2.3-4.2 6.5-6.5 4.2-2.3 0Z', site: 'M-4 7V-4A4 4 0 0 1 4-4V7Z',
   fort: 'M-6 6V-6H-3V-3H-1.5V-6H1.5V-3H3V-6H6V6Z', port: 'M0-7 6.5 5H-6.5Z' };
-const map = $('map'), box = $('mapbox');
-let periods = [], olds = [], cur, picked = null, W = 0, H = 0, V = { k: 1, x: 0, y: 0 }, home = 1;
-const layer = { land: svg('g'), terr: svg('g', { 'clip-path': 'url(#onland)' }), water: svg('g'), route: svg('g'), text: svg('g'), mark: svg('g') };
-const world = svg('g');
+const SIDE = { 강단: ['강단사학', 'gd'], 재야: ['재야사학', 'jy'] };
+let periods = [], olds = [], cur, mode = '견주기', picked = null; // mode: 견주기 | 강단 | 재야. picked: 고른 장소나 길
+const panes = [];
 
-function drawBase(base) {
-  const d = base.land.map(c => toPath(c, true)).join('');
-  const defs = svg('defs'), clip = svg('clipPath', { id: 'onland' });
-  clip.append(svg('path', { d })); defs.append(clip);
-  layer.land.append(svg('path', { d, class: 'land' }));
-  for (const c of base.lakes) layer.water.append(svg('path', { d: toPath(c, true), class: 'lake' }));
-  layer.water.append(svg('path', { d: base.rivers.map(r => toPath(r[1])).join(''), class: 'river' }));
-  world.append(layer.land, layer.terr, layer.water, layer.route);
-  map.append(defs, world, layer.text, layer.mark);
-}
+// 지도 한 장. 견주기에서는 두 장이 같은 자리를 함께 비춥니다.
+function makePane(n) {
+  const root = $('pane' + n), box = root.querySelector('.mapbox'), map = root.querySelector('svg');
+  const P = { root, box, map, view: null, W: 0, H: 0, V: { k: 1, x: 0, y: 0 }, home: 1 };
+  const layer = P.layer = { land: svg('g'), terr: svg('g', { 'clip-path': `url(#onland${n})` }), water: svg('g'), route: svg('g'), text: svg('g'), mark: svg('g') };
+  const world = svg('g');
 
-const screen = (lon, lat) => [px(lon) * V.k + V.x, py(lat) * V.k + V.y];
+  P.base = base => {
+    const d = base.land.map(c => toPath(c, true)).join('');
+    const defs = svg('defs'), clip = svg('clipPath', { id: 'onland' + n });
+    clip.append(svg('path', { d })); defs.append(clip);
+    layer.land.append(svg('path', { d, class: 'land' }));
+    for (const c of base.lakes) layer.water.append(svg('path', { d: toPath(c, true), class: 'lake' }));
+    layer.water.append(svg('path', { d: base.rivers.map(r => toPath(r[1])).join(''), class: 'river' }));
+    world.append(layer.land, layer.terr, layer.water, layer.route);
+    map.append(defs, world, layer.text, layer.mark);
+  };
+  P.screen = (lon, lat) => [px(lon) * P.V.k + P.V.x, py(lat) * P.V.k + P.V.y];
+  P.fit = () => {
+    if (!cur || !P.W) return;
+    const [a, b, c, d] = cur.view, x = px(a), y = py(d), w = px(c) - x, h = py(b) - y;
+    P.home = Math.min(P.W / w, P.H / h);
+    P.V = { k: P.home, x: (P.W - w * P.home) / 2 - x * P.home, y: (P.H - h * P.home) / 2 - y * P.home };
+    P.place();
+  };
+  P.zoomAt = (f, x = P.W / 2, y = P.H / 2) => {
+    const V = P.V, k = clamp(V.k * f, P.home * .7, P.home * 12), r = k / V.k;
+    P.V = { k, x: x - (x - V.x) * r, y: y - (y - V.y) * r }; P.moved();
+  };
+  P.panBy = (dx, dy) => { P.V.x += dx; P.V.y += dy; P.moved(); };
+  P.moved = () => { // 옮긴 자리를 다른 지도에도 그대로 맞춤
+    P.clampV(); P.place();
+    for (const Q of panes) if (Q !== P && Q.view && Q.W) {
+      const k = P.V.k / P.home * Q.home, r = k / P.V.k;
+      Q.V = { k, x: Q.W / 2 - (P.W / 2 - P.V.x) * r, y: Q.H / 2 - (P.H / 2 - P.V.y) * r }; Q.place();
+    }
+  };
+  P.clampV = () => { // 지도가 화면 밖으로 완전히 사라지지 않게
+    const V = P.V; V.x = clamp(V.x, P.W * .5 - 1000 * V.k, P.W * .5); V.y = clamp(V.y, P.H * .5 - py(30) * V.k, P.H * .5);
+  };
 
-function fit() {
-  if (!cur) return;
-  const [a, b, c, d] = cur.view, x = px(a), y = py(d), w = px(c) - x, h = py(b) - y;
-  home = Math.min(W / w, H / h);
-  V = { k: home, x: (W - w * home) / 2 - x * home, y: (H - h * home) / 2 - y * home };
-  place();
-}
-function zoomAt(f, x = W / 2, y = H / 2) {
-  const k = clamp(V.k * f, home * .7, home * 12), r = k / V.k;
-  V = { k, x: x - (x - V.x) * r, y: y - (y - V.y) * r };
-  place();
-}
-function panBy(dx, dy) { V.x += dx; V.y += dy; place(); }
-
-// 화면을 옮길 때마다 글자와 표식을 같은 크기로 다시 놓고, 겹치는 이름은 숨김(확대하면 나타남)
-let queued = false;
-function place() { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; layout(); }); } }
-function layout() {
-  // 지도가 화면 밖으로 완전히 사라지지 않게
-  const mx = 1000 * V.k, my = py(30) * V.k;
-  V.x = clamp(V.x, W * .5 - mx, W * .5); V.y = clamp(V.y, H * .5 - my, H * .5);
-  world.setAttribute('transform', `translate(${V.x} ${V.y}) scale(${V.k})`);
-  box.classList.toggle('zoomed', V.k > home * 1.05);
-  const taken = [], hits = r => taken.some(t => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1]);
-  const marks = [...layer.mark.children];
-  for (const g of marks) {
-    const [x, y] = screen(+g.dataset.lon, +g.dataset.lat);
-    g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-    g._xy = [x, y]; taken.push([x - 6, y - 6, x + 6, y + 6]);
+  // 화면을 옮길 때마다 글자와 표식을 같은 크기로 다시 놓고, 겹치는 이름은 숨김(확대하면 나타남)
+  let queued = false;
+  P.place = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; layout(); }); } };
+  function layout() {
+    P.clampV(); const { V, W, H } = P;
+    world.setAttribute('transform', `translate(${V.x} ${V.y}) scale(${V.k})`);
+    box.classList.toggle('zoomed', V.k > P.home * 1.05);
+    const taken = [], hits = r => taken.some(t => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1]);
+    const marks = [...layer.mark.children];
+    for (const g of marks) {
+      const [x, y] = P.screen(+g.dataset.lon, +g.dataset.lat);
+      g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      g._xy = [x, y]; taken.push([x - 6, y - 6, x + 6, y + 6]);
+    }
+    for (const t of layer.text.children) {
+      const [x, y] = P.screen(+t.dataset.lon, +t.dataset.lat), w = t._w / 2 + 2;
+      let at = null;
+      for (const dy of [0, -18, 18, -36, 36, -54, 54]) { const r = [x - w, y + dy - 15, x + w, y + dy + 5]; if (!hits(r)) { at = dy; taken.push(r); break; } }
+      if (at === null) { at = 0; taken.push([x - w, y - 15, x + w, y + 5]); } // 나라 이름은 겹쳐도 늘 보임
+      t.setAttribute('x', x.toFixed(1)); t.setAttribute('y', (y + at).toFixed(1));
+    }
+    // 이름 자리는 고른 것, 이 견해에만 있는 것, 도읍 순서로 먼저 줌
+    const rank = g => (g._q === picked) * 4 + g._own * 2 + (g.dataset.type === 'cap');
+    for (const g of [...marks].sort((a, b) => rank(b) - rank(a))) {
+      const [x, y] = g._xy, w = g._t._w, t = g._t;
+      if (x < -20 || y < -20 || x > W + 20 || y > H + 20) { t.style.display = 'none'; continue; }
+      const spots = [[11, 5, 'start', x + 11, y - 9], [-11, 5, 'end', x - 11 - w, y - 9], [0, -12, 'middle', x - w / 2, y - 26], [0, 23, 'middle', x - w / 2, y + 9]];
+      let ok = spots.find(s => { const r = [s[3], s[4], s[3] + w, s[4] + 17]; return r[0] > 2 && r[2] < W - 2 && !hits(r); });
+      if (!ok && g._q === picked) ok = spots[0];
+      t.style.display = ok ? '' : 'none';
+      if (ok) { t.setAttribute('x', ok[0]); t.setAttribute('y', ok[1]); t.setAttribute('text-anchor', ok[2]); taken.push([ok[3], ok[4], ok[3] + w, ok[4] + 17]); }
+    }
   }
-  for (const t of layer.text.children) {
-    const [x, y] = screen(+t.dataset.lon, +t.dataset.lat), w = t._w / 2 + 2;
-    let at = null;
-    for (const dy of [0, -18, 18, -36, 36, -54, 54]) { const r = [x - w, y + dy - 15, x + w, y + dy + 5]; if (!hits(r)) { at = dy; taken.push(r); break; } }
-    if (at === null) { at = 0; taken.push([x - w, y - 15, x + w, y + 5]); } // 나라 이름은 겹쳐도 늘 보임
-    t.setAttribute('x', x.toFixed(1)); t.setAttribute('y', (y + at).toFixed(1));
-  }
-  const order = [...marks].sort((a, b) => (b._i === picked) - (a._i === picked) || (b.dataset.type === 'cap') - (a.dataset.type === 'cap'));
-  for (const g of order) {
-    const [x, y] = g._xy, w = g._t._w, t = g._t;
-    if (x < -20 || y < -20 || x > W + 20 || y > H + 20) { t.style.display = 'none'; continue; }
-    const spots = [[11, 5, 'start', x + 11, y - 9], [-11, 5, 'end', x - 11 - w, y - 9], [0, -12, 'middle', x - w / 2, y - 26], [0, 23, 'middle', x - w / 2, y + 9]];
-    let ok = spots.find(s => { const r = [s[3], s[4], s[3] + w, s[4] + 17]; return r[0] > 2 && r[2] < W - 2 && !hits(r); });
-    if (!ok && g._i === picked) ok = spots[0];
-    t.style.display = ok ? '' : 'none';
-    if (ok) { t.setAttribute('x', ok[0]); t.setAttribute('y', ok[1]); t.setAttribute('text-anchor', ok[2]); taken.push([ok[3], ok[4], ok[3] + w, ok[4] + 17]); }
-  }
-}
+  P.measure = () => { // 글자 너비는 한 번만 재 둠
+    for (const t of layer.text.children) t._w = t.getComputedTextLength();
+    for (const g of layer.mark.children) { g._t.style.display = ''; g._t._w = g._t.getComputedTextLength(); }
+  };
 
-function measure() { // 글자 너비는 한 번만 재 둠
-  for (const t of layer.text.children) t._w = t.getComputedTextLength();
-  for (const g of layer.mark.children) { g._t.style.display = ''; g._t._w = g._t.getComputedTextLength(); }
+  // v: 이 지도에 그릴 견해. 견해가 하나뿐인 시기에는 시기 자료 그대로
+  P.draw = (p, v) => {
+    P.view = v; root.hidden = !v; if (!v) return;
+    const own = v === p ? { names: [], points: [], routes: [] } : v;
+    for (const k of ['terr', 'route', 'text', 'mark']) layer[k].replaceChildren();
+    const head = root.querySelector('.side-name'); head.hidden = v === p;
+    if (v !== p) { head.className = 'side-name ' + SIDE[v.side][1]; head.replaceChildren(el('b', null, SIDE[v.side][0]), v.name); }
+    map.setAttribute('aria-label', `${p.label} 지도` + (v === p ? '' : `, ${SIDE[v.side][0]} 견해`));
+    for (const a of v.areas) {
+      layer.terr.append(svg('path', { d: a.polys.map(c => toPath(c, true)).join(''), class: 'terr', fill: a.color, stroke: a.color }));
+      const t = svg('text', { class: 'lab state' }, a.name); t.dataset.lon = a.label[0]; t.dataset.lat = a.label[1]; layer.text.append(t);
+    }
+    // 우산국이 신라에 속한 512년 뒤부터 독도를 함께 적음
+    const dokdo = p.year > 512 ? [['독도', 131.87, 37.24]] : [];
+    if (dokdo.length) layer.route.append(svg('circle', { cx: px(131.87), cy: py(37.24), r: .9, fill: 'currentColor' }));
+    for (const [name, lon, lat] of [...p.names, ...own.names, ...dokdo]) {
+      const t = svg('text', { class: 'lab folk' }, name); if (name === '독도') t.setAttribute('style', 'font-size:12px');
+      t.dataset.lon = lon; t.dataset.lat = lat; layer.text.append(t);
+    }
+    for (const r of [...p.routes, ...own.routes]) { const l = svg('path', { d: toPath(r.line), class: 'route' }); l._q = r; layer.route.append(l); }
+    for (const q of [...p.points, ...own.points]) {
+      const g = svg('g', { class: `mk ico-${q.type}`, tabindex: 0, role: 'button', 'aria-label': `${TYPES[q.type]} ${q.name}` });
+      g.dataset.lon = q.at[0]; g.dataset.lat = q.at[1]; g.dataset.type = q.type; g._q = q; g._own = own.points.includes(q);
+      g._t = svg('text', { class: 'lab' + (q.type === 'cap' ? ' cap' : '') }, q.name);
+      g.append(svg('circle', { r: 16, class: 'hit' }), svg('path', { d: SHAPE[q.type], class: 'sh' }), g._t);
+      g.addEventListener('click', () => pick(q));
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(q); } });
+      layer.mark.append(g);
+    }
+    const by = root.querySelector('.by'); by.replaceChildren(); // 견해를 그린 바탕 글
+    if (v !== p) { by.append(' · 견해의 바탕: '); v.refs.forEach((r, i) => by.append(i ? ', ' : '', link(r.title, r.url))); }
+    drawKey(root.querySelector('.key'), [...p.points, ...own.points], v.areas);
+    P.measure();
+  };
+
+  const pos = gestures(map, { move: P.panBy, zoom: P.zoomAt, canDrag: e => e.pointerType === 'mouse' || box.classList.contains('zoomed') });
+  // 휠은 Ctrl을 누르거나 이미 확대했을 때만 지도에 쓰고, 아니면 페이지를 내림
+  map.addEventListener('wheel', e => { if (!e.ctrlKey && !box.classList.contains('zoomed')) return; e.preventDefault(); P.zoomAt(Math.exp(-e.deltaY * .0016), ...pos(e)); }, { passive: false });
+  const [zin, zout, zfit] = root.querySelectorAll('.ctl button');
+  zin.onclick = () => P.zoomAt(1.6); zout.onclick = () => P.zoomAt(1 / 1.6); zfit.onclick = () => panes.forEach(Q => Q.fit());
+  P.watch = () => new ResizeObserver(() => { const w = map.clientWidth, h = map.clientHeight; if (!w || (w === P.W && h === P.H)) return; P.W = w; P.H = h; P.measure(); P.fit(); }).observe(box);
+  panes.push(P);
 }
 
 function showPeriod(p, keepHash) {
@@ -127,81 +182,79 @@ function showPeriod(p, keepHash) {
     const on = b.dataset.id === p.id; b.setAttribute('aria-pressed', on);
     if (on) { const s = $('times'); s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; }
   }
-  for (const k of ['terr', 'route', 'text', 'mark']) layer[k].replaceChildren();
-  for (const a of p.areas) {
-    layer.terr.append(svg('path', { d: a.polys.map(c => toPath(c, true)).join(''), class: 'terr', fill: a.color, stroke: a.color }));
-    const t = svg('text', { class: 'lab state' }, a.name); t.dataset.lon = a.label[0]; t.dataset.lat = a.label[1]; layer.text.append(t);
-  }
-  // 우산국이 신라에 속한 512년 뒤부터 독도를 함께 적음
-  const dokdo = p.year > 512 ? [['독도', 131.87, 37.24]] : [];
-  if (dokdo.length) layer.route.append(svg('circle', { cx: px(131.87), cy: py(37.24), r: .9, fill: 'currentColor' }));
-  for (const [name, lon, lat] of [...p.names, ...dokdo]) {
-    const t = svg('text', { class: 'lab folk' }, name); if (name === '독도') t.setAttribute('style', 'font-size:12px');
-    t.dataset.lon = lon; t.dataset.lat = lat; layer.text.append(t);
-  }
-  for (const r of p.routes) layer.route.append(svg('path', { d: toPath(r.line), class: 'route' }));
-  p.points.forEach((q, i) => {
-    const g = svg('g', { class: `mk ico-${q.type}`, tabindex: 0, role: 'button', 'aria-label': `${TYPES[q.type]} ${q.name}` });
-    g.dataset.lon = q.at[0]; g.dataset.lat = q.at[1]; g.dataset.type = q.type; g._i = i;
-    g._t = svg('text', { class: 'lab' + (q.type === 'cap' ? ' cap' : '') }, q.name);
-    g.append(svg('circle', { r: 16, class: 'hit' }), svg('path', { d: SHAPE[q.type], class: 'sh' }), g._t);
-    g.addEventListener('click', () => pick(i));
-    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(i); } });
-    layer.mark.append(g);
+  const both = !!p.views, cmp = both && mode === '견주기', shownViews = !both ? [p] : cmp ? p.views : p.views.filter(v => v.side === mode);
+  $('modes').hidden = !both; $('single').hidden = both; $('ask').textContent = p.debate;
+  for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.mode === mode);
+  $('duo').classList.toggle('cmp', cmp);
+  panes.forEach((P, i) => {
+    P.draw(p, shownViews[i]);
+    P.root.querySelector('.slot').replaceChildren(...(cmp ? [viewCard(shownViews[i])] : []));
   });
-  drawInfo(p); drawKey(p); measure(); fit();
+  drawInfo(p, shownViews, cmp); panes.forEach(P => P.fit());
   if (!keepHash) history.replaceState(null, '', '#' + p.id);
 }
+function setMode(m) { mode = m; const h = location.hash; showPeriod(cur, true); if (!h) history.replaceState(null, '', '#' + cur.id); }
 
-function drawKey(p) {
-  const key = $('key'); key.replaceChildren();
-  for (const t in TYPES) if (p.points.some(q => q.type === t)) {
+function drawKey(key, points, areas) {
+  key.replaceChildren();
+  for (const t in TYPES) if (points.some(q => q.type === t)) {
     const s = el('span', `ico-${t}`), i = svg('svg', { viewBox: '-10 -10 20 20', 'aria-hidden': 'true' }); i.append(svg('path', { d: SHAPE[t], class: 'sh' })); s.append(i, TYPES[t]); key.append(s);
   }
-  if (p.areas.length) { const s = el('span'); s.append(el('i'), '세력 범위(개략)'); key.append(s); }
+  if (areas.length) { const s = el('span'); s.append(el('i'), '세력 범위(개략)'); key.append(s); }
 }
 
-function drawInfo(p) {
-  const box = $('info'); box.replaceChildren();
-  box.append(el('span', 'when', p.when), el('h2', null, p.label), el('p', null, p.lead));
-  const out = el('div', 'pick'); out.id = 'pick'; out.hidden = true; out.setAttribute('aria-live', 'polite'); box.append(out);
-  const list = (title, items, on) => {
-    box.append(el('h3', null, title)); const d = el('div', 'places');
-    items.forEach((q, i) => { const b = el('button', null, q.name); b.type = 'button'; b.setAttribute('aria-pressed', false); b.addEventListener('click', () => on(i, true)); d.append(b); });
-    box.append(d); return d;
+const link = (t, u) => { const a = el('a', null, t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; };
+// 한쪽 견해를 적은 칸. 두 쪽이 같은 차례, 같은 수의 근거와 출처로 놓임
+function viewCard(v) {
+  const c = el('section', 'side-card ' + SIDE[v.side][1]), other = v.side === '강단' ? '재야사학' : '강단사학';
+  const h = el('h3'); h.append(el('span', 'chip', SIDE[v.side][0]), v.name); c.append(h, el('p', 'mut', '주장한 이: ' + v.who), el('p', null, v.claim), el('h4', null, '내세우는 근거'));
+  const ol = el('ol'); v.grounds.forEach(g => ol.append(el('li', null, g))); c.append(ol, el('h4', null, `${other} 쪽의 비판`));
+  const cr = el('p', null, v.critique); if (v.cref) cr.append(' ', link('비판의 출처', v.cref.url)); c.append(cr, el('h4', null, '출처'));
+  const ul = el('ul', 'refs'); for (const r of v.refs) { const li = el('li'); li.append(link(r.title, r.url), el('span', 'mut', r.how === '초록' ? ' 초록만 확인' : ' 읽고 확인')); ul.append(li); } c.append(ul);
+  return c;
+}
+
+function drawInfo(p, views, cmp) {
+  const box = $('info'), both = !!p.views; box.replaceChildren();
+  const main = el('div'), more = el('div'); box.append(main, more);
+  main.append(el('span', 'when', p.when), el('h2', null, p.label), el('p', null, p.lead));
+  if (both && !cmp) main.append(viewCard(views[0]));
+  const out = el('div', 'pick'); out.id = 'pick'; out.hidden = true; out.setAttribute('aria-live', 'polite'); (cmp ? more : main).append(out);
+  const list = (title, key, on) => {
+    const items = [...p[key].map(q => [q]), ...(both ? views.flatMap(v => v[key].map(q => [q, v.side])) : [])]; if (!items.length) return;
+    more.append(el('h3', null, title)); const d = el('div', 'places'); d.id = key;
+    for (const [q, side] of items) { const b = el('button', null, q.name); b.type = 'button'; b._q = q; if (side && cmp) b.prepend(el('span', 'chip ' + SIDE[side][1], side)); b.setAttribute('aria-pressed', false); b.addEventListener('click', () => on(q, true)); d.append(b); }
+    more.append(d);
   };
-  list('지도 속 장소', p.points, pick).id = 'points';
-  if (p.routes.length) list('길', p.routes, pickRoute).id = 'routes';
-  const v = el('div', 'view'); v.append(el('h3', null, '견해가 갈리는 점'), el('p', null, p.debate)); box.append(v);
-  box.append(el('p', 'srcs', '바탕이 된 사료: ' + p.sources.join(', ')));
+  list('지도 속 장소', 'points', pick); list('길', 'routes', pickRoute);
+  main.append(el('p', 'srcs', '바탕이 된 사료: ' + p.sources.join(', ')));
   const rel = olds.filter(o => o.periods.includes(p.id));
   if (rel.length) {
-    box.append(el('h3', null, '이 시대의 옛 지도')); const d = el('div', 'places');
+    more.append(el('h3', null, '이 시대의 옛 지도')); const d = el('div', 'places');
     for (const o of rel) { const b = el('button', null, o.name); b.type = 'button'; b.addEventListener('click', () => openOld(o)); d.append(b); }
-    box.append(d);
+    more.append(d);
   }
 }
 
-function mark(kind, i) {
-  [...($('points')?.children || [])].forEach((b, n) => b.setAttribute('aria-pressed', kind === 'p' && n === i));
-  [...($('routes')?.children || [])].forEach((b, n) => b.setAttribute('aria-pressed', kind === 'r' && n === i));
-  [...layer.mark.children].forEach(g => g.classList.toggle('on', kind === 'p' && g._i === i));
-  [...layer.route.querySelectorAll('path')].forEach((r, n) => r.classList.toggle('on', kind === 'r' && n === i));
+function mark(q) {
+  for (const id of ['points', 'routes']) for (const b of $(id)?.children || []) b.setAttribute('aria-pressed', b._q === q);
+  for (const P of panes) for (const n of [...P.layer.mark.children, ...P.layer.route.querySelectorAll('path')]) n.classList.toggle('on', n._q === q);
 }
 function tell(title, sub, note) {
   const o = $('pick'); o.hidden = false; o.replaceChildren(el('h3', null, title));
   if (sub) o.append(el('span', 'mut', sub)); o.append(el('p', null, note));
 }
-function pick(i, fromList) {
-  const q = cur.points[i]; picked = i; mark('p', i);
+function pick(q, fromList) {
+  picked = q; mark(q);
   tell(q.name, `${TYPES[q.type]} · 지금의 ${q.now}`, q.note);
+  const P = panes.find(P => P.view && [...P.layer.mark.children].some(g => g._q === q));
   if (fromList) { // 목록에서 골랐는데 지도 밖이면 그 자리로 옮김
-    const [x, y] = screen(...q.at); if (x < 40 || y < 40 || x > W - 70 || y > H - 40) { V.x += W / 2 - x; V.y += H / 2 - y; }
-    if (box.getBoundingClientRect().bottom < 120) box.scrollIntoView({ block: 'start' });
-  }
-  place();
+    const [x, y] = P.screen(...q.at); if (x < 40 || y < 40 || x > P.W - 70 || y > P.H - 40) P.panBy(P.W / 2 - x, P.H / 2 - y);
+    if (P.box.getBoundingClientRect().bottom < 120) P.box.scrollIntoView({ block: 'start' });
+  } else if (cur.views && mode === '견주기') { const r = $('pick').getBoundingClientRect(); if (r.bottom > innerHeight) $('pick').scrollIntoView({ block: 'nearest' }); }
+  panes.forEach(P => P.view && P.place());
 }
-function pickRoute(i) { picked = null; mark('r', i); const r = cur.routes[i]; tell(r.name, '', r.note); place(); }
+function pickRoute(r) { picked = r; mark(r); tell(r.name, '', r.note); panes.forEach(P => P.view && P.place()); }
 
 // ── 옛 지도 보관함 ────────────────────────────────────────
 let kind = '전체', shown = [], now = null, opener = null, D = { k: 1, x: 0, y: 0, min: 1 };
@@ -260,10 +313,8 @@ for (const r of ['era', 'old']) {
   $('tab-' + r).addEventListener('click', () => { room(r); if (r === 'era') history.replaceState(null, '', '#' + cur.id); else history.replaceState(null, '', '#old'); });
   $('tab-' + r).addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const t = $('tab-' + (r === 'era' ? 'old' : 'era')); t.click(); t.focus(); } });
 }
-const pos = gestures(map, { move: panBy, zoom: zoomAt, canDrag: e => e.pointerType === 'mouse' || box.classList.contains('zoomed') });
-// 휠은 Ctrl을 누르거나 이미 확대했을 때만 지도에 쓰고, 아니면 페이지를 내림
-map.addEventListener('wheel', e => { if (!e.ctrlKey && !box.classList.contains('zoomed')) return; e.preventDefault(); zoomAt(Math.exp(-e.deltaY * .0016), ...pos(e)); }, { passive: false });
-$('zin').onclick = () => zoomAt(1.6); $('zout').onclick = () => zoomAt(1 / 1.6); $('zfit').onclick = fit;
+makePane(0); makePane(1);
+for (const b of $('modes').children) b.addEventListener('click', () => setMode(b.dataset.mode));
 const dpos = gestures(stage, { move: (x, y) => { D.x += x; D.y += y; paint(); }, zoom: dzoom });
 stage.addEventListener('wheel', e => { e.preventDefault(); dzoom(Math.exp(-e.deltaY * .0016), ...dpos(e)); }, { passive: false });
 $('din').onclick = () => dzoom(1.6); $('dout').onclick = () => dzoom(1 / 1.6); $('dfit').onclick = dfit;
@@ -271,11 +322,11 @@ $('din').onclick = () => dzoom(1.6); $('dout').onclick = () => dzoom(1 / 1.6); $
 Promise.all([get('data/history-maps.json'), get('data/korea-base.json'), get('data/old-maps.json')]).then(async ([h, base, o]) => {
   periods = h.periods; olds = o.maps; cur = periods.find(p => p.id === 'p5');
   $('n-era').textContent = `고조선부터 대한제국까지 ${periods.length}개 시기`; $('n-old').textContent = `옛사람이 그린 지도 ${olds.length}점`;
-  drawBase(base);
+  panes.forEach(P => P.base(base));
   for (const p of periods) { const b = el('button'); b.type = 'button'; b.dataset.id = p.id; b.append(el('span', null, p.when), p.label); b.addEventListener('click', () => showPeriod(p)); $('times').append(b); }
   drawOlds(); showPeriod(cur, true); goHash();
-  new ResizeObserver(() => { const w = map.clientWidth, h = map.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; measure(); fit(); }).observe(box);
+  panes.forEach(P => P.watch());
   new ResizeObserver(() => { if (dlg.open) dfit(); }).observe(stage);
   addEventListener('hashchange', goHash);
-  document.fonts?.ready.then(() => { if (W) { measure(); place(); } });
+  document.fonts?.ready.then(() => { for (const P of panes) if (P.view && P.W) { P.measure(); P.place(); } });
 }).catch(() => { const s = $('st') || $('info'); s.textContent = '지도를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'; });

@@ -1,7 +1,7 @@
 // 한국사 연구소 서비스 워커: 앱 설치와 오프라인 열람을 맡습니다.
 // 사이트 파일은 늘 인터넷에서 먼저 받고(새 내용이 바로 보임), 끊겼거나 너무 느리면 저장해 둔 것을 보여 줍니다.
 // 기본 파일(CORE)에 새 페이지나 스크립트를 더하면 VERSION도 올려 주세요.
-const VERSION = 'v14';
+const VERSION = 'v15';
 const CORE_CACHE = `khi-core-${VERSION}`;
 const RUNTIME_CACHE = `khi-runtime-${VERSION}`;
 const SLOW_MS = 4000;
