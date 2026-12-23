@@ -1,6 +1,6 @@
 {
  "title": "한국사 연구소 자료실 · 역사 사이트 수집 목록",
- "collected_at": "2026-12-20",
+ "collected_at": "2026-12-23",
  "policy": "원문은 옮기지 않고 제목·짧은 요약·출처 링크만 저장합니다. 자료의 권리는 각 출처 기관에 있습니다.",
  "checked_legend": {
   "direct": "이번 수집 때 사이트에서 주소와 내용을 직접 확인함",
@@ -165,6 +165,17 @@
      "topic": [
       "사료"
      ]
+    },
+    {
+     "title": "승정원일기 상세검색",
+     "summary": "인명·관직·날짜 등 조건을 나눠 일기 기사를 찾는 검색 화면.",
+     "url": "https://sjw.history.go.kr/search/detailSearch.do",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "사료"
+     ]
     }
    ],
    "checked": "direct"
@@ -259,6 +270,30 @@
       "불교",
       "고서"
      ]
+    },
+    {
+     "title": "정조 《강의(講義)》",
+     "summary": "정조가 신하들과 경전을 문답한 내용을 엮은 책. 국왕의 학문과 경전 해석을 볼 수 있다.",
+     "url": "https://jsg.aks.ac.kr/dir/view?catePath=%EC%88%98%EC%A7%91%EB%B6%84%EB%A5%98%2F%EC%99%95%EC%8B%A4%2F%EA%B3%A0%EC%84%9C&dataId=JSG_K1-1",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "왕실",
+      "고서"
+     ]
+    },
+    {
+     "title": "이덕무 《사소절(士小節)》",
+     "summary": "선비가 일상에서 지킬 예절과 몸가짐을 정리한 책. 조선 후기 양반 생활 연구 자료.",
+     "url": "https://jsg.aks.ac.kr/dir/view?catePath=%EC%88%98%EC%A7%91%EB%B6%84%EB%A5%98%2F%EC%99%95%EC%8B%A4%2F%EA%B3%A0%EC%84%9C&dataId=JSG_K1-49",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "생활사",
+      "고서"
+     ]
     }
    ],
    "checked": "direct"
@@ -313,6 +348,31 @@
       "조선"
      ],
      "topic": [
+      "사료"
+     ]
+    },
+    {
+     "title": "규장각 금석문 자료",
+     "summary": "규장각이 소장한 금석문 탁본과 관련 자료 분류.",
+     "url": "https://kyudb.snu.ac.kr/main.do?mid=GSD&submain=Y",
+     "era": [
+      "고대",
+      "고려",
+      "조선"
+     ],
+     "topic": [
+      "금석문"
+     ]
+    },
+    {
+     "title": "규장각 왕실자료",
+     "summary": "왕실에서 만든 기록과 문서를 모은 분류.",
+     "url": "https://kyudb.snu.ac.kr/main.do?mid=YSD&submain=Y",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "왕실",
       "사료"
      ]
     }
@@ -397,6 +457,18 @@
       "유물",
       "전시"
      ]
+    },
+    {
+     "title": "외규장각 의궤 VR 전시",
+     "summary": "돌아온 외규장각 의궤 특별전을 가상현실로 둘러보는 온라인 전시.",
+     "url": "https://www.museum.go.kr/museum/2023/uigwe_virtualtour/",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "왕실",
+      "전시"
+     ]
     }
    ],
    "checked": "direct"
@@ -471,6 +543,18 @@
      "title": "《한국고고학보》 139집",
      "summary": "최근 호 목차.",
      "url": "https://www.kras.or.kr/sub/scholarship/view?issue=139",
+     "era": [
+      "고대"
+     ],
+     "topic": [
+      "고고학",
+      "연구논문"
+     ]
+    },
+    {
+     "title": "《한국고고학보》 138집",
+     "summary": "학회지 138집 목차.",
+     "url": "https://www.kras.or.kr/sub/scholarship/view?issue=138",
      "era": [
       "고대"
      ],
@@ -616,6 +700,30 @@
       "사전",
       "지역사"
      ]
+    },
+    {
+     "title": "장서각 온라인전시관",
+     "summary": "장서각 소장 왕실 자료를 주제별 온라인 전시로 소개한다.",
+     "url": "https://ejsg.aks.ac.kr/index",
+     "era": [
+      "조선"
+     ],
+     "topic": [
+      "왕실",
+      "전시"
+     ]
+    },
+    {
+     "title": "세계한민족문화대전",
+     "summary": "해외 한인의 역사와 문화를 지역별로 정리한 백과.",
+     "url": "http://www.okpedia.kr/",
+     "era": [
+      "근현대"
+     ],
+     "topic": [
+      "사전",
+      "재외동포"
+     ]
     }
    ],
    "checked": "direct"
@@ -707,6 +815,18 @@
      "topic": [
       "천문",
       "데이터"
+     ]
+    },
+    {
+     "title": "일출·일몰 시각 계산",
+     "summary": "날짜와 장소별 해 뜨고 지는 시각을 계산한다. 옛 기록의 시각 검토에 참고.",
+     "url": "https://astro.kasi.re.kr/kor/life/pageView/9",
+     "era": [
+      "전 시대"
+     ],
+     "topic": [
+      "천문",
+      "연대"
      ]
     }
    ],
