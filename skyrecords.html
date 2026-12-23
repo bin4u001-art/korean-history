@@ -69,6 +69,14 @@ button{cursor:pointer}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.row label{display:grid;font-size:14px;color:var(--mut);gap:2px}.row input{width:8em}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 40px}.how p{margin:0}
 .src>*{max-width:52em}.src li{margin-bottom:6px}
+.disputed{border-top:6px double var(--near)}.lead{max-width:52em}
+.disp{border-top:1px solid var(--line);padding-top:18px;margin-top:22px;max-width:60em}.disp h3{font-size:20px}
+.strip{margin:18px 0}.strip figcaption{font-size:14px;color:var(--mut)}
+.bar{position:relative;height:14px;background:var(--line);border-radius:4px;margin:30px 0 28px}
+.bar i{position:absolute;top:0;height:100%}.bar .pl{background:var(--acc);border-radius:4px}.bar .st{width:2px;background:var(--ink);top:-5px;height:24px}
+.bar span{position:absolute;transform:translateX(-50%);font-size:14px;white-space:nowrap}.bar .up{bottom:18px;font-weight:700}.bar .dn{top:19px}
+.deg{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.both{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 36px;margin:18px 0}.both h4{margin:0 0 6px;font-size:16px}.both ul{margin:0;padding-left:1.2em}.both li{margin-bottom:6px}
 :focus-visible{outline:3px solid #e2755a;outline-offset:2px}
 @media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr);gap:24px}.duo>.pane{order:-1}#detail{position:static}.back{display:inline-block}.sky{grid-template-columns:1fr;gap:12px}.sky svg{width:130px}.facts div{grid-template-columns:7.5em 1fr}.find,.find input{width:100%}}
 </style>
@@ -87,6 +95,7 @@ button{cursor:pointer}
   <fieldset class="chips" id="fk"><legend>현상</legend></fieldset>
   <label class="find">임금, 서기 연도, 원문 글자<input id="fq" type="search" autocomplete="off" placeholder="예: 원성왕, 787, 日有食之"></label>
  </div>
+ <p class="mut">《환단고기》는 진위 논란이 있어 <a href="#disputed">따로 모았습니다</a>.</p>
  <div class="tally" id="tally" aria-hidden="true"></div>
  <div class="filters"><fieldset class="chips" id="fv"><legend>판정</legend></fieldset></div>
  <p id="msg" role="status" class="mut">기록을 불러오는 중입니다.</p>
@@ -106,7 +115,7 @@ button{cursor:pointer}
  </form>
  <div class="duo" style="margin-top:18px"><div><p id="smsg" role="status" class="mut"></p><ul class="list" id="slist"></ul></div><div class="pane"><article id="sdetail" aria-live="polite"></article></div></div>
 </div></section>
-<section class="band"><div class="wrap">
+<section class="band" style="padding-top:clamp(24px,3vw,44px)"><div class="wrap">
  <h2>판정 읽는 법</h2>
  <div class="how">
   <div><h3><span class="v ok" data-i="●">맞음</span></h3><p>적힌 날짜에 그 일이 있었고, 그 나라 도읍에서 볼 수 있었습니다.</p></div>
@@ -115,6 +124,49 @@ button{cursor:pointer}
   <div><h3><span class="v none" data-i="✕">맞는 것 없음</span></h3><p>적힌 날짜와 그 둘레에서 맞는 일을 찾지 못했습니다.</p></div>
  </div>
  <p style="margin-top:20px;max-width:52em">계산이 맞는다고 그 나라에서 직접 보았다는 증거가 되지는 않습니다. 삼국사기의 일식 기록은 중국 역사책과 겹치는 것이 많아, 중국 기록을 옮겨 적었다는 견해와 직접 관측이 섞여 있다는 견해가 맞섭니다. 이 도구는 날짜와 보이는 곳만 셈하고, 해석은 연구자에게 맡깁니다.</p>
+</div></section>
+<section class="band disputed" id="disputed"><div class="wrap">
+ <h2>따로 보기: 진위 논란 문헌 《환단고기》</h2>
+ <p class="lead">《환단고기》는 1979년에 세상에 나온 책입니다. 역사학계는 대체로 근대 이후에 지어진 위서로 보고, 옛 기록을 담았다고 보는 사람들도 있습니다. 그래서 위의 사료 기록과 섞지 않고, 건수에도 넣지 않았습니다. <b>계산이 맞거나 틀리는 것만으로 책의 진위가 정해지지는 않습니다.</b></p>
+ <article class="disp">
+  <h3>다섯 행성이 루수에 모였다</h3>
+  <p class="mut">단군세기, 13세 단군 흘달 50년 무진(기원전 1733년)</p>
+  <p class="quote" lang="zh-Hant">五星聚婁</p>
+  <p class="res">한 해 앞에 행성이 모인 일은 있었지만, 적힌 별자리와 하늘의 반대쪽에 가까웠습니다.</p>
+  <dl class="facts">
+   <div><dt>적힌 해</dt><dd>기원전 1733년에는 다섯 행성이 가장 가까웠을 때도 87도에 걸쳐 흩어져 있었습니다.</dd></div>
+   <div><dt>한 해 앞</dt><dd>기원전 1734년 7월 19일 무렵 다섯 행성이 16도 안에 모였습니다. 해와 가까워 해가 진 뒤 서쪽 하늘 낮은 곳에 있었습니다.</dd></div>
+   <div><dt>모인 자리</dt><dd>장수(張宿) 가까이였고, 루수(婁宿)에서는 132도 떨어져 있었습니다.</dd></div>
+  </dl>
+  <figure class="strip"><figcaption>기원전 1734년 7월 19일, 해가 한 해 동안 지나는 길을 펼쳐 본 자리</figcaption>
+   <div class="bar" role="img" aria-label="다섯 행성은 황경 108도에서 124도 사이, 장수는 104도, 루수는 342도에 있음"><i class="pl" style="left:30%;width:4.4%"></i><i class="st" style="left:28.9%"></i><i class="st" style="left:95%"></i><span class="up" style="left:32.2%">다섯 행성</span><span class="dn" style="left:28.9%">장수</span><span class="dn" style="left:95%">루수</span></div>
+   <div class="deg" aria-hidden="true"><span>0도</span><span>90도</span><span>180도</span><span>270도</span><span>360도</span></div>
+  </figure>
+  <div class="both">
+   <div><h4>옛 기록으로 볼 수 있다는 쪽</h4><ul>
+    <li>라대일·박창범(1993)은 행성이 모인 때가 기록과 한 해 차이라며, 실제로 있었던 일을 적었을 가능성이 크다고 보았습니다.</li>
+    <li>박찬화는 이렇게 모이는 일이 드물어 우연히 맞기 어렵고, 옛 임금의 햇수를 세는 방법 때문에 한 해쯤은 어긋날 수 있다고 봅니다.</li>
+    <li>같은 글에서 별자리가 다른 것은 옛날의 별자리 구분이 지금과 달랐기 때문일 수 있다고 설명합니다.</li></ul></div>
+   <div><h4>후대에 지어졌다고 보는 쪽</h4><ul>
+    <li>기경량은 행성이 모인 곳이 루수와 130도쯤 떨어진 장수이므로 '루수에 모였다'는 기록과 맞지 않는다고 지적합니다.</li>
+    <li>모였다고 보는 기준을 연구자가 정했고, 기준을 넓히면 한 해 차이로 맞는 일은 흔하다고 봅니다.</li>
+    <li>전용훈은 행성이 모이는 일을 왕조 교체와 잇는 생각이 후한 뒤에 자리 잡았으므로, 나중에 꾸민 기록으로 봅니다.</li></ul></div>
+  </div>
+  <p><b>우연히 맞을 가능성을 직접 셈해 보니</b> 기준에 따라 크게 달라졌습니다. 기원전 2400년부터 1000년까지 아무 해나 골랐을 때, 앞뒤 한 해 안에 다섯 행성이 25도 안에 모일 확률은 4%, 40도 안에 모일 확률은 16%입니다. 별자리까지 맞아야 한다면 이 기록은 어느 기준으로도 맞지 않습니다.</p>
+ </article>
+ <article class="disp">
+  <h3>임금이 세상을 떠난 날 일식이 있었다</h3>
+  <p class="mut">단군세기, 2세 단군 부루 58년 무술(기원전 2183년)</p>
+  <p class="quote" lang="zh-Hant">帝崩是日日蝕</p>
+  <p class="res">기원전 2183년에는 하얼빈, 평양, 낙양 어디에서도 일식을 볼 수 없었습니다.</p>
+  <p>앞뒤로 가장 가까운 일식은 기원전 2187년 7월 8일(평양 98%)과 기원전 2181년 8월 30일(평양 77%)입니다. 라대일·박창범(1993)은 단군조선의 일식 기록 10건 가운데 6건이 몇 달 안에서 맞는다고 발표했습니다. 이 시대는 지구 자전의 오차가 20분쯤으로 커서 시각은 정확하지 않지만, 해가 바뀔 만큼은 아닙니다.</p>
+ </article>
+ <article class="disp">
+  <h3>계산으로 확인할 수 없는 기록</h3>
+  <p>9세 단군 아술 원년(기원전 1985년)의 <span lang="zh-Hant">兩日竝出</span>(두 해가 나란히 떴다)과 20세 단군 고홀 11년(기원전 1370년)의 <span lang="zh-Hant">白日貫虹</span>(흰 해가 무지개를 꿰었다)은 햇무리 같은 대기 현상으로 보이며, 천체의 움직임으로는 셈할 수 없습니다.</p>
+ </article>
+ <p class="mut lead">원문은 인터넷에 공개된 단군세기 옮김글에서 확인했고, 책과 직접 대조하지는 못했습니다. 22세 단군 뒤의 일식 기록은 원문을 확인하지 못해 싣지 않았습니다.</p>
+ <p class="mut lead">참고한 글: 라대일·박창범, <a href="https://koreascience.or.kr/article/JAKO199302637715929.page">On Astronomical Records of Dangun Chosun Period</a>, 천문학회지 26권 2호(1993). 기경량, <a href="https://www.badabooks.co.kr/SKEPTIC_ARTICLE/?bmode=view&amp;idx=5592497">유사역사, 천문학을 이용하다</a>, 스켑틱 15호. 전용훈의 견해(과학동아 2007년 10월호)는 <a href="https://ko.wikipedia.org/wiki/오성취">위키백과 '오성취'</a>에서 옮겼습니다. 박찬화, <a href="https://injurytime.kr/View.aspx?No=4081240">환단고기 제대로 읽기 16</a>. 원문: <a href="https://brunch.co.kr/@f1b68c46d962477/93">단군세기 2세~21세</a>.</p>
 </div></section>
 <section class="band alt"><div class="wrap src">
  <h2>자료와 한계</h2>
