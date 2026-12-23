@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>천문 기록 검증기 · 한국사 연구소</title>
+<meta name="description" content="삼국사기, 고려사, 조선왕조실록에 적힌 일식·월식·행성 기록이 실제로 일어난 일인지 천문 계산으로 맞춰 봅니다.">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0b2a28">
+<link rel="stylesheet" href="css/nav.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101614);--ink:light-dark(#1c1b19,#ecebe6);--mut:light-dark(#5b5953,#a9a79f);--line:light-dark(#e3dfd7,#2b322f);--panel:light-dark(#f4f2ed,#18201d);--band:#1f4a45;--acc:light-dark(#b83a23,#ee7a62);
+--ok:light-dark(#1d6b54,#6fc4a6);--faint:light-dark(#4f6b86,#9db9d3);--near:light-dark(#8a5a00,#e0b050);--none:light-dark(#b83a23,#ee7a62)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+a{color:var(--acc)}
+.band{padding-block:clamp(24px,3vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.25;margin:0}
+h2{font-size:clamp(21px,2.4vw,26px);margin-bottom:10px}
+h3{font-size:18px}
+.hero{background:var(--band);color:#fff}.hero p{color:#cfe1dc;max-width:46em;margin:8px 0 0}
+.tag{display:inline-block;color:#f3c8b9}
+.alt{background:var(--panel)}
+.mut{color:var(--mut)}
+p{margin:0 0 10px}
+input,select,button{font:inherit;color:var(--ink)}
+input,select{padding:8px 12px;border:1px solid light-dark(#8d887d,#6b7571);border-radius:8px;background:var(--bg);min-height:44px;max-width:100%}
+button{cursor:pointer}
+.go{background:var(--band);color:#fff;border:0;border-radius:8px;padding:0 20px;font-weight:700;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0}
+.chips legend{padding:0;font-size:14px;color:var(--mut);margin-bottom:4px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 12px;min-height:40px}
+.chip:hover{border-color:var(--acc)}
+.chip[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.chip b{font-weight:400;opacity:.75;font-variant-numeric:tabular-nums;margin-left:3px}
+.filters{display:flex;flex-wrap:wrap;gap:14px 34px;margin-bottom:18px}
+.find{display:flex;flex-direction:column;font-size:14px;color:var(--mut);gap:4px}
+.find input{width:15em;font-size:16px;min-height:40px}
+.tally{display:flex;height:14px;gap:2px;margin:0 0 6px}.tally i{display:block;min-width:3px;background:var(--c)}
+.tally i:first-child{border-radius:4px 0 0 4px}.tally i:last-child{border-radius:0 4px 4px 0}
+.ok{--c:var(--ok)}.faint{--c:var(--faint)}.near{--c:var(--near)}.none{--c:var(--none)}
+.v{font-weight:700;white-space:nowrap}.v::before{content:attr(data-i);color:var(--c);display:inline-block;width:1.35em;text-align:center}
+.v.faint::before{content:"";width:.75em;height:.75em;margin:0 .3em;border:2px solid var(--c);border-radius:50%;background:linear-gradient(90deg,var(--c) 50%,transparent 50%);vertical-align:-.05em}
+.duo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list button{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 8px}
+.list button:hover{background:var(--panel)}
+.list button[aria-current=true]{background:var(--panel);box-shadow:inset 4px 0 var(--acc)}
+.list .q{grid-column:1/-1;color:var(--mut);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .v{font-size:15px}
+.more{margin-top:12px;width:100%}
+#detail{position:sticky;top:64px}
+#detail:focus{outline:none}
+.quote{font-size:clamp(20px,2.4vw,25px);line-height:1.6;margin:10px 0 2px;font-family:"Noto Serif KR","Nanum Myeongjo","Source Han Serif K","Batang",serif}
+.res{font-size:18px;margin:14px 0 10px}
+.sky{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;margin:14px 0}
+.sky svg{width:100%;display:block;border-radius:8px}
+.facts{margin:0}.facts div{display:grid;grid-template-columns:9.5em 1fr;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}.facts dt{color:var(--mut)}.facts dd{margin:0;font-variant-numeric:tabular-nums}
+.map{margin:16px 0 0}.map canvas{width:100%;display:block;border-radius:8px;touch-action:pan-y}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut);margin-top:6px}.key i{display:inline-block;width:18px;height:12px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.read{font-size:15px;min-height:1.7em;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.cand{border-top:1px solid var(--line);padding:10px 0}.cand p{margin:0}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:14px 0 0}
+.back{display:none}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.row label{display:grid;font-size:14px;color:var(--mut);gap:2px}.row input{width:8em}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 40px}.how p{margin:0}
+.src>*{max-width:52em}.src li{margin-bottom:6px}
+:focus-visible{outline:3px solid #e2755a;outline-offset:2px}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr);gap:24px}.duo>.pane{order:-1}#detail{position:static}.back{display:inline-block}.sky{grid-template-columns:1fr;gap:12px}.sky svg{width:130px}.facts div{grid-template-columns:7.5em 1fr}.find,.find input{width:100%}}
+</style>
+</head>
+<body>
+<header class="hero band"><div class="wrap">
+ <span class="tag">디지털실 · 연구 도구</span>
+ <h1>천문 기록 검증기</h1>
+ <p>옛 역사책에 적힌 일식과 월식, 행성의 만남이 실제로 일어난 일인지 계산으로 맞춰 봅니다. 해와 달과 행성의 움직임은 수천 년 전까지 거꾸로 셈할 수 있습니다.</p>
+</div></header>
+<main>
+<section class="band" id="records"><div class="wrap">
+ <h2 id="rt">기록 찾기</h2>
+ <div class="filters">
+  <fieldset class="chips" id="fb"><legend>책</legend></fieldset>
+  <fieldset class="chips" id="fk"><legend>현상</legend></fieldset>
+  <label class="find">임금, 서기 연도, 원문 글자<input id="fq" type="search" autocomplete="off" placeholder="예: 원성왕, 787, 日有食之"></label>
+ </div>
+ <div class="tally" id="tally" aria-hidden="true"></div>
+ <div class="filters"><fieldset class="chips" id="fv"><legend>판정</legend></fieldset></div>
+ <p id="msg" role="status" class="mut">기록을 불러오는 중입니다.</p>
+ <div class="duo">
+  <div><ul class="list" id="list"></ul><button type="button" class="chip more" id="more" hidden>더 보기</button></div>
+  <div class="pane"><article id="detail" tabindex="-1" aria-live="polite"></article></div>
+ </div>
+</div></section>
+<section class="band alt" id="search"><div class="wrap">
+ <h2>아무 해나 일식 찾아보기</h2>
+ <p>기원전 61년부터 1911년까지, 동아시아에서 볼 수 있었던 일식을 모두 셈해 두었습니다. 기록에 없는 일식도 찾을 수 있습니다.</p>
+ <form class="row" id="sf">
+  <label>기원<select id="se"><option value="1">서기</option><option value="-1">기원전</option></select></label>
+  <label>연도<input id="sy" type="number" min="1" max="1911" value="1446" required inputmode="numeric"></label>
+  <label>본 곳<select id="sp"></select></label>
+  <button class="go">찾기</button>
+ </form>
+ <div class="duo" style="margin-top:18px"><div><p id="smsg" role="status" class="mut"></p><ul class="list" id="slist"></ul></div><div class="pane"><article id="sdetail" aria-live="polite"></article></div></div>
+</div></section>
+<section class="band"><div class="wrap">
+ <h2>판정 읽는 법</h2>
+ <div class="how">
+  <div><h3><span class="v ok" data-i="●">맞음</span></h3><p>적힌 날짜에 그 일이 있었고, 그 나라 도읍에서 볼 수 있었습니다.</p></div>
+  <div><h3><span class="v faint" data-i="◐">날짜만 맞음</span></h3><p>그날 식은 있었지만 도읍에서는 보이지 않았거나 알아채기 어려웠습니다. 미리 계산해 둔 예보나 다른 나라의 기록을 옮겨 적었을 수 있습니다.</p></div>
+  <div><h3><span class="v near" data-i="△">조금 어긋남</span></h3><p>그날은 아니지만, 글자 하나나 달, 해를 바꾸면 맞는 때가 있습니다. 옮겨 적다가 틀렸을 가능성을 살펴볼 기록입니다.</p></div>
+  <div><h3><span class="v none" data-i="✕">맞는 것 없음</span></h3><p>적힌 날짜와 그 둘레에서 맞는 일을 찾지 못했습니다.</p></div>
+ </div>
+ <p style="margin-top:20px;max-width:52em">계산이 맞는다고 그 나라에서 직접 보았다는 증거가 되지는 않습니다. 삼국사기의 일식 기록은 중국 역사책과 겹치는 것이 많아, 중국 기록을 옮겨 적었다는 견해와 직접 관측이 섞여 있다는 견해가 맞섭니다. 이 도구는 날짜와 보이는 곳만 셈하고, 해석은 연구자에게 맡깁니다.</p>
+</div></section>
+<section class="band alt"><div class="wrap src">
+ <h2>자료와 한계</h2>
+ <ul>
+  <li><b>원문:</b> 위키문헌의 <a href="https://zh.wikisource.org/wiki/三國史記">三國史記</a>, <a href="https://zh.wikisource.org/wiki/高麗史">高麗史</a> 천문지, <a href="https://zh.wikisource.org/wiki/朝鮮王朝實錄">朝鮮王朝實錄</a>에서 뽑았습니다(CC BY-SA). 프로그램으로 골라낸 것이라 빠지거나 잘못 끊긴 기록이 있을 수 있고, 연구자가 하나씩 검수한 것은 아닙니다. 광해군일기는 위키문헌에 없어 빠졌습니다.</li>
+  <li><b>고려사:</b> 천문지(권47~49)의 기록만 실었습니다. 세가나 열전에만 나오는 기록은 없습니다.</li>
+  <li><b>행성:</b> 달과 행성, 행성과 행성이 가까워졌다는 기록만 실었습니다. 별자리의 별에 다가갔다는 기록과 혜성, 유성은 싣지 않았습니다.</li>
+  <li><b>계산:</b> 미국 제트추진연구소의 천체 위치표 DE406을 썼습니다. 기원전 60년부터 1911년까지 미국항공우주국(NASA) 일식 목록의 일식과 하나도 빠짐없이 맞습니다.</li>
+  <li><b>오차:</b> 지구가 도는 속도는 조금씩 느려져 왔고, 옛날로 갈수록 그 양을 정확히 알기 어렵습니다. 삼국 초기의 일식은 시각이 몇 분, 보이는 지역이 동서로 1도 남짓 달라질 수 있습니다. 날짜가 바뀌는 일은 거의 없습니다.</li>
+  <li><b>날짜:</b> 왕력은 <a href="chronology.html">연대 환산기</a>와 같은 자료를 썼습니다. 옛 달력은 다시 셈한 것이라 윤달의 자리가 당시와 다를 수 있어, 간지를 달보다 앞세워 맞췄습니다. 1582년 10월 4일까지는 율리우스력, 그 뒤는 그레고리력입니다.</li>
+  <li><b>도읍:</b> 고구려는 국내성과 평양, 백제는 한성·웅진·사비, 신라는 경주, 고려는 개경, 조선은 한양에서 본 것으로 셈했습니다.</li>
+ </ul>
+ <p>더 많은 기록은 한국천문연구원의 <a href="https://astro.kasi.re.kr/almanac/pageView/24">고천문기록 검색</a>에서 찾을 수 있습니다.</p>
+ <p class="mut">해안선: <a href="https://www.naturalearthdata.com">Natural Earth</a>(자유 이용). ΔT: Morrison 외(2021), <a href="https://rhodesmill.org/skyfield/">Skyfield</a>. 오차 어림: Morrison·Stephenson(2004).</p>
+</div></section>
+</main>
+<script src="js/nav.js"></script>
+<script src="js/pwa.js"></script>
+<script type="module" src="js/skyrecords.js"></script>
+</body>
+</html>
