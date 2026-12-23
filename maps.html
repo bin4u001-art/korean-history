@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역사지도 사료실 · 한국사 연구소</title>
+<meta name="description" content="고조선부터 대한제국까지 시대별 지도와, 조상들이 그린 옛 지도를 함께 보는 한국사 연구소 역사지도 사료실입니다.">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0b2a28">
+<link rel="stylesheet" href="css/nav.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101614);--ink:light-dark(#1c1b19,#ecebe6);--mut:light-dark(#5b5953,#a9a79f);--line:light-dark(#e3dfd7,#2b322f);--panel:light-dark(#f4f2ed,#18201d);--band:#1f4a45;--acc:light-dark(#b83a23,#ee7a62);
+--sea:light-dark(#dbe6e6,#142426);--land:light-dark(#faf7ef,#29312d);--coast:light-dark(#8b958f,#5f6d67);--river:light-dark(#9bbcc4,#3f626b);--halo:light-dark(#fffdf7,#151c19)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+a{color:var(--acc)}p{margin:0 0 10px}h1,h2,h3{line-height:1.3;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.band{padding-block:clamp(16px,2vw,28px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:#fff}.hero p{color:#cfe1dc;max-width:60em;margin-bottom:0}
+.tag{display:inline-block;color:#f3c8b9}
+.mut{color:var(--mut)}
+.rooms{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.rooms button{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+.rooms b{font-size:18px;margin-right:12px}.rooms span{font-size:14px;color:var(--mut)}
+.rooms [aria-selected=true]{background:var(--band);border-color:var(--band);color:#fff}.rooms [aria-selected=true] span{color:#cfe1dc}
+.times{display:flex;overflow-x:auto;scrollbar-width:thin;border-bottom:2px solid var(--line);margin-bottom:16px;overscroll-behavior-x:contain}
+.times button{flex:none;background:none;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;padding:6px 13px 8px;text-align:left;line-height:1.4}
+.times span{display:block;font-size:13px;color:var(--mut)}
+.times [aria-pressed=true]{border-color:var(--acc);font-weight:700}
+.duo{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px;align-items:start}
+.mapbox{position:relative;border-radius:10px;overflow:hidden;background:var(--sea);height:min(74vh,720px);min-height:430px}
+.mapbox svg{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.mapbox.zoomed svg{touch-action:none}.mapbox svg.drag{cursor:grabbing}
+.land{fill:var(--land);stroke:var(--coast);stroke-width:.8;vector-effect:non-scaling-stroke}
+.lake{fill:var(--sea);stroke:var(--coast);stroke-width:.5;vector-effect:non-scaling-stroke}
+.river{fill:none;stroke:var(--river);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.terr{fill-opacity:.27;stroke-opacity:.75;stroke-width:1.6;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.route{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:1 5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.route.on{stroke:var(--acc);stroke-width:3.5}
+.lab{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--halo);stroke-width:3.5px;stroke-linejoin:round}
+.lab.state{font-size:19px;font-weight:800;text-anchor:middle;letter-spacing:.12em}
+.lab.folk{font-size:15px;fill:var(--mut);text-anchor:middle;letter-spacing:.08em}
+.lab.cap{font-weight:700;font-size:14px}
+.mk{cursor:pointer}.mk .hit{fill:transparent}.mk .sh{fill:var(--c);stroke:var(--halo);stroke-width:1.5}
+.mk.on .sh{stroke:var(--ink);stroke-width:2.5}.mk.on .lab{font-weight:700;fill:var(--acc)}
+.ico-cap{--c:light-dark(#b83a23,#ee7a62)}.ico-town{--c:light-dark(#3c4a46,#b9c6c0)}.ico-war{--c:light-dark(#1c1b19,#f3efe4)}.ico-site{--c:light-dark(#7a5a12,#dcb45a)}.ico-fort{--c:light-dark(#35608f,#8fb7e2)}.ico-port{--c:light-dark(#1f7a74,#62c2ba)}
+.ctl{position:absolute;right:10px;bottom:10px;display:grid;gap:6px}
+.ctl button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:21px;line-height:1;padding:0}
+.ctl .small{font-size:13px}
+.credit{position:absolute;left:8px;bottom:6px;font-size:12px;color:var(--mut);background:color-mix(in srgb,var(--sea) 80%,transparent);padding:0 5px;border-radius:4px;pointer-events:none}
+.key{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--mut);margin:8px 0 0}
+.key svg{width:18px;height:18px;vertical-align:-4px;margin-right:3px}.key .sh{fill:var(--c)}
+.key i{display:inline-block;width:22px;height:12px;border:1.5px dashed var(--mut);background:color-mix(in srgb,var(--mut) 25%,transparent);vertical-align:-1px;margin-right:5px}
+.when{color:var(--acc);font-weight:700}
+.info h2{font-size:clamp(22px,2.4vw,27px);margin-bottom:8px}
+.view{background:var(--panel);border-radius:8px;padding:12px 16px;margin:14px 0}.view h3{font-size:16px;margin-bottom:2px}.view p{margin:0;font-size:15px}
+.info h3{font-size:17px}
+.pick{border:2px solid var(--acc);border-radius:8px;padding:10px 16px;margin:14px 0}.pick p{margin:2px 0 0}.pick .mut{font-size:15px}
+.places{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
+.places button{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 11px;min-height:38px;font-size:15px}
+.places button:hover{border-color:var(--acc)}.places [aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.srcs{margin:4px 0 0;font-size:15px;color:var(--mut)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.filters button{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 13px;min-height:40px}
+.filters [aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px 18px}
+.old{background:none;border:0;padding:0;text-align:left;display:block}
+.old .ph{display:block;height:230px;background:var(--panel);border-radius:8px;overflow:hidden}
+.old img{width:100%;height:100%;object-fit:cover;display:block}
+.old b{display:block;font-size:18px;margin-top:8px;line-height:1.35}.old:hover b{text-decoration:underline}
+.old span{display:block;font-size:14px;color:var(--mut)}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--bg);color:var(--ink)}
+.box{display:grid;grid-template-columns:minmax(0,1fr) 370px;height:100%}
+.stage{position:relative;background:#171a19;overflow:hidden;touch-action:none;cursor:grab}
+.stage img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none}
+.side{overflow:auto;padding:20px 22px}.side h2{font-size:23px;margin:2px 0}
+.side dl{margin:12px 0;font-size:15px}.side dl div{display:grid;grid-template-columns:5em 1fr;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}.side dt{color:var(--mut)}.side dd{margin:0}
+.side h3{font-size:16px;margin-top:16px}.side ul{margin:4px 0 12px;padding-left:1.2em}.side .cr{font-size:14px;color:var(--mut)}
+.nav{display:flex;gap:8px;margin-bottom:14px}.nav button{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px}.nav .x{margin-left:auto;background:var(--band);color:#fff}
+:focus-visible{outline:3px solid #e2755a;outline-offset:2px}.times button:focus-visible{outline-offset:-3px}
+.mk:focus{outline:none}.mk:focus-visible .sh{stroke:#e2755a;stroke-width:4}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr);gap:18px}.mapbox{height:64vh;min-height:380px}.box{grid-template-columns:1fr;grid-template-rows:55% 45%}.old .ph{height:190px}}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:18px 12px}.rooms button{padding:9px 12px}.rooms b,.rooms span{display:block}.rooms span{font-size:13px}.old .ph{height:160px}.old b{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="hero band"><div class="wrap">
+ <span class="tag">도서관·사료관</span>
+ <h1>역사지도 사료실</h1>
+ <p>시대마다 나라와 도읍이 어디에 있었는지 지도로 따라가고, 조상들이 직접 그린 옛 지도를 크게 펼쳐 봅니다.</p>
+</div></header>
+<main class="band"><div class="wrap">
+ <div class="rooms" role="tablist" aria-label="사료실 방">
+  <button type="button" role="tab" id="tab-era" aria-controls="era" aria-selected="true"><b>시대별 지도</b><span id="n-era">고조선부터 대한제국까지</span></button>
+  <button type="button" role="tab" id="tab-old" aria-controls="old" aria-selected="false" tabindex="-1"><b>옛 지도 보관함</b><span id="n-old">조선 시대 사람들이 그린 지도</span></button>
+ </div>
+
+ <section id="era" role="tabpanel" aria-labelledby="tab-era">
+  <div class="times" id="times" role="group" aria-label="시대 고르기"></div>
+  <div class="duo">
+   <div>
+    <div class="mapbox" id="mapbox">
+     <svg id="map" role="group" aria-label="시대별 지도"></svg>
+     <div class="ctl"><button type="button" id="zin" aria-label="지도 크게">+</button><button type="button" id="zout" aria-label="지도 작게">−</button><button type="button" id="zfit" class="small" aria-label="처음 크기로">처음</button></div>
+     <span class="credit">해안선·강: Natural Earth</span>
+    </div>
+    <div class="key" id="key"></div>
+   </div>
+   <div class="info" id="info"><p class="mut" id="st">지도를 불러오는 중입니다.</p></div>
+  </div>
+  <p class="mut" style="margin-top:20px;max-width:52em">세력 범위는 사료와 널리 쓰이는 견해를 바탕으로 연구소가 손으로 그린 개략이며, 측량한 국경이 아닙니다. 옛 나라의 경계는 선보다 넓은 띠에 가까웠습니다. 바다와 강은 오늘날의 모습이라 옛 해안선과 다를 수 있습니다. 연구자 검수 전 초안입니다.</p>
+ </section>
+
+ <section id="old" role="tabpanel" aria-labelledby="tab-old" hidden>
+  <div class="filters" id="kinds" role="group" aria-label="옛 지도 갈래"></div>
+  <div class="grid" id="grid"></div>
+  <p class="mut" style="margin-top:24px;max-width:52em">사진은 자유롭게 쓸 수 있는 자료만 골라 줄여 실었습니다. 저작자와 이용 조건, 원본 주소는 지도마다 적어 두었습니다.</p>
+ </section>
+ <p style="margin-top:18px"><a href="library.html">도서관·사료관으로 돌아가기</a></p>
+</div></main>
+
+<dialog id="dlg" aria-labelledby="d-name"><div class="box">
+ <div class="stage" id="stage"><img id="d-img" alt="" draggable="false"><div class="ctl"><button type="button" id="din" aria-label="사진 크게">+</button><button type="button" id="dout" aria-label="사진 작게">−</button><button type="button" id="dfit" class="small" aria-label="사진 전체 보기">전체</button></div></div>
+ <div class="side" id="side"></div>
+</div></dialog>
+
+<script src="js/nav.js"></script>
+<script src="js/pwa.js"></script>
+<script type="module" src="js/maps.js"></script>
+</body>
+</html>
