@@ -265,7 +265,7 @@ const R=[
   desc:'회비와 후원금, 연구비를 관리하고 결산을 회원에게 공개하는 곳입니다.',
   motif:'마루를 깐 사무실',menu:['회비 안내','후원금 사용 내역','결산 공개','문의하기'],keys:'행정 재무 회비 결산 회계 후원금 문의'}
 ];
-const L={'이웃 나라 사료':'foreign.html','나라별 자료 칸':'walk.html#ancient','유물 전시관 들어가기':'museum.html','이달의 유물':'museum.html#month','시대별 전시실 (고대·고려·조선·근현대)':'museum.html#rooms','지도·연표로 보기':'museum.html#map','기획 전시: 광개토왕릉비 읽기':'museum.html#special','한문 번역실':'translation.html','사료 DB (원문·번역)':'library.html','도서관 자료 목록':'library.html','연구소 소개':'about.html','연구소 비전':'about.html#intro','조직도':'about.html#org','정관·규정':'about.html#charter','회원 등급과 가입':'about.html#members','디지털 도구 안내':'tools.html'};
+const L={'이웃 나라 사료':'foreign.html','역사지도':'maps.html','나라별 자료 칸':'walk.html#ancient','유물 전시관 들어가기':'museum.html','이달의 유물':'museum.html#month','시대별 전시실 (고대·고려·조선·근현대)':'museum.html#rooms','지도·연표로 보기':'museum.html#map','기획 전시: 광개토왕릉비 읽기':'museum.html#special','한문 번역실':'translation.html','사료 DB (원문·번역)':'library.html','도서관 자료 목록':'library.html','연구소 소개':'about.html','연구소 비전':'about.html#intro','조직도':'about.html#org','정관·규정':'about.html#charter','회원 등급과 가입':'about.html#members','디지털 도구 안내':'tools.html'};
 // 메뉴 칸 전체를 누르면 링크로
 document.addEventListener('click',e=>{const li=e.target.closest('.menu li.go');if(li&&!e.target.closest('a'))li.querySelector('a').click()});
 const $=i=>document.getElementById(i);
