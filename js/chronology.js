@@ -59,6 +59,10 @@ function dateHtml(d) {
   return `<p class="date">${pair[0]}${pair[1] ? ` = <b>${pair[1]}</b>` : ''} <span class="mut">(${cal(a)}${a.gregorian ? '' : `, 그레고리력으로는 ${greg.month}월 ${greg.day}일`})</span><br><span class="mut">일진 ${g.ko}일(${g.hanja}), ${week}요일</span></p>`;
 }
 
+// 연호 자료의 출처. 근거를 적어 두지 않은 것은 확인이 필요하다고 밝힙니다.
+const ERA_SRC = { 신라: '삼국사기 신라본기', 고구려: '광개토왕릉비' };
+const eraSource = eras => [...new Set([...eras.kr.map(x => ERA_SRC[x.era.state] || `${x.era.state} 확인 필요`), ...(eras.cn.length ? ['중국 cn-era'] : []), ...(eras.jp.length ? ['일본 확인 필요'] : [])])].join(', ');
+
 function show(r) {
   const y = r.year, g = C.yearGanzhi(y), kings = C.kingsInYear(data, y), eras = C.erasInYear(data, y), dan = y + 2333;
   const plain = r.title === C.yearLabel(y) || r.cycle;
@@ -73,8 +77,8 @@ function show(r) {
   ${r.warn ? `<p class="warn">${esc(r.warn)}</p>` : ''}
   ${r.note ? `<p>${esc(r.note)}</p>` : ''}
   <div class="same"><div><h3>같은 해의 임금</h3>${kings.length ? `<table id="same"><thead><tr><th>나라</th><th>햇수</th><th>다른 방법으로 세면</th></tr></thead><tbody>${kings.map(k =>
-    `<tr><td>${esc(k.kingdom.name)}</td><td><b>${esc(k.king.name)} ${k.label}</b> <span class="mut">${esc(k.king.hanja.replace(/後$/, ''))}</span></td><td class="mut" data-l="다른 방법으로 세면">${k.other.label} (${k.other.method})</td></tr>`).join('')}</tbody></table>` : '<p class="mut">이 해에 해당하는 왕력 자료가 없습니다.</p>'}</div>
-  <div><h3>같은 해의 연호</h3>${eraHtml ? `<dl class="eras">${eraHtml}</dl>` : '<p class="mut">이 해에 해당하는 연호 자료가 없습니다.</p>'}</div></div>`;
+    `<tr><td>${esc(k.kingdom.name)}</td><td><b>${esc(k.king.name)} ${k.label}</b> <span class="mut">${esc(k.king.hanja.replace(/後$/, ''))}</span></td><td class="mut" data-l="다른 방법으로 세면">${k.other.label} (${k.other.method})</td></tr>`).join('')}</tbody></table>` : '<p class="mut">이 해에 해당하는 왕력 자료가 없습니다.</p>'}${kings.length ? `<span class="cite">왕력 출처: ${esc([...new Set(kings.map(k => k.kingdom.src || `${k.kingdom.name} 확인 필요`))].join(', '))}</span>` : ''}</div>
+  <div><h3>같은 해의 연호</h3>${eraHtml ? `<dl class="eras">${eraHtml}</dl>` : '<p class="mut">이 해에 해당하는 연호 자료가 없습니다.</p>'}${eraHtml ? `<span class="cite">연호 출처: ${esc(eraSource(eras))}</span>` : ''}</div></div>`;
   $('out').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(yearQuery(+b.dataset.go)); };
   $('result').hidden = false;
 }

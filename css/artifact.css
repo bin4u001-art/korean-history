@@ -12,8 +12,7 @@ dialog::backdrop{background:#000a}
 .dlg figure{margin:0;background:#11100f;position:relative}
 .dlg figure img{display:block;width:100%;max-height:52vh;object-fit:contain}
 .dlg figure .empty{height:180px}
-.dlg figcaption{font-size:12px;color:#c9c6bf;padding:6px 14px 8px;line-height:1.5}
-.dlg figcaption a{color:#f0b9a8}
+figure .cite,.v3 .cite{color:#c9c6bf;margin:0;padding:6px 14px 8px}
 .dlg .bd{padding:16px clamp(16px,4vw,26px) 24px}
 .dlg .k{font-size:13px;font-weight:700;color:var(--ec);margin:0}
 .dlg h3{font-size:22px;margin:2px 0 2px}
@@ -27,7 +26,7 @@ dialog::backdrop{background:#000a}
 .inscr{background:var(--panel);border-radius:10px;padding:12px 14px;margin:14px 0 0}
 .inscr .o{font-size:19px;line-height:1.7;letter-spacing:.04em}
 .inscr .t{margin:6px 0 10px}
-.inscr a{display:inline-block;font-weight:700;font-size:15px;text-decoration:none;background:var(--acc);color:#fff;border-radius:8px;padding:8px 14px}
+.inscr>a{display:inline-block;font-weight:700;font-size:15px;text-decoration:none;background:var(--acc);color:#fff;border-radius:8px;padding:8px 14px}
 .v3{background:#0d0d0c}
 .v3f{position:relative;width:100%;height:min(62vh,520px)}
 .v3f iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -35,8 +34,6 @@ dialog::backdrop{background:#000a}
 .v3h small{font-size:12px;color:#cfe1dc}
 .v3h.cmp{background:#7a4a12}
 .v3h b{color:#fff;border:2px solid #fff;border-radius:5px;padding:0 5px;margin-right:6px;font-size:12px}
-.v3c{font-size:12px;color:#c9c6bf;padding:8px 14px 10px;line-height:1.55}
-.v3c b{color:#fff}.v3c a{color:#f0b9a8}
 .x{position:sticky;top:8px;float:right;margin:8px 8px -48px 0;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:#000b;color:#fff;font-size:22px;line-height:1;cursor:pointer}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .btn{font:inherit;font-size:14px;font-weight:700;border:0;background:var(--acc);color:#fff;border-radius:8px;padding:7px 14px;cursor:pointer}

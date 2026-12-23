@@ -30,6 +30,10 @@ body>header .search label{font-size:12px;margin-bottom:4px}
 body>header .search input{height:38px;font-size:14px}
 body>header #cnt{min-height:0;margin-top:2px}
 body>header .seal{width:48px!important;height:48px!important;font-size:15px!important}
+/* 사진·지도·자료의 오른쪽 아래에 적는 출처. 글은 js/cite.js */
+.cite{display:block;margin:5px 0 0;text-align:right;font-size:12px;font-weight:400;line-height:1.5;color:var(--mut,#5b5953);word-break:keep-all;overflow-wrap:anywhere}
+.cite a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.cite b{display:inline!important;font-size:inherit!important;font-weight:700;color:var(--acc,#b83a23)}
 /* 앱 설치 버튼과 오프라인 안내 */
 .sitenav .install{flex:none;order:1;font:700 13px/1 "Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;color:#0b2a28;background:#ebe6dc;border:0;border-radius:6px;min-height:32px;padding:0 12px;cursor:pointer}
 .sitenav .install[hidden]{display:none}

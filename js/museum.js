@@ -3,6 +3,7 @@
 // 문서 형식은 data/artifacts.json의 항목과 같습니다. (hidden: true 이면 숨김, featured: true 이면 이달의 유물)
 import { firebaseConfig } from './firebase-config.js';
 import { ERAS, ERA, ec, esc, detail } from './artifact-view.js';
+import { photoText, photoHtml, textHtml } from './cite.js';
 
 const $ = id => document.getElementById(id);
 
@@ -33,7 +34,7 @@ function thumb(it, cls = '') {
 
 function card(it) {
   return `<button class="card" type="button" data-open="${esc(it.id)}" style="--ec:${ec(it.era)}">
-    <div class="thumb">${thumb(it)}</div>
+    <div class="thumb">${thumb(it)}</div>${it.img ? `<span class="cite">${esc(photoText(it.img))}</span>` : ''}
     <div class="tx"><b>${esc(it.name)}</b><small>${esc(it.period)}</small>${it.model3d ? '<span class="ins b3">3D</span>' : ''}${it.inscr ? '<span class="ins">원문·번역</span>' : ''}</div></button>`;
 }
 
@@ -55,10 +56,10 @@ function renderFeature() {
   const body = custom ? String(it.featureBody).split(/\n+/) : (it.id === FEATURE.id ? FEATURE.body : [it.desc]);
   const month = (custom && it.featureMonth) || FEATURE.month;
   const author = (custom && it.featureAuthor) || FEATURE.author;
-  $('feat').innerHTML = `<figure>${it.img ? `<img src="${esc(it.img.src)}" alt="${esc(it.name)}" decoding="async">` : `<div class="empty" style="height:260px"><div><b>□</b>사진 준비 중</div></div>`}</figure>
+  $('feat').innerHTML = `<figure>${it.img ? `<img src="${esc(it.img.src)}" alt="${esc(it.name)}" decoding="async"><figcaption class="cite">${photoHtml(it.img)}</figcaption>` : `<div class="empty" style="height:260px"><div><b>□</b>사진 준비 중</div></div>`}</figure>
     <div><p class="k">${esc(month)} · ${esc(ERA[it.era]?.[1] || '')}</p><h3>${esc(it.name)}</h3>
     ${body.map(p => `<p>${esc(p)}</p>`).join('')}
-    <p class="by">글: ${esc(author)}${it.img ? ` · 사진: ${esc(it.img.by)}, ${esc(it.img.lic)}` : ''}</p>
+    <p class="by">글: ${esc(author)}</p><span class="cite">${textHtml(it.src)}</span>
     <div class="acts"><button type="button" data-open="${esc(it.id)}">유물 카드 보기</button></div></div>`;
 }
 
@@ -110,7 +111,7 @@ function renderTimeline() {
 function renderCredits() {
   const m3 = ITEMS.filter(it => it.model3d).map(it => `<li><b>3D · ${esc(it.model3d.title)}</b>: ${esc(it.model3d.by)} · ${esc(it.model3d.lic)} · <a href="${esc(it.model3d.page)}" target="_blank" rel="noopener">Sketchfab</a></li>`).join('');
   $('credlist').innerHTML = m3 + ITEMS.map(it => it.img
-    ? `<li><b>${esc(it.name)}</b>: ${esc(it.img.by)} · ${esc(it.img.lic)} · <a href="${esc(it.img.page)}" target="_blank" rel="noopener">위키미디어 공용</a></li>`
+    ? `<li><b>${esc(it.name)}</b>: ${photoHtml(it.img)}</li>`
     : `<li><b>${esc(it.name)}</b>: 사진 없음 (사용 조건 확인 중)</li>`).join('');
 }
 

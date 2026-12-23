@@ -2,6 +2,7 @@
 // 로비의 가구 배치와 색은 추정입니다. 넓게 보이도록 내부에는 기둥을 세우지 않았습니다(사용자 요청).
 // 황룡사 터에서 확인된 탑 1층의 안기둥 자리와 가운데 심주도 생략했고, 벽 바깥 기둥이 안으로 드러나지 않게 안벽을 조금 들여 세웠습니다.
 import * as T from './vendor/three-lite.js';
+import { photoText } from './cite.js';
 import { Mason, C, tint, jitter, polar, turn, bay, doorway, wingPlan, wingSize, Y0 } from './building3d.js';
 
 export const OPEN = { museum: true, lobby: { out: 1, in: 0 }, joseon: { out: 0, in: 0 }, ancient: { out: 0, in: 0 } }; // 문을 열어 둔 곳
@@ -209,6 +210,14 @@ function faces(list, material) {
 const picture = cv => { const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 const FONT = '"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif';
 
+// 사진 칸과 글 판의 오른쪽 아래에 적는 출처. 길면 폭에 맞춰 줄임
+const CITE = 24;
+function cite(g, text, x, y, w, size, color) {
+  const font = n => { g.font = `500 ${n}px ` + FONT; return g.measureText(text).width; };
+  const long = font(size); if (long > w) font(Math.max(14, size * w / long)); // 글자를 눌러 찌그러뜨리지 않고 작게
+  g.fillStyle = color; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(text, x, y, w);
+}
+
 // 유물 사진: 한 장의 큰 그림에 모아 한 번에 그림. 전시실에 가까이 갔을 때 load()로 받음
 function photos(shows) {
   const cols = 5, rows = Math.max(1, Math.ceil(shows.length / cols)), cw = 408, ch = 364, cv = document.createElement('canvas');
@@ -229,9 +238,9 @@ function photos(shows) {
       if (state[i] !== 'wait') return; state[i] = 'busy';
       const [x, y] = cell(i), im = new Image(); im.src = item.img.src;
       try { await im.decode(); } catch { state[i] = 'wait'; paint(i, '사진을 불러오지 못했습니다'); show(); return; }
-      const w = im.naturalWidth || 900, h = im.naturalHeight || 600, k = Math.min((cw - 28) / w, (ch - 28) / h), dw = w * k, dh = h * k, dx = x + (cw - dw) / 2, dy = y + (ch - dh) / 2;
+      const w = im.naturalWidth || 900, h = im.naturalHeight || 600, k = Math.min((cw - 28) / w, (ch - 28 - CITE) / h), dw = w * k, dh = h * k, dx = x + (cw - dw) / 2, dy = y + (ch - CITE - dh) / 2;
       state[i] = 'done'; paint(i);
-      g.fillStyle = '#fff'; g.fillRect(dx - 5, dy - 5, dw + 10, dh + 10); g.drawImage(im, dx, dy, dw, dh); show();
+      g.fillStyle = '#fff'; g.fillRect(dx - 5, dy - 5, dw + 10, dh + 10); g.drawImage(im, dx, dy, dw, dh); cite(g, photoText(item.img), x + cw - 12, y + ch - 18, cw - 24, 19, '#ffffffe6'); show();
     });
   }
   return { mesh, load };
@@ -292,7 +301,7 @@ function ancientHall(plan, walls, data, items, plaques) {
     for (const [src, sgn, more] of [[d.intro, 1, { name: d.name, title: d.name + '는 어떤 나라일까' }], [d.source, -1, { title: '사료 읽기' }]]) {
       const q = spot(139.3, sgn, 1.1), p = [q.c[0], F + 8, q.c[1]], t = [q.n[1], -q.n[0]];
       M.block([p[0] - q.n[0] * .2, p[1], p[2] - q.n[1] * .2], [t[0] * (BW / 2 + .5), 0, t[1] * (BW / 2 + .5)], [0, BH / 2 + .5, 0], [q.n[0] * .25, 0, q.n[1] * .25], C.woodDark);
-      boards.push({ item: item({ text: true, ...more, ...(src.orig ? { inscr: { orig: src.orig, ko: src.ko, where: src.where } } : {}) }, src), ...base, x: p[0] + q.n[0] * .1, y: p[1], z: p[2] + q.n[1] * .1, n: q.n });
+      boards.push({ item: item({ text: true, ...more, ...(src.orig ? { inscr: { orig: src.orig, ko: src.ko, where: src.where, from: src.from } } : {}) }, src), ...base, x: p[0] + q.n[0] * .1, y: p[1], z: p[2] + q.n[1] * .1, n: q.n });
     }
     // 유적 모형: 바깥벽 쪽 낮은 단 위. 가운데 칸은 문길을 비켜 놓음
     const c = polar(139.5, F, k === 2 ? mid - 6.6 : mid), n = polar(-1, 0, k === 2 ? mid - 6.6 : mid), t = [n[2], 0, -n[0]], h = 1.7, S = 5.4;
@@ -384,6 +393,7 @@ function boardMesh(shows) {
       g.font = '500 31px ' + FONT; let q = wrap(it.board, L, Y + 114, W, 43, 3) + 4;
       for (const [when, what] of it.years) { g.font = '700 28px ' + FONT; g.fillStyle = '#8a5a2b'; g.fillText(when, L, q + 8); g.font = '500 28px ' + FONT; g.fillStyle = '#2a2723'; g.fillText(what, L + 214, q + 8, W - 214); q += 46; }
     }
+    cite(g, it.inscr ? '출처: ' + it.inscr.where : /encykorea/.test(it.src) ? '출처: 한국민족문화대백과사전' : '출처 확인 필요', X + cw - 24, Y + ch - 18, cw - 48, 20, '#6b6152');
     return { c: [x, y, z], n, w: BW, h: BH, uv: [X / cv.width, 1 - (Y + ch) / cv.height, (X + cw) / cv.width, 1 - Y / cv.height] };
   }), new T.MeshBasicMaterial({ map: picture(cv) }));
 }

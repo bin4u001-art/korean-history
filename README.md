@@ -17,6 +17,11 @@ GitHub Pages로 배포하며, 자료 저장은 Firebase(프로젝트 `korean-his
 - `maps.html` 역사지도 사료실: 시대별 지도(`data/history-maps.json`)와 옛 지도 보관함(`data/old-maps.json`, 사진은 `img/maps/`). 화면은 `js/maps.js`, 바탕 지형은 `data/korea-base.json`(Natural Earth 10m. 이 자료에 없는 대동강·금강 등은 개략 좌표로 더함). 시기마다 `areas`(세력 범위, 손으로 그린 개략), `names`(경계를 긋지 않고 이름만), `points`(도읍 cap·고을 town·싸움터 war·유적 site·성 fort·항구 port), `routes`(길), `debate`(견해가 갈리는 점)가 있고 좌표는 [경도, 위도]. 옛 지도 사진은 `id.jpg`와 목록용 `id-s.jpg` 두 장씩 넣음. `maps.html#p5`(시기)나 `maps.html#old-daedong`(옛 지도)처럼 바로 열 수 있음
 - `foreign.html` 대외관계사 연구실(이웃 나라 사료): `data/neighbors.json`의 사료를 중국·일본·북방 세 칸으로 보여 줌. `books`(책)와 `records`(책별로 모아 적는 구절: 원문 `orig`, 번역 `ko`, 관련 나라 `people`, 시대 `era`, 주제 `topic`, 권별 원문 주소 `src`는 선택)로 나뉘고, 번역 검수가 끝난 구절은 `review`를 `reviewed`로 바꿈. 저작권이 끝난 옛 원문만 싣고 현대 번역문은 옮기지 않음
 
+## 출처 표시
+- 사진·지도·자료마다 오른쪽 아래에 작은 글씨로 출처를 적습니다. 모양은 `css/nav.css`의 `.cite`, 글은 `js/cite.js`. 옛 지도를 크게 볼 때만 확대 단추와 겹치지 않게 왼쪽 아래에 둡니다.
+- 사진은 `img`의 `by`(저작자·소장처), `lic`(이용 조건), `page`(원본 주소)를, 옛 원문은 `from`(글자를 맞춰 본 위키문헌 주소)을, 해설은 `src`(유물·고대관)나 `ref`(옛 지도)를 읽습니다. 비어 있으면 '확인 필요'가 저절로 나오므로, 모르는 출처를 추측해서 채우지 않습니다.
+- 시대별 지도의 세력 범위는 옛 지도를 옮긴 것이 아니라 연구소가 그린 개략이라고 지도 아래에 적습니다.
+
 ## Firebase
 - `js/firebase-config.js` 에 콘솔에서 받은 firebaseConfig를 넣습니다.
 - `firestore.rules` 는 공개 읽기, 웹사이트에서 쓰기 금지 규칙입니다. Firebase 콘솔 > Firestore > 규칙 탭에 붙여 넣고 게시합니다.
