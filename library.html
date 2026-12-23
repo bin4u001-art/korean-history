@@ -58,7 +58,7 @@ a:focus-visible{outline:3px solid #f0a48f;outline-offset:2px}
 <header class="hero band"><div class="wrap">
  <span class="tag">지원·공개 구역 · 도서관·사료관</span>
  <h1>도서관·사료관</h1>
- <p>연구에 쓸 국내 역사 사이트 20곳과 대표 자료를 모았습니다. 원문은 옮기지 않고 제목, 짧은 요약, 출처 링크만 담았으니 자세한 내용은 각 기관 사이트에서 보세요.</p>
+ <p>연구에 쓸 국내 역사 사이트 20곳과 대표 자료를 모았습니다. 원문은 옮기지 않고 제목, 짧은 요약, 출처 링크만 담았으니 자세한 내용은 각 기관 사이트에서 보세요. <a href="foreign.html" style="color:#fff">이웃 나라 사료</a>는 아래 목록에서 함께 찾을 수 있습니다.</p>
 </div></header>
 <main class="band"><div class="wrap narrow">
  <div class="bar" role="search">
@@ -79,10 +79,14 @@ var $=function(i){return document.getElementById(i)};
 function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
 function safe(u){return /^https?:\/\//.test(u)?u:'#'}
 function link(u,text){var a=el('a',null,text);a.href=safe(u);a.target='_blank';a.rel='noopener';return a}
-var D;
-fetch('data/sources.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
- D=d;var G={},E={},T={};
+var D,N={books:[],records:[],regions:[]},NG='이웃 나라 사료';
+function get(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.json()})}
+// 이웃 나라 사료를 못 받아도 도서관 목록은 보이게 합니다.
+Promise.all([get('data/sources.json'),get('data/neighbors.json').catch(function(){return N})]).then(function(a){
+ var d=a[0];D=d;N=a[1];var G={},E={},T={};
  d.sites.forEach(function(s){G[s.group]=1;s.items.forEach(function(i){i.era.forEach(function(x){E[x]=1});i.topic.forEach(function(x){T[x]=1})})});
+ if(N.records.length)G[NG]=1;
+ N.records.forEach(function(i){i.era.forEach(function(x){E[x]=1});i.topic.forEach(function(x){T[x]=1})});
  [['g',G],['e',E],['t',T]].forEach(function(p){Object.keys(p[1]).forEach(function(k){var o=el('option',null,k);o.value=k;$(p[0]).appendChild(o)})});
  $('pol').textContent=d.policy+' 수집일 '+d.collected_at+'.';
  draw();
@@ -107,7 +111,19 @@ function draw(){
   var ul=el('ul');items.forEach(function(i){var li=el('li');li.appendChild(link(i.url,i.title));li.appendChild(el('p',null,i.summary));
    i.era.concat(i.topic).forEach(function(x){li.appendChild(el('span','chip',x))});ul.appendChild(li)});
   c.appendChild(ul);out.appendChild(c)});
- $('cnt').textContent='사이트 '+ns+'곳 · 자료 '+ni+'건';
+ var nr=0;
+ if(!g||g===NG)N.books.forEach(function(b){
+  var land=N.regions.filter(function(x){return x.id===b.region})[0].name,bookHit=!q||(NG+land+b.title+b.hanja+b.author).toLowerCase().indexOf(q)>=0;
+  var recs=N.records.filter(function(r){
+   return r.book===b.id&&(!e||r.era.indexOf(e)>=0)&&(!t||r.topic.indexOf(t)>=0)&&(bookHit||[r.title,r.section,r.orig,r.ko,r.desc,r.people.join(' '),r.topic.join(' ')].join(' ').toLowerCase().indexOf(q)>=0)});
+  if(!recs.length)return;
+  nr+=recs.length;
+  var c=el('section','site'),h=el('h3'),a=el('a',null,b.title);a.href='foreign.html#'+b.region;h.appendChild(a);c.appendChild(h);
+  c.appendChild(el('div','meta',NG+' · '+land+' · '+b.author+' · '+b.compiled));c.appendChild(el('p','ab',b.about));
+  var ul=el('ul');recs.forEach(function(r){var li=el('li'),a=el('a',null,r.title);a.href='foreign.html#'+r.id;li.appendChild(a);li.appendChild(el('p',null,r.desc));
+   [land].concat(r.era,r.people,r.topic).forEach(function(x){li.appendChild(el('span','chip',x))});ul.appendChild(li)});
+  c.appendChild(ul);out.appendChild(c)});
+ $('cnt').textContent='사이트 '+ns+'곳 · 자료 '+ni+'건'+(N.records.length?' · 이웃 나라 사료 '+nr+'건':'');
 }
 })();
 </script>
