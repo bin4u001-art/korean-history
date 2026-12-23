@@ -210,7 +210,7 @@ function drawOlds() {
   $('grid').replaceChildren(...shown.map(o => {
     const b = el('button', 'old'); b.type = 'button'; const ph = el('span', 'ph'), im = el('img');
     im.src = o.img.src.replace('.jpg', '-s.jpg'); im.alt = ''; im.loading = 'lazy'; ph.append(im);
-    b.append(ph, el('b', null, o.name), el('span', null, `${o.when} · ${o.maker}`)); b.addEventListener('click', () => { opener = b; openOld(o); }); return b;
+    b.append(ph, el('b', null, o.name), el('span', null, o.maker.startsWith('알려지지') ? `${o.when} · 만든 이 모름` : `${o.when} · ${o.maker}`)); b.addEventListener('click', () => { opener = b; openOld(o); }); return b;
   }));
 }
 const dlg = $('dlg'), stage = $('stage'), dimg = $('d-img');
