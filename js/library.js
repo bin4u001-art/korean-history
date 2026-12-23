@@ -149,12 +149,12 @@ function siteCard(s,list){
  var m=el('div','meta',s.group+' · '+s.org+' · '),ok=s.checked==='direct';
  var ch=el('span','chip'+(ok?'':' u'),ok?'주소 확인됨':'주소 확인 필요');ch.title=D.checked_legend[s.checked];m.appendChild(ch);c.appendChild(m);
  c.appendChild(el('p','ab',s.about));
- var ul=el('ul');list.forEach(function(x){var i=x.item,li=el('li');li.appendChild(link(i.url,i.title));li.appendChild(el('p',null,i.summary));chips(li,i.era.concat(i.topic));ul.appendChild(li)});
+ var ul=el('ul');list.forEach(function(x){var i=x.item,li=el('li');li.appendChild(link(i.url,i.title));li.appendChild(el('p',null,i.summary));chips(li,i.era.concat(i.topic));li.appendChild(el('span','cite','출처: '+s.org+(s.org===s.name?'':' '+s.name)+(ok?'':' · 주소 확인 필요')));ul.appendChild(li)});
  c.appendChild(ul);return c}
 function bookCard(b,land,list){
  var c=el('section','site'),h=el('h3'),a=el('a',null,b.title);a.href='foreign.html#'+b.region;h.appendChild(a);c.appendChild(h);
  c.appendChild(el('div','meta',NG+' · '+land+' · '+b.author+' · '+b.compiled));c.appendChild(el('p','ab',b.about));
- var ul=el('ul');list.forEach(function(x){var r=x.item,li=el('li'),a=el('a',null,r.title);a.href='foreign.html#'+r.id;li.appendChild(a);li.appendChild(el('p',null,r.desc));chips(li,[land].concat(r.era,r.people,r.topic));ul.appendChild(li)});
+ var ul=el('ul');list.forEach(function(x){var r=x.item,li=el('li'),a=el('a',null,r.title);a.href='foreign.html#'+r.id;li.appendChild(a);li.appendChild(el('p',null,r.desc));chips(li,[land].concat(r.era,r.people,r.topic));li.appendChild(el('span','cite','출처: '+b.title+(b.title.indexOf(r.section)<0?' '+r.section:'')+' · 위키문헌'));ul.appendChild(li)});
  c.appendChild(ul);return c}
 function draw(){
  if(!cur)return;

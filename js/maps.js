@@ -1,5 +1,7 @@
 // 역사지도 사료실: 시대별 지도(data/history-maps.json)와 옛 지도(data/old-maps.json)를 보여 줍니다.
 // 주소 뒤 #에는 시기 id(p5, joseon1 …), 옛 지도 id(old-daedong …), 방 이름(old)이 올 수 있습니다.
+import { photoText, photoHtml, textHtml } from './cite.js';
+
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -13,7 +15,7 @@ function gestures(node, { move, zoom, canDrag = () => true }) {
   const pos = e => { const r = node.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   node.addEventListener('pointerdown', e => {
     if (!at.size) moved = 0; // 터치로 끈 뒤에는 click이 오지 않으므로 여기서 되돌림
-    if (e.target.closest('.ctl')) return;
+    if (e.target.closest('.ctl, .cite')) return;
     if (e.pointerType === 'mouse' && e.button) return;
     at.set(e.pointerId, pos(e));
   });
@@ -210,7 +212,7 @@ function drawOlds() {
   $('grid').replaceChildren(...shown.map(o => {
     const b = el('button', 'old'); b.type = 'button'; const ph = el('span', 'ph'), im = el('img');
     im.src = o.img.src.replace('.jpg', '-s.jpg'); im.alt = ''; im.loading = 'lazy'; ph.append(im);
-    b.append(ph, el('b', null, o.name), el('span', null, o.maker.startsWith('알려지지') ? `${o.when} · 만든 이 모름` : `${o.when} · ${o.maker}`)); b.addEventListener('click', () => { opener = b; openOld(o); }); return b;
+    b.append(ph, el('span', 'cite', photoText(o.img)), el('b', null, o.name), el('span', null, o.maker.startsWith('알려지지') ? `${o.when} · 만든 이 모름` : `${o.when} · ${o.maker}`)); b.addEventListener('click', () => { opener = b; openOld(o); }); return b;
   }));
 }
 const dlg = $('dlg'), stage = $('stage'), dimg = $('d-img');
@@ -224,19 +226,18 @@ function dzoom(f, x, y) { const R = stage.getBoundingClientRect(); x ??= R.width
 
 function openOld(o, from = 0) { // from: 앞뒤로 넘겨 온 방향(-1, 1). 누르던 버튼에 초점을 그대로 둠
   if (!shown.includes(o)) { kind = '전체'; drawOlds(); }
-  now = o; dimg.src = o.img.src; dimg.width = o.img.w; dimg.height = o.img.h; dimg.alt = o.img.alt;
+  now = o; dimg.src = o.img.src; dimg.width = o.img.w; dimg.height = o.img.h; dimg.alt = o.img.alt; $('d-cite').innerHTML = photoHtml(o.img);
   const s = $('side'); s.replaceChildren(); s.scrollTop = 0;
   const nav = el('div', 'nav'), step = d => openOld(shown[(shown.indexOf(o) + d + shown.length) % shown.length], d);
   for (const [t, f, c] of [['이전 지도', () => step(-1)], ['다음 지도', () => step(1)], ['닫기', () => dlg.close(), 'x']]) { const b = el('button', c, t); b.type = 'button'; b.addEventListener('click', f); nav.append(b); }
   const h = el('h2', null, o.name); h.id = 'd-name';
-  s.append(nav, el('span', 'mut', o.hanja), h, el('p', null, o.desc));
+  s.append(nav, el('span', 'mut', o.hanja), h, el('p', null, o.desc)); const by = el('span', 'cite'); by.innerHTML = textHtml(o.ref); s.append(by);
   const dl = el('dl'); for (const [k, v] of [['만든 때', o.date], ['만든 이', o.maker], ['크기', o.size], ['소장', o.holder], ['지정', o.grade]]) if (v) { const r = el('div'); r.append(el('dt', null, k), el('dd', null, v)); dl.append(r); }
   s.append(dl, el('h3', null, '눈여겨볼 곳')); const ul = el('ul'); o.look.forEach(x => ul.append(el('li', null, x))); s.append(ul);
   if (o.caution) { const v = el('div', 'view'); v.append(el('h3', null, '읽을 때 주의'), el('p', null, o.caution)); s.append(v); }
   const ps = periods.filter(p => o.periods.includes(p.id));
   if (ps.length) { s.append(el('h3', null, '같은 시대의 시대별 지도')); const d = el('div', 'places'); for (const p of ps) { const b = el('button', null, p.label); b.type = 'button'; b.addEventListener('click', () => { opener = null; dlg.close(); room('era'); showPeriod(p); $('tab-era').focus({ preventScroll: true }); scrollTo(0, 0); }); d.append(b); } s.append(d); }
   const c = el('p', 'cr', `사진: ${o.img.by} · ${o.img.lic} · 크기를 줄임. `), a = el('a', null, '원본 사진 보기'); a.href = o.img.page; a.target = '_blank'; a.rel = 'noopener'; c.append(a);
-  if (o.ref) { const r = el('a', null, '설명의 바탕이 된 글'); r.href = o.ref; r.target = '_blank'; r.rel = 'noopener'; c.append(' · ', r); }
   s.append(c);
   if (!dlg.open) dlg.showModal();
   nav.children[from ? (from < 0 ? 0 : 1) : 2].focus({ preventScroll: true });

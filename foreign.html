@@ -126,10 +126,12 @@ function draw(){
   var c=el('article','rec');c.id=r.id;c.appendChild(el('h3',null,r.title));
   c.appendChild(el('div','meta',B[r.book].title+' · '+r.section+' · '+r.when));
   var o=el('p','orig',r.orig);o.lang='zh-Hant';c.appendChild(o);c.appendChild(el('p','ko',r.ko));c.appendChild(el('p','ds',r.desc));
-  if(r.src){var w=el('p','ds');w.appendChild(link(r.src,'원문이 실린 권 보기'));c.appendChild(w)}
   if(r.note){var m=el('p','nt');m.appendChild(el('b',null,'읽을 때 주의 '));m.appendChild(document.createTextNode(r.note));c.appendChild(m)}
   c.appendChild(el('span','chip'+(r.review==='reviewed'?'':' u'),D.review_legend[r.review]));
   r.people.concat(r.topic).forEach(function(x){c.appendChild(el('span','chip',x))});
+  var bk=B[r.book],s=el('span','cite','원문 출처: '+bk.title+(bk.title.indexOf(r.section)<0?' '+r.section:'')+' · ');
+  if(r.src)s.appendChild(link(r.src,'위키문헌'));else bk.editions.forEach(function(x,i){if(i)s.appendChild(document.createTextNode(', '));s.appendChild(link(x.url,x.name))});
+  c.appendChild(s);
   out.appendChild(c)});
  $('cnt').textContent=n?'사료 '+n+'건':'맞는 사료가 없습니다.';
 }

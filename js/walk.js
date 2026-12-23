@@ -1,5 +1,6 @@
 // 선비 걸어 보기(walk.html): 캐릭터 조작, 따라가는 시점, 마우스 휠, 벽 충돌, 작은 지도, 유물 설명, 속도 조절을 맡습니다.
 import * as T from './vendor/three-lite.js';
+import { photoText } from './cite.js';
 import { build } from './building3d.js';
 import { garden } from './garden3d.js';
 import { interior, OPEN } from './interior3d.js';
@@ -26,7 +27,7 @@ const $ = id => document.getElementById(id), stage = $('stage');
 async function start() {
   const read = file => fetch(file, { signal: AbortSignal.timeout?.(6000) }).then(r => r.json()).catch(e => { console.warn(file + ' 자료를 불러오지 못했습니다', e); return []; });
   const [ITEMS, NATIONS] = await Promise.all([read('data/artifacts.json'), read('data/ancient.json')]);
-  await Promise.race([document.fonts.load('700 58px "Pretendard Variable"', ROOMS.map(r => r.name).join('') + '한국사연구소전시관가는길나가는문고대고려조선근현대전시실사진을불러오는중준비지못했습니다칸모형사료읽기' + JSON.stringify(NATIONS) + ITEMS.map(i => i.short || i.name).join('')).catch(() => {}), new Promise(r => setTimeout(r, 2500))]); // 현판 글꼴
+  await Promise.race([document.fonts.load('700 58px "Pretendard Variable"', ROOMS.map(r => r.name).join('') + '한국사연구소전시관가는길나가는문고대고려조선근현대전시실사진을불러오는중준비지못했습니다칸모형사료읽기' + JSON.stringify(NATIONS) + ITEMS.map(i => (i.short || i.name) + (i.img ? photoText(i.img) : '')).join('')).catch(() => {}), new Promise(r => setTimeout(r, 2500))]); // 현판 글꼴
   await new Promise(r => setTimeout(r, 30)); // "짓는 중" 글이 먼저 보이게
 
   const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -146,7 +147,7 @@ async function start() {
   }
   function openShow(it) {
     stop(); keys.clear(); joyReset(); lookId = null;
-    $('dbody').innerHTML = detail(it, it.hall ? (it.src ? `<a href="${esc(it.src)}" target="_blank" rel="noopener">한국민족문화대백과에서 더 읽기</a>` : '') + '<a href="library.html">도서관·사료관 가기</a>' : `<a href="museum.html#a-${encodeURIComponent(it.id)}">유물 전시관에서 보기</a>`);
+    $('dbody').innerHTML = detail(it, it.hall ? '<a href="library.html">도서관·사료관 가기</a>' : `<a href="museum.html#a-${encodeURIComponent(it.id)}">유물 전시관에서 보기</a>`);
     dlg.showModal(); dlg.querySelector('.dlg').scrollTop = 0;
   }
   card.addEventListener('click', e => { if (near && e.target.closest('button')) openShow(near.item); });

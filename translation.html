@@ -140,6 +140,7 @@ footer .wrap{padding-top:16px;padding-bottom:90px}
       <div id="orig" class="orig" lang="zh-Hant"></div>
       <div class="legend" aria-label="주석 색 구분"><span class="ty-인명">인명</span><span class="ty-지명">지명·국명</span><span class="ty-관직·칭호">관직·칭호</span><span class="ty-연대">연대</span><span class="ty-기타">기타 용어</span></div>
       <p class="small" style="margin:8px 0 0">글자를 누르면 음과 뜻이 나옵니다.</p>
+      <span class="cite" id="origcite"></span>
     </div>
     <div class="card">
       <h3>번역
@@ -151,6 +152,7 @@ footer .wrap{padding-top:16px;padding-bottom:90px}
       </h3>
       <div id="trans"></div>
       <div id="unc"></div>
+      <span class="cite" id="trcite"></span>
       <div class="review">
         <label for="rev" class="small">검수자</label>
         <input id="rev" placeholder="이름">
@@ -171,6 +173,7 @@ footer .wrap{padding-top:16px;padding-bottom:90px}
     <p>번역이 늘 같은 말을 쓰도록 미리 정해 둔 고유명사입니다. Claude에게 번역을 맡길 때 이 사전을 함께 보냅니다. 새로 넣은 용어는 이 기기에만 저장됩니다.</p>
     <div class="gl-tools"><input id="q" type="search" placeholder="한자나 한글로 찾기" aria-label="용어 찾기"></div>
     <table class="stack"><thead><tr><th>원문</th><th>표준 번역</th><th>갈래</th><th>풀이</th></tr></thead><tbody id="gl"></tbody></table>
+    <span class="cite">풀이: 연구소가 쓴 초안 · 바탕 자료 <b>확인 필요</b></span>
     <form class="gl-add" id="gladd">
       <input id="ah" placeholder="원문 (예: 國岡上)" required aria-label="원문">
       <input id="ak" placeholder="번역 (예: 국강상)" required aria-label="표준 번역">
@@ -235,25 +238,25 @@ const GL0=[
 const TY=['인명','지명','관직·칭호','연대','기타'];
 
 const EX=[
- {id:'gw1',title:'광개토왕릉비 · 건국 신화',info:'광개토왕릉비 제1면 첫머리 (414년 건립)',
+ {id:'gw1',title:'광개토왕릉비 · 건국 신화',info:'광개토왕릉비 제1면 첫머리 (414년 건립)',from:'https://zh.wikisource.org/wiki/%E5%9C%8B%E5%B2%A1%E4%B8%8A%E5%BB%A3%E9%96%8B%E5%9C%9F%E5%A2%83%E5%B9%B3%E5%AE%89%E5%A5%BD%E5%A4%AA%E7%8E%8B%E7%A2%91',
   text:'惟昔始祖鄒牟王之創基也出自北夫餘天帝之子母河伯女郞剖卵降世生而有聖',
   lit:'옛날 시조 추모왕이 터전을 처음 세울 때였다. (왕은) 북부여에서 나왔으니 천제의 아들이며, 어머니는 하백의 딸이었다. 알을 깨고 세상에 내려왔으며, 태어나면서부터 성스러움이 있었다.',
   free:'먼 옛날 고구려의 시조 추모왕이 나라를 세웠다. 왕은 북부여 출신으로 하늘 임금의 아들이었고, 어머니는 물의 신 하백의 딸이었다. 알을 깨고 세상에 나왔으며, 날 때부터 남다른 성스러움을 지니고 있었다.',
   notes:['鄒牟王','北夫餘','天帝','河伯'],
   unc:'‘生而有聖’ 뒤로 몇 글자가 마모되어 읽히지 않는다. 여기서는 판독되는 부분까지만 실었다.'},
- {id:'gw2',title:'광개토왕릉비 · 신묘년 기사',info:'광개토왕릉비 제1면 영락 6년 기사 앞부분',
+ {id:'gw2',title:'광개토왕릉비 · 신묘년 기사',info:'광개토왕릉비 제1면 영락 6년 기사 앞부분',from:'https://zh.wikisource.org/wiki/%E5%9C%8B%E5%B2%A1%E4%B8%8A%E5%BB%A3%E9%96%8B%E5%9C%9F%E5%A2%83%E5%B9%B3%E5%AE%89%E5%A5%BD%E5%A4%AA%E7%8E%8B%E7%A2%91',
   text:'百殘新羅舊是屬民由來朝貢而倭以辛卯年來渡海破百殘□□新羅以爲臣民',
   lit:'백잔과 신라는 예부터 (고구려의) 속민이어서 줄곧 조공해 왔다. 그런데 왜가 신묘년에 와서 바다를 건너 백잔을 깨뜨리고 □□ 신라를 신민으로 삼았다.',
   free:'백제와 신라는 오래전부터 고구려에 복속해 조공을 바쳐 왔다. 그런데 신묘년(391)에 왜가 바다를 건너와 백제를 치고, (두 글자 판독 불가) 신라까지 신하로 삼았다.',
   notes:['百殘','新羅','屬民','倭','辛卯年','臣民'],
-  unc:'이른바 ‘신묘년 기사’로, 한일 학계에서 해석 논쟁이 가장 큰 구절이다. ‘渡海破’의 주어를 왜가 아니라 고구려로 보는 설, 광개토왕의 남정을 정당화하려고 과장한 명분으로 보는 설 등이 있고, 결자 두 글자의 판독도 학자마다 다르다. 위 번역은 문면 그대로의 풀이일 뿐 정설이 아니다.'},
- {id:'sg1',title:'삼국사기 · 박혁거세 즉위',info:'『삼국사기』 권1 신라본기 혁거세 거서간',
+  unc:'이른바 ‘신묘년 기사’로, 한일 학계에서 해석 논쟁이 가장 큰 구절이다. ‘渡海破’의 주어를 왜가 아니라 고구려로 보는 설, 광개토왕의 남정을 정당화하려고 과장한 명분으로 보는 설 등이 있고, 결자 두 글자의 판독도 학자마다 다르다. 위키문헌의 판독문은 앞의 글자를 ‘東’으로 읽는다. 위 번역은 문면 그대로의 풀이일 뿐 정설이 아니다.'},
+ {id:'sg1',title:'삼국사기 · 박혁거세 즉위',info:'『삼국사기』 권1 신라본기 혁거세 거서간',from:'https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%8F%B2%E8%A8%98/%E5%8D%B701',
   text:'始祖姓朴氏諱赫居世前漢孝宣帝五鳳元年甲子四月丙辰即位號居西干時年十三國號徐那伐',
   lit:'시조의 성은 박씨이고 휘는 혁거세이다. 전한 효선제 오봉 원년 갑자 4월 병진일에 즉위하여 거서간이라 불렀다. 그때 나이가 열셋이었고, 나라 이름을 서나벌이라 하였다.',
   free:'신라의 시조는 박혁거세이다. 기원전 57년 4월, 열세 살에 왕위에 올라 ‘거서간’이라 불렸고, 나라 이름을 서나벌이라 하였다.',
   notes:['赫居世','孝宣帝','五鳳元年','居西干','徐那伐'],
   unc:'원문에는 ‘丙辰’ 뒤에 “一曰正月十五日”(일설에는 정월 15일)이라는 작은 주석이 붙어 있으나 여기서는 뺐다. ‘諱’는 본래 ‘꺼린다’는 뜻이지만 여기서는 왕의 이름을 가리킨다.'},
- {id:'sg2',title:'삼국사기 · 온조왕의 내력',info:'『삼국사기』 권23 백제본기 온조왕',
+ {id:'sg2',title:'삼국사기 · 온조왕의 내력',info:'『삼국사기』 권23 백제본기 온조왕',from:'https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%8F%B2%E8%A8%98/%E5%8D%B723',
   text:'百濟始祖溫祚王其父鄒牟或云朱蒙自北扶餘逃難至卒本扶餘',
   lit:'백제의 시조 온조왕은, 그 아버지가 추모인데 혹은 주몽이라고도 한다. 북부여에서 난을 피해 졸본부여에 이르렀다.',
   free:'백제를 세운 온조왕의 아버지는 고구려의 시조 추모, 곧 주몽이다. 주몽은 북부여에서 화를 피해 달아나 졸본부여에 자리를 잡았다.',
@@ -280,6 +283,8 @@ function markChip(){document.querySelectorAll('.chip').forEach(b=>b.setAttribute
 function show(p){
   cur=p;markChip();
   $('ttl').textContent=p.title;$('srcinfo').textContent=p.info||'';
+  $('origcite').innerHTML=p.from?`원문 출처: ${esc(p.info.replace(/ \(.*/,''))} · <a href="${esc(p.from)}" target="_blank" rel="noopener">위키문헌</a>`:'원문 출처: 직접 넣은 글';
+  $('trcite').textContent='번역·주석: Claude 초벌, '+(reviews[p.text]?'검수 완료':'검수 전');
   // 원문 + 주석 범위
   const t=[...p.text],mark=new Array(t.length).fill(-1);
   const notes=p.notes;
@@ -317,7 +322,7 @@ $('revbtn').addEventListener('click',()=>{
   if(!cur)return;
   if(reviews[cur.text])delete reviews[cur.text];
   else{const by=$('rev').value.trim();if(!by){$('rev').focus();$('revinfo').textContent='검수자 이름을 적어 주세요.';return}reviews[cur.text]={by,at:today()}}
-  store.set('hm-rev',reviews);renderReview();
+  store.set('hm-rev',reviews);renderReview();$('trcite').textContent='번역·주석: Claude 초벌, '+(reviews[cur.text]?'검수 완료':'검수 전');
 });
 ['lit','free','both'].forEach(v=>$('tab-'+v).addEventListener('click',()=>{view=v;renderTrans()}));
 $('vert').addEventListener('click',e=>{const on=$('orig').classList.toggle('vert');e.currentTarget.setAttribute('aria-pressed',String(on));e.currentTarget.textContent=on?'가로쓰기':'세로쓰기'});

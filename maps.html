@@ -52,7 +52,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ctl{position:absolute;right:10px;bottom:10px;display:grid;gap:6px}
 .ctl button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:21px;line-height:1;padding:0}
 .ctl .small{font-size:13px}
-.credit{position:absolute;left:8px;bottom:6px;font-size:12px;color:var(--mut);background:color-mix(in srgb,var(--sea) 80%,transparent);padding:0 5px;border-radius:4px;pointer-events:none}
+.stage .cite{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 78px);margin:0;text-align:left;color:#f1efe9;background:#000a;padding:2px 8px;border-radius:4px}
 .key{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--mut);margin:8px 0 0}
 .key svg{width:18px;height:18px;vertical-align:-4px;margin-right:3px}.key .sh{fill:var(--c)}
 .key i{display:inline-block;width:22px;height:12px;border:1.5px dashed var(--mut);background:color-mix(in srgb,var(--mut) 25%,transparent);vertical-align:-1px;margin-right:5px}
@@ -73,6 +73,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .old .ph{display:block;height:230px;background:var(--panel);border-radius:8px;overflow:hidden}
 .old img{width:100%;height:100%;object-fit:cover;display:block}
 .old b{display:block;font-size:18px;margin-top:8px;line-height:1.35}.old:hover b{text-decoration:underline}
+.old .cite{font-size:11px;margin-top:4px}
 .old span{display:block;font-size:14px;color:var(--mut)}
 dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--bg);color:var(--ink)}
 .box{display:grid;grid-template-columns:minmax(0,1fr) 370px;height:100%}
@@ -107,8 +108,8 @@ dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-
     <div class="mapbox" id="mapbox">
      <svg id="map" role="group" aria-label="시대별 지도"></svg>
      <div class="ctl"><button type="button" id="zin" aria-label="지도 크게">+</button><button type="button" id="zout" aria-label="지도 작게">−</button><button type="button" id="zfit" class="small" aria-label="처음 크기로">처음</button></div>
-     <span class="credit">해안선·강: Natural Earth</span>
     </div>
+    <span class="cite">지도: 한국사 연구소가 그린 개략(옛 지도를 옮긴 것이 아님) · 해안선·강: Natural Earth(퍼블릭 도메인)</span>
     <div class="key" id="key"></div>
    </div>
    <div class="info" id="info"><p class="mut" id="st">지도를 불러오는 중입니다.</p></div>
@@ -125,7 +126,7 @@ dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-
 </div></main>
 
 <dialog id="dlg" aria-labelledby="d-name"><div class="box">
- <div class="stage" id="stage"><img id="d-img" alt="" draggable="false"><div class="ctl"><button type="button" id="din" aria-label="사진 크게">+</button><button type="button" id="dout" aria-label="사진 작게">−</button><button type="button" id="dfit" class="small" aria-label="사진 전체 보기">전체</button></div></div>
+ <div class="stage" id="stage"><img id="d-img" alt="" draggable="false"><span class="cite" id="d-cite"></span><div class="ctl"><button type="button" id="din" aria-label="사진 크게">+</button><button type="button" id="dout" aria-label="사진 작게">−</button><button type="button" id="dfit" class="small" aria-label="사진 전체 보기">전체</button></div></div>
  <div class="side" id="side"></div>
 </div></dialog>
 

@@ -70,7 +70,7 @@ const dark = matchMedia('(prefers-color-scheme: dark)');
 const BOX = [95, 17, 146, 50];
 const merc = la => Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)) * 180 / Math.PI;
 const unmerc = y => (Math.atan(Math.exp(y * Math.PI / 180)) * 360 / Math.PI) - 90;
-const mapHtml = () => `<figure class="map"><canvas role="img" aria-label="동아시아에서 해가 가려진 정도를 나타낸 지도"></canvas><figcaption class="key"></figcaption><p class="read mut" aria-hidden="true"></p></figure>`;
+const mapHtml = () => `<figure class="map"><canvas role="img" aria-label="동아시아에서 해가 가려진 정도를 나타낸 지도"></canvas><div class="cite">지도: 연구소가 계산해 그림 · 천체 위치 NASA JPL DE406 · 해안선 Natural Earth</div><figcaption class="key"></figcaption><p class="read mut" aria-hidden="true"></p></figure>`;
 function drawMap(fig, e, pins) {
   const cv = fig.querySelector('canvas'), W = fig.clientWidth || 600, y1 = merc(BOX[3]), y0 = merc(BOX[1]), s = W / (BOX[2] - BOX[0]), H = Math.round((y1 - y0) * s);
   const dpr = Math.min(devicePixelRatio || 1, 2), g = cv.getContext('2d'), C = RAMP[dark.matches ? 'dark' : 'light'];
@@ -156,7 +156,7 @@ function sunBlock(e, p, extra) {
     ['가장 많이 가려진 때', `${clock(l.hour)}, 해 높이 ${Math.max(0, Math.round(l.alt))}도`],
     ['보인 시간', `${clock(l.start)}부터 ${clock(l.end)}까지`],
     l.cut && ['참고', '더 많이 가려졌을 때는 해가 지평선 아래에 있었음'],
-    extra])}</div>`;
+    extra])}</div><span class="cite">해 그림과 값: 연구소 계산 · 천체 위치 NASA JPL DE406</span>`;
 }
 const WHY = {
   day: () => '하루 차이로 식이 있었습니다.',
@@ -208,7 +208,7 @@ function detail(r, view) {
   const wiki = 'https://zh.wikisource.org/wiki/' + encodeURI(r.u), src = r.b === 'joseon' ? `${SILLOK[r.bk] || r.bk}` : `${BOOK[r.b]} 권${+r.u.slice(-2) || { 四十七: 47, 四十八: 48, 四十九: 49 }[r.u.split('卷')[1]]}`;
   const J = r.e !== undefined ? E[r.e].jdn : r.J, dated = r.J && !(r.v === 'none' && /month|hui/.test(r.how));
   let h = `<p style="margin:0"><button type="button" class="chip back" data-back>목록으로</button></p><h3 style="font-size:22px;margin-top:6px">${NATION[r.n]} ${esc(reign(r))} ${dayName(r)}</h3><p class="mut" style="margin:2px 0 0">${dated ? X.dateText(J) : X.yearText(r.Y)}${r.f ? `, ${r.f === '朔' ? '초하루' : '그믐'}` : ''}, ${src}</p>`;
-  h += `<p class="quote" lang="zh-Hant">${esc(r.q)}</p><p class="res">${badge(r.v)}<br>${{ solar: solarText, lunar: lunarText, planet: planetText }[r.k](r)}</p>`;
+  h += `<p class="quote" lang="zh-Hant">${esc(r.q)}</p><span class="cite">원문 출처: ${src} · <a href="${wiki}" target="_blank" rel="noopener">위키문헌</a></span><p class="res">${badge(r.v)}<br>${{ solar: solarText, lunar: lunarText, planet: planetText }[r.k](r)}</p>`;
   if (NOTE[r.how] && r.v !== 'none' || r.how === 'gz-month') h += `<p class="mut">${NOTE[r.how]}</p>`;
   let map = null;
   if (r.k === 'solar') {
@@ -234,7 +234,7 @@ function detail(r, view) {
     if (r.sep >= 0) h += facts([['두 별 사이', moons(r.sep)], r.vis && ['가장 가까운 때', localClock(r.t, r.cap)]]);
     if (r.c) h += `<div class="cand"><p><b>${X.dateText(r.c[0])} ${X.ganzhi(r.c[0])}일</b></p><p>${Math.abs(r.c[0] - r.J)}일 ${r.c[0] > r.J ? '뒤' : '앞'}이며, 두 별 사이가 ${r.c[1].toFixed(1)}도였습니다.</p></div>`;
   }
-  h += `<p class="links"><a href="${wiki}" target="_blank" rel="noopener">원문 보기(위키문헌)</a><a href="chronology.html#q=${encodeURIComponent(`${NATION[r.n]} ${r.K.replace(/ .*/, '')} ${r.y < 1 ? '즉위년' : r.y + '년'}`)}">이해의 다른 나라 보기</a></p>`;
+  h += `<p class="links"><a href="chronology.html#q=${encodeURIComponent(`${NATION[r.n]} ${r.K.replace(/ .*/, '')} ${r.y < 1 ? '즉위년' : r.y + '년'}`)}">이해의 다른 나라 보기</a></p>`;
   $('detail').innerHTML = h;
   redraw.delete('detail');
   if (map) putMap($('detail'), map, [r.cap, r.cc]);
