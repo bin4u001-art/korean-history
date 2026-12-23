@@ -12,9 +12,9 @@ function gestures(node, { move, zoom, canDrag = () => true }) {
   const at = new Map(); let moved = 0;
   const pos = e => { const r = node.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   node.addEventListener('pointerdown', e => {
+    if (!at.size) moved = 0; // 터치로 끈 뒤에는 click이 오지 않으므로 여기서 되돌림
     if (e.target.closest('.ctl')) return;
     if (e.pointerType === 'mouse' && e.button) return;
-    if (!at.size) moved = 0;
     at.set(e.pointerId, pos(e));
   });
   node.addEventListener('pointermove', e => {
@@ -192,7 +192,6 @@ function tell(title, sub, note) {
 }
 function pick(i, fromList) {
   const q = cur.points[i]; picked = i; mark('p', i);
-  layer.mark.append([...layer.mark.children].find(g => g._i === i)); // 고른 표식을 맨 위로
   tell(q.name, `${TYPES[q.type]} · 지금의 ${q.now}`, q.note);
   if (fromList) { // 목록에서 골랐는데 지도 밖이면 그 자리로 옮김
     const [x, y] = screen(...q.at); if (x < 40 || y < 40 || x > W - 70 || y > H - 40) { V.x += W / 2 - x; V.y += H / 2 - y; }
@@ -223,11 +222,11 @@ const paint = () => {
 function dfit() { const R = stage.getBoundingClientRect(); D.min = Math.min(R.width / now.img.w, R.height / now.img.h); D.k = D.min; D.x = D.y = 0; paint(); }
 function dzoom(f, x, y) { const R = stage.getBoundingClientRect(); x ??= R.width / 2; y ??= R.height / 2; const k = clamp(D.k * f, D.min, Math.max(D.min * 1.5, 3)), r = k / D.k; D.x = x - (x - D.x) * r; D.y = y - (y - D.y) * r; D.k = k; paint(); }
 
-function openOld(o) {
+function openOld(o, from = 0) { // from: 앞뒤로 넘겨 온 방향(-1, 1). 누르던 버튼에 초점을 그대로 둠
   if (!shown.includes(o)) { kind = '전체'; drawOlds(); }
   now = o; dimg.src = o.img.src; dimg.width = o.img.w; dimg.height = o.img.h; dimg.alt = o.img.alt;
   const s = $('side'); s.replaceChildren(); s.scrollTop = 0;
-  const nav = el('div', 'nav'), step = d => openOld(shown[(shown.indexOf(o) + d + shown.length) % shown.length]);
+  const nav = el('div', 'nav'), step = d => openOld(shown[(shown.indexOf(o) + d + shown.length) % shown.length], d);
   for (const [t, f, c] of [['이전 지도', () => step(-1)], ['다음 지도', () => step(1)], ['닫기', () => dlg.close(), 'x']]) { const b = el('button', c, t); b.type = 'button'; b.addEventListener('click', f); nav.append(b); }
   const h = el('h2', null, o.name); h.id = 'd-name';
   s.append(nav, el('span', 'mut', o.hanja), h, el('p', null, o.desc));
@@ -240,7 +239,7 @@ function openOld(o) {
   if (o.ref) { const r = el('a', null, '설명의 바탕이 된 글'); r.href = o.ref; r.target = '_blank'; r.rel = 'noopener'; c.append(' · ', r); }
   s.append(c);
   if (!dlg.open) dlg.showModal();
-  nav.querySelector('.x').focus({ preventScroll: true });
+  nav.children[from ? (from < 0 ? 0 : 1) : 2].focus({ preventScroll: true });
   dfit(); history.replaceState(null, '', '#old-' + o.id);
 }
 dlg.addEventListener('close', () => { history.replaceState(null, '', $('old').hidden ? '#' + cur.id : '#old'); opener?.focus({ preventScroll: true }); opener = null; });
@@ -273,7 +272,7 @@ Promise.all([get('data/history-maps.json'), get('data/korea-base.json'), get('da
   $('n-era').textContent = `고조선부터 대한제국까지 ${periods.length}개 시기`; $('n-old').textContent = `옛사람이 그린 지도 ${olds.length}점`;
   drawBase(base);
   for (const p of periods) { const b = el('button'); b.type = 'button'; b.dataset.id = p.id; b.append(el('span', null, p.when), p.label); b.addEventListener('click', () => showPeriod(p)); $('times').append(b); }
-  drawOlds(); goHash();
+  drawOlds(); showPeriod(cur, true); goHash();
   new ResizeObserver(() => { const w = map.clientWidth, h = map.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; measure(); fit(); }).observe(box);
   new ResizeObserver(() => { if (dlg.open) dfit(); }).observe(stage);
   addEventListener('hashchange', goHash);
