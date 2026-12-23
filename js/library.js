@@ -7,7 +7,7 @@ function safe(u){return /^https?:\/\//.test(u)?u:'#'}
 function link(u,text){var a=el('a',null,text);a.href=safe(u);a.target='_blank';a.rel='noopener';return a}
 function get(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}
 
-var NG='이웃 나라 사료',ALL_ERA='전 시대',ERAS=['고대','고려','조선','근현대'],OPEN_KEY='khi-library-open';
+var NG='이웃 나라 사료',VIEWS=['강단','재야','공통'],VNAME={'강단':'강단사학','재야':'재야사학','공통':'공통 자료'},ALL_ERA='전 시대',ERAS=['고대','고려','조선','근현대'],OPEN_KEY='khi-library-open';
 var D,N={books:[],records:[],regions:[]};
 var sets=[];      // 오른쪽에 카드로 보일 묶음(사이트 또는 이웃 나라 책)
 var entries=[];   // 자료 한 건씩. set은 자기 묶음
@@ -20,11 +20,11 @@ function saveOpen(){try{localStorage.setItem(OPEN_KEY,JSON.stringify(Array.from(
 function collect(){
  D.sites.forEach(function(s){
   var set={site:s,group:s.group,hay:(s.name+s.org+s.about).toLowerCase()};sets.push(set);
-  s.items.forEach(function(i){entries.push({set:set,item:i,era:i.era,topic:i.topic,hay:(i.title+i.summary+i.topic.join(' ')).toLowerCase()})})});
+  s.items.forEach(function(i){entries.push({set:set,item:i,era:i.era,topic:i.topic,view:i.view||'공통',hay:(i.title+i.summary+i.topic.join(' ')).toLowerCase()})})});
  N.books.forEach(function(b){
   var land=N.regions.filter(function(x){return x.id===b.region})[0].name;
   var set={book:b,land:land,group:NG,hay:(NG+land+b.title+b.hanja+b.author).toLowerCase()};sets.push(set);
-  N.records.forEach(function(r){if(r.book===b.id)entries.push({set:set,item:r,era:r.era,topic:r.topic,
+  N.records.forEach(function(r){if(r.book===b.id)entries.push({set:set,item:r,era:r.era,topic:r.topic,view:'공통',
    hay:[r.title,r.section,r.orig,r.ko,r.desc,r.people.join(' '),r.topic.join(' ')].join(' ').toLowerCase()})})});
 }
 // '전 시대' 자료는 어느 시대를 골라도 함께 보입니다.
@@ -42,7 +42,8 @@ function node(parent,id,name,has){
  (parent?parent.kids:root).push(n);byId[id]=n;return n}
 function build(){
  node(null,'all','전체 자료',function(){return true});
- var g=node(null,'g','분야별'),e=node(null,'e','시대별'),t=node(null,'t','주제별');
+ var g=node(null,'g','분야별'),v=node(null,'v','관점별'),e=node(null,'e','시대별'),t=node(null,'t','주제별');
+ VIEWS.forEach(function(k){node(v,'v/'+k,VNAME[k],function(x){return x.view===k})});
  groupList(entries).forEach(function(k){
   var f=node(g,'g/'+k,k,function(x){return x.set.group===k});
   sets.forEach(function(s){
@@ -144,12 +145,13 @@ function path(){
  $('foldname').textContent=cur.name;
 }
 function chips(li,list){list.forEach(function(x){li.appendChild(el('span','chip',x))})}
+function viewChip(li,v){var c=el('span','chip v v'+VIEWS.indexOf(v),VNAME[v]);c.title=(D.views_legend||{})[v]||'';li.appendChild(c)}
 function siteCard(s,list){
  var c=el('section','site'),h=el('h3');h.appendChild(link(s.url,s.name));c.appendChild(h);
  var m=el('div','meta',s.group+' · '+s.org+' · '),ok=s.checked==='direct';
  var ch=el('span','chip'+(ok?'':' u'),ok?'주소 확인됨':'주소 확인 필요');ch.title=D.checked_legend[s.checked];m.appendChild(ch);c.appendChild(m);
  c.appendChild(el('p','ab',s.about));
- var ul=el('ul');list.forEach(function(x){var i=x.item,li=el('li');li.appendChild(link(i.url,i.title));li.appendChild(el('p',null,i.summary));chips(li,i.era.concat(i.topic));ul.appendChild(li)});
+ var ul=el('ul');list.forEach(function(x){var i=x.item,li=el('li');li.appendChild(link(i.url,i.title));li.appendChild(el('p',null,i.summary));viewChip(li,x.view);chips(li,i.era.concat(i.topic));ul.appendChild(li)});
  c.appendChild(ul);return c}
 function bookCard(b,land,list){
  var c=el('section','site'),h=el('h3'),a=el('a',null,b.title);a.href='foreign.html#'+b.region;h.appendChild(a);c.appendChild(h);
@@ -175,7 +177,8 @@ function draw(){
 // 이웃 나라 사료를 못 받아도 도서관 목록은 보이게 합니다.
 Promise.all([get('data/sources.json'),get('data/neighbors.json').catch(function(){return N})]).then(function(a){
  D=a[0];N=a[1];collect();build();
- $('pol').textContent=D.policy+' 수집일 '+D.collected_at+'.';
+ var c={};entries.forEach(function(x){if(!x.set.book)c[x.view]=(c[x.view]||0)+1});
+ $('pol').textContent=D.policy+' 관점 비율: 강단 '+(c['강단']||0)+'건 · 재야 '+(c['재야']||0)+'건 (목표 50:50), 공통 자료 '+(c['공통']||0)+'건. 수집일 '+D.collected_at+'.';
  apply();window.addEventListener('hashchange',apply);
 }).catch(function(){$('cnt').textContent='자료 목록을 불러오지 못했습니다.'});
 })();
