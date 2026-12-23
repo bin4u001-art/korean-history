@@ -52,6 +52,39 @@ a:focus-visible{outline:3px solid #f0a48f;outline-offset:2px}
 .chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin:0 4px 0 0;color:var(--mut)}
 .chip.u{border-color:var(--acc);color:var(--acc)}
 .cnt{color:var(--mut);font-size:14px;margin:0 0 12px}
+/* 왼쪽 탐색기형 폴더 */
+#lib{padding-top:clamp(18px,2.4vw,28px);scroll-margin-top:0}
+.lib{display:grid;grid-template-columns:clamp(220px,25vw,290px) minmax(0,1fr);gap:clamp(18px,2.5vw,32px);align-items:start}
+.side{position:sticky;top:60px;max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px);overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px}
+.fold{display:none}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree li{outline:0}
+.row{display:flex;align-items:center;gap:6px;min-height:38px;padding:4px 10px 4px calc(var(--d)*16px);border-radius:7px;cursor:pointer;font-size:15px;line-height:1.35;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.row:hover{background:light-dark(#e9e5dc,#222c28)}
+.tree li[aria-selected=true]>.row{background:var(--band);color:#fff;font-weight:700}
+.tree li:focus-visible>.row{outline:3px solid #f0a48f;outline-offset:-2px}
+.tw{flex:none;align-self:stretch;width:26px;display:grid;place-items:center}
+.ar{width:11px;height:11px;fill:currentColor;opacity:.65}.tree li[aria-expanded=true]>.row .ar{transform:rotate(90deg)}
+.fo{flex:none;width:20px;height:20px;fill:light-dark(#c9973a,#d9ab55)}
+.tree li[aria-selected=true]>.row .fo{fill:#f0c978}
+.nm{flex:1}.ct{flex:none;font-size:13px;font-weight:400;color:var(--mut);font-variant-numeric:tabular-nums}
+.tree li[aria-selected=true]>.row .ct{color:#cfe1dc}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:15px;color:var(--mut);margin:0 0 12px;min-height:32px}
+.crumb button{font:inherit;color:var(--acc);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.crumb .here{color:var(--ink);font-weight:700}
+.crumb button:focus-visible,.fold:focus-visible,.wide:focus-visible{outline:3px solid #f0a48f;outline-offset:2px}
+.bar select{flex:0 1 auto;max-width:100%}.bar select:disabled{opacity:.5}
+.wide{font:inherit;font-weight:700;color:#fff;background:var(--band);border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+@media(max-width:699px){
+ .lib{grid-template-columns:minmax(0,1fr);gap:14px}
+ .side{position:static;max-height:none;overflow:visible;padding:0}
+ .fold{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 14px;font:inherit;color:inherit;background:none;border:0;border-radius:10px;cursor:pointer;text-align:left}
+ .fold span{color:var(--mut);font-size:14px}.fold b{flex:1}
+ .fold::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+ .fold[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+ .tree{display:none;padding:4px 8px 8px;border-top:1px solid var(--line)}.side.on .tree{display:block}
+ .row{min-height:42px}
+}
 </style>
 </head>
 <body>
@@ -60,7 +93,13 @@ a:focus-visible{outline:3px solid #f0a48f;outline-offset:2px}
  <h1>도서관·사료관</h1>
  <p>연구에 쓸 국내 역사 사이트 20곳과 대표 자료를 모았습니다. 원문은 옮기지 않고 제목, 짧은 요약, 출처 링크만 담았으니 자세한 내용은 각 기관 사이트에서 보세요. <a href="foreign.html" style="color:#fff">이웃 나라 사료</a>는 아래 목록에서 함께 찾을 수 있습니다.</p>
 </div></header>
-<main class="band"><div class="wrap narrow">
+<main class="band" id="lib"><div class="wrap lib">
+ <aside class="side" id="side" aria-label="자료 분류 폴더">
+  <button class="fold" id="fold" type="button" aria-expanded="false" aria-controls="tree"><span>폴더</span><b id="foldname">전체 자료</b></button>
+  <ul class="tree" id="tree" role="tree" aria-label="자료 분류 폴더"></ul>
+ </aside>
+ <div class="list">
+ <nav class="crumb" id="crumb" aria-label="현재 폴더"></nav>
  <div class="bar" role="search">
   <input id="q" type="search" placeholder="자료 이름, 기관, 주제로 찾기" aria-label="자료 검색">
   <select id="g" aria-label="분야"><option value="">모든 분야</option></select>
@@ -70,62 +109,10 @@ a:focus-visible{outline:3px solid #f0a48f;outline-offset:2px}
  <p class="cnt" id="cnt" aria-live="polite">불러오는 중…</p>
  <div id="out"></div>
  <p class="mut" id="pol"></p>
+ </div>
 </div></main>
 <script src="js/nav.js"></script>
 <script src="js/pwa.js"></script>
-<script>
-(function(){
-var $=function(i){return document.getElementById(i)};
-function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
-function safe(u){return /^https?:\/\//.test(u)?u:'#'}
-function link(u,text){var a=el('a',null,text);a.href=safe(u);a.target='_blank';a.rel='noopener';return a}
-var D,N={books:[],records:[],regions:[]},NG='이웃 나라 사료';
-function get(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.json()})}
-// 이웃 나라 사료를 못 받아도 도서관 목록은 보이게 합니다.
-Promise.all([get('data/sources.json'),get('data/neighbors.json').catch(function(){return N})]).then(function(a){
- var d=a[0];D=d;N=a[1];var G={},E={},T={};
- d.sites.forEach(function(s){G[s.group]=1;s.items.forEach(function(i){i.era.forEach(function(x){E[x]=1});i.topic.forEach(function(x){T[x]=1})})});
- if(N.records.length)G[NG]=1;
- N.records.forEach(function(i){i.era.forEach(function(x){E[x]=1});i.topic.forEach(function(x){T[x]=1})});
- [['g',G],['e',E],['t',T]].forEach(function(p){Object.keys(p[1]).forEach(function(k){var o=el('option',null,k);o.value=k;$(p[0]).appendChild(o)})});
- $('pol').textContent=d.policy+' 수집일 '+d.collected_at+'.';
- draw();
-}).catch(function(){$('cnt').textContent='자료 목록을 불러오지 못했습니다.'});
-['q','g','e','t'].forEach(function(i){$(i).addEventListener('input',draw)});
-function draw(){
- var q=$('q').value.trim().toLowerCase(),g=$('g').value,e=$('e').value,t=$('t').value,out=$('out'),ns=0,ni=0;
- out.textContent='';
- D.sites.forEach(function(s){
-  if(g&&s.group!==g)return;
-  var siteHit=!q||(s.name+s.org+s.about).toLowerCase().indexOf(q)>=0;
-  var items=s.items.filter(function(i){
-   if(e&&i.era.indexOf(e)<0&&i.era.indexOf('전 시대')<0)return false;
-   if(t&&i.topic.indexOf(t)<0)return false;
-   return siteHit||(i.title+i.summary+i.topic.join(' ')).toLowerCase().indexOf(q)>=0});
-  if(!items.length)return;
-  ns++;ni+=items.length;
-  var c=el('section','site'),h=el('h3');h.appendChild(link(s.url,s.name));c.appendChild(h);
-  var m=el('div','meta',s.group+' · '+s.org+' · ');
-  var ch=el('span','chip'+(s.checked==='direct'?'':' u'),s.checked==='direct'?'주소 확인됨':'주소 확인 필요');ch.title=D.checked_legend[s.checked];m.appendChild(ch);c.appendChild(m);
-  c.appendChild(el('p','ab',s.about));
-  var ul=el('ul');items.forEach(function(i){var li=el('li');li.appendChild(link(i.url,i.title));li.appendChild(el('p',null,i.summary));
-   i.era.concat(i.topic).forEach(function(x){li.appendChild(el('span','chip',x))});ul.appendChild(li)});
-  c.appendChild(ul);out.appendChild(c)});
- var nr=0;
- if(!g||g===NG)N.books.forEach(function(b){
-  var land=N.regions.filter(function(x){return x.id===b.region})[0].name,bookHit=!q||(NG+land+b.title+b.hanja+b.author).toLowerCase().indexOf(q)>=0;
-  var recs=N.records.filter(function(r){
-   return r.book===b.id&&(!e||r.era.indexOf(e)>=0)&&(!t||r.topic.indexOf(t)>=0)&&(bookHit||[r.title,r.section,r.orig,r.ko,r.desc,r.people.join(' '),r.topic.join(' ')].join(' ').toLowerCase().indexOf(q)>=0)});
-  if(!recs.length)return;
-  nr+=recs.length;
-  var c=el('section','site'),h=el('h3'),a=el('a',null,b.title);a.href='foreign.html#'+b.region;h.appendChild(a);c.appendChild(h);
-  c.appendChild(el('div','meta',NG+' · '+land+' · '+b.author+' · '+b.compiled));c.appendChild(el('p','ab',b.about));
-  var ul=el('ul');recs.forEach(function(r){var li=el('li'),a=el('a',null,r.title);a.href='foreign.html#'+r.id;li.appendChild(a);li.appendChild(el('p',null,r.desc));
-   [land].concat(r.era,r.people,r.topic).forEach(function(x){li.appendChild(el('span','chip',x))});ul.appendChild(li)});
-  c.appendChild(ul);out.appendChild(c)});
- $('cnt').textContent='사이트 '+ns+'곳 · 자료 '+ni+'건'+(N.records.length?' · 이웃 나라 사료 '+nr+'건':'');
-}
-})();
-</script>
+<script src="js/library.js"></script>
 </body>
 </html>
