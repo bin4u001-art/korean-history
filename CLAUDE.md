@@ -10,7 +10,7 @@
 - `translation.html` 한문 번역실, `tools.html` 연구 도구 목록
 - `museum.html` 유물 전시관: `data/artifacts.json`의 유물을 보여주고, Firestore `artifacts` 컬렉션으로 추가·덮어쓰기(문서 id가 json의 id와 같으면 덮어씀, `hidden:true`면 숨김, `featured:true`면 이달의 유물).
 - `library.html` 도서관·사료관: `data/sources.json`을 보여줌. 왼쪽 폴더(분야별·시대별·주제별)와 목록은 `js/library.js`가 자료에서 저절로 만듦.
-- `maps.html` 역사지도 사료실: 시대별 지도(`data/history-maps.json`)와 옛 지도(`data/old-maps.json`, `img/maps/`). 화면은 `js/maps.js`. 세력 범위는 개략이므로 견해가 갈리는 점(`debate`)을 꼭 함께 적을 것.
+- `maps.html` 역사지도 사료실: 시대별 지도(`data/history-maps.json`)와 옛 지도(`data/old-maps.json`, `img/maps/`). 화면은 `js/maps.js`. 세력 범위는 개략이므로 견해가 갈리는 점(`debate`)을 꼭 함께 적을 것. 견해가 갈리는 시기는 `views`에 강단·재야 두 견해를 같은 비중(근거·출처 수 같게)으로 싣고, 출처를 읽어 확인한 것만 넣을 것. 《환단고기》는 근거로 세지 않고 '진위 논란 문헌'으로 따로 밝힐 것.
 - `debate.html` 역사 토론: 가상 토론 기록(`data/debates.json`). 결론은 열어 두고, 강단·재야의 발언 수와 자료 수를 같게 하며, 양쪽 발언마다 출처를 붙일 것. 고친 뒤 `node --test tests/debates.test.mjs`.
 
 ## Firebase / 데이터 — 중요
