@@ -9,7 +9,7 @@ const SLOW_MS = 4000;
 const CORE = [
   './', 'index.html', 'about.html', 'translation.html', 'museum.html', 'library.html', 'foreign.html', 'maps.html', 'debate.html', 'tools.html', 'chronology.html', 'skyrecords.html', 'walk.html', 'offline.html',
   'css/nav.css', 'css/artifact.css',
-  'js/nav.js', 'js/pwa.js', 'js/skyrecords.js', 'js/eclipse-core.js', 'js/notices.js', 'js/library.js', 'js/maps.js', 'js/debate.js', 'js/museum.js', 'js/artifact-view.js', 'js/cite.js', 'js/plan3d.js', 'js/building3d.js', 'js/garden3d.js', 'js/interior3d.js', 'js/seonbi3d.js', 'js/walk.js', 'js/route3d.js', 'js/chronology-core.js', 'js/chronology.js', 'js/firebase-config.js', 'js/vendor/three-lite.js',
+  'js/nav.js', 'js/pwa.js', 'js/skyrecords.js', 'js/eclipse-core.js', 'js/notices.js', 'js/library.js', 'js/maps.js', 'js/debate.js', 'js/debate-banner.js', 'js/museum.js', 'js/artifact-view.js', 'js/cite.js', 'js/plan3d.js', 'js/building3d.js', 'js/garden3d.js', 'js/interior3d.js', 'js/seonbi3d.js', 'js/walk.js', 'js/route3d.js', 'js/chronology-core.js', 'js/chronology.js', 'js/firebase-config.js', 'js/vendor/three-lite.js',
   'data/artifacts.json', 'data/ancient.json', 'data/sources.json', 'data/neighbors.json', 'data/history-maps.json', 'data/korea-base.json', 'data/old-maps.json', 'data/debates.json', 'data/chronology.json', 'data/sky-records.json', 'data/eclipse-elements.json', 'data/east-asia.json',
   'manifest.webmanifest', 'img/favicon.svg', 'img/logo.svg', 'img/icons/icon-192.png',
 ];
